@@ -17,3 +17,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Đề bài của môn học, không đẩy lên repo
+*.docx
