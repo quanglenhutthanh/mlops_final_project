@@ -12,6 +12,7 @@ Final Project/
 │   ├── data.py              # load_data, time_split, time_folds, split_xy
 │   ├── preprocess.py        # BasePreprocessor, DenseTransformer
 │   └── evaluate.py          # evaluate, evaluate_time_cv, log_result, load_results, timer
+├── 00_eda.ipynb             # khám phá dữ liệu, đọc trước khi làm thí nghiệm
 ├── 00_baseline.ipynb        # LightGBM mặc định — chạy đầu tiên
 ├── 01_supervised.ipynb
 ├── 02_reconstruction.ipynb
