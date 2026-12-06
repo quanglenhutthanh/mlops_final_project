@@ -31,6 +31,8 @@ pip install -r requirements.txt
 
 Trên macOS, LightGBM cần OpenMP: `brew install libomp`.
 
+Dữ liệu không có trong repo: tải từ [Kaggle IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection/data) và giải nén vào thư mục `ieee-fraud-detection/` ở gốc project.
+
 ## Thứ tự làm việc
 
 1. Chạy `00_baseline.ipynb` một lần: tạo cache dữ liệu và dòng baseline.
