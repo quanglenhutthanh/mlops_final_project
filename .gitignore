@@ -1,0 +1,19 @@
+# Dữ liệu Kaggle — mỗi người tự tải, không đẩy lên git
+ieee-fraud-detection/
+*.zip
+*.csv
+!results/results.csv
+
+# Cache sinh ra khi chạy notebook
+cache/
+*.pkl
+
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store

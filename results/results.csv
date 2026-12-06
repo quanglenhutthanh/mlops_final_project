@@ -1,0 +1,2 @@
+timestamp,method,variant,pr_auc,roc_auc,recall_at_p0.5,best_f1,precision_at_best_f1,recall_at_best_f1,best_f1_threshold,cv_pr_auc_mean,cv_pr_auc_std,cv_pr_auc_folds,train_seconds,predict_seconds,author,notes
+2026-12-06T17:50:11,baseline,lgbm_default,0.5162369492197934,0.9025575998071059,0.49335629921259844,0.5051078320090806,0.596514745308311,0.43799212598425197,0.26629378233210305,0.5363873829343128,0.021321393688435424,"[0.551, 0.5519, 0.5062]",10.9,0.3,,
