@@ -13,6 +13,7 @@ Các sơ đồ viết bằng Mermaid, GitHub hiển thị trực tiếp.
 5. [Chặng triển khai](#5-chặng-triển-khai)
 6. [Chặng giám sát](#6-chặng-giám-sát)
 7. [Ánh xạ sang công cụ của dự án](#7-ánh-xạ-sang-công-cụ-của-dự-án)
+8. [Xử lý khi có thay đổi](#8-xử-lý-khi-có-thay-đổi)
 
 ## 1. Kiến trúc hệ thống
 
@@ -242,3 +243,76 @@ flowchart TB
 | Nơi chạy production | Một máy ảo, Docker Compose |
 | Thu thập metric, luật cảnh báo | Prometheus |
 | Dashboard | Grafana |
+
+## 8. Xử lý khi có thay đổi
+
+Cả ba trường hợp dưới đây đi qua cùng một cơ chế: mỗi thay đổi tạo ra một phiên bản mới, phải qua kiểm tra và cổng chất lượng, còn production giữ nguyên mô hình cũ cho đến khi bản mới được duyệt.
+
+### 8.1. Dataset được cập nhật
+
+1. Ingestion nhận dữ liệu mới thành một snapshot mới (hash và phiên bản riêng); snapshot cũ không bị sửa.
+2. Snapshot mới qua kiểm tra hợp đồng dữ liệu; lô lỗi vào vùng cách ly.
+3. Huấn luyện được kích hoạt: bấm tay, hoặc tự động khi đủ một lô mới.
+4. Train lại trên dữ liệu đã gồm phần mới, với tập test là lát thời gian mới nhất.
+5. Cổng chất lượng so mô hình mới với mô hình đang chạy trên cùng tập test mới đó; hơn thì đăng ký và triển khai, không hơn thì giữ bản cũ.
+
+Trong dự án: notebook Kaggle ghim phiên bản dataset, hash dữ liệu được log lên MLflow cùng lần train, và trigger là bấm tay. Bộ IEEE-CIS vốn tĩnh, nên để demo thì cắt dữ liệu theo thời gian thành các lô nạp dần.
+
+### 8.2. Thuật toán, nơi lưu mô hình, và khi đổi thuật toán
+
+**Thuật toán:** LightGBM (gradient boosting trên cây quyết định), cấu hình `tune_big_reg` với bộ feature `combo_4_all_v_reduce`. Giai đoạn pilot đã loại các hướng khác: SMOTE, focal loss, autoencoder, Isolation Forest (xem `pilot/07_report.md`).
+
+**Mô hình nằm ở bốn nơi, theo vòng đời:**
+
+| Nơi | Vai trò |
+|---|---|
+| MLflow (trên máy ảo) | Mọi lần train: mô hình, tham số, metric, hash dữ liệu, commit |
+| GitHub Release | Chỉ bản đã qua cổng chất lượng |
+| Image trên GHCR | Mô hình đóng gói cùng code API, tag theo commit |
+| Trong container | Bản đang phục vụ |
+
+Bộ tiền xử lý và feature đã fit luôn được lưu kèm mô hình.
+
+**Khi đổi thuật toán:** đó là một thay đổi code và config, nên đi đúng đường cũ: pull request → CI → workflow train → cổng chất lượng → registry → CD. Hợp đồng của API không đổi. Bốn thứ phải làm lại:
+
+- **Ngưỡng quyết định:** thang điểm của mô hình mới khác, không dùng lại ngưỡng cũ được.
+- **Mốc giám sát:** phân phối điểm dự đoán đổi, nên mốc so sánh drift phải đặt lại.
+- **Giải thích mô hình:** SHAP TreeExplainer chỉ dùng cho mô hình cây; đổi sang loại mô hình khác thì phải đổi cách giải thích.
+- **Image và độ trễ:** thư viện mới làm image to hơn và có thể chậm hơn; smoke test và số đo độ trễ sẽ cho biết.
+
+Code train gọi mô hình qua một giao diện chung (fit, predict) và chọn thuật toán bằng config, để việc đổi thuật toán không lan sang các bước khác.
+
+### 8.3. Schema của dataset thay đổi
+
+Bước kiểm tra hợp đồng dữ liệu phát hiện, pipeline dừng, production tiếp tục chạy mô hình cũ. Cách xử lý tuỳ loại thay đổi:
+
+| Loại thay đổi | Phát hiện bằng | Xử lý |
+|---|---|---|
+| Thêm cột | Kiểm tra schema (cảnh báo) | Bỏ qua được; muốn dùng thì cập nhật schema, feature và train lại |
+| Mất cột, đổi tên, đổi kiểu | Kiểm tra schema (lỗi cứng) | Sửa bước chuẩn hoá (ánh xạ tên, ép kiểu) hoặc bỏ feature liên quan rồi train lại |
+| Cùng tên nhưng đổi ý nghĩa, đơn vị, tập giá trị | Kiểm tra khoảng giá trị và drift | Điều tra thủ công; đây là loại nguy hiểm nhất vì schema vẫn hợp lệ |
+
+Ba nguyên tắc đi kèm:
+
+- **Schema có phiên bản và nằm trong code:** mọi thay đổi đi qua pull request, và mỗi mô hình ghi lại phiên bản schema nó được train.
+- **Schema của API đổi cùng lúc:** trường mới nên là tuỳ chọn có giá trị mặc định để client cũ không vỡ; thay đổi phá vỡ thì ra phiên bản API mới.
+- **Mô hình và code đi chung một image:** nhờ vậy không có chuyện API schema mới chạy với mô hình schema cũ.
+
+Nếu thay đổi chạm vào các cột tạo uid (card1, addr1, D1) thì lịch sử trong Redis phải dựng lại từ dữ liệu cũ.
+
+### 8.4. Đổi schema có cần train lại không
+
+Chỉ phải train lại khi thay đổi schema làm thay đổi những feature mà mô hình thực sự dùng.
+
+| Thay đổi schema | Cần train lại? | Lý do |
+|---|---|---|
+| Thêm cột mà mô hình không dùng | Không | Bước chọn cột bỏ qua nó; chỉ cần cập nhật schema |
+| Thêm cột và muốn mô hình dùng | Có | Mô hình cũ không biết feature mới |
+| Đổi tên cột | Không | Thêm ánh xạ tên ở bước chuẩn hoá, mô hình vẫn nhận đúng đầu vào cũ |
+| Đổi kiểu nhưng giữ nguyên giá trị | Không | Ép kiểu ở bước chuẩn hoá |
+| Mất một cột mô hình đang dùng | Có | Điền giá trị thiếu chỉ là giải pháp tạm, chất lượng sẽ giảm |
+| Đổi đơn vị, ý nghĩa hoặc tập giá trị | Có | Trừ khi quy đổi được chính xác về dạng cũ ở bước chuẩn hoá |
+
+Quy tắc chung: nếu bước chuẩn hoá đưa được dữ liệu mới về đúng dạng mà mô hình đã học thì không cần train lại.
+
+Dù có train lại hay không, mọi thay đổi schema vẫn phải đi qua pull request và CI; các test trong CI xác nhận mô hình cũ còn chạy đúng với schema mới. Việc train lại không tự kích hoạt khi schema đổi: người sửa schema quyết định có chạy workflow train hay không, dựa theo bảng trên.
