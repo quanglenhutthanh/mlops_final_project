@@ -1,0 +1,87 @@
+# Cấu hình pipeline phát hiện gian lận IEEE-CIS.
+# Đọc bằng src/config.py (load_config). Đường dẫn tương đối tính từ gốc repo.
+# Kaggle hoặc CI dùng file khác thì đặt biến môi trường FRAUD_CONFIG trỏ tới file đó.
+
+seed: 42
+
+columns:
+  target: isFraud
+  id: TransactionID
+  time: TransactionDT
+
+paths:
+  raw_dir: ieee-fraud-detection        # CSV gốc từ Kaggle (train_transaction.csv, train_identity.csv)
+  validated_dir: data/validated        # Parquet + manifest sau khi qua kiểm tra hợp đồng dữ liệu
+  quarantine_dir: data/quarantine      # lô không đạt kiểm tra
+  features_dir: data/features          # ma trận feature đã tính
+  artifacts_dir: artifacts             # mô hình, bộ tiền xử lý, mốc drift
+  reports_dir: artifacts/reports       # báo cáo kiểm tra dữ liệu, đánh giá, SHAP, fairness
+
+# Chia theo thời gian (TransactionDT tăng dần): train là đoạn đầu, test là đoạn cuối.
+# Tổng ba tỉ lệ phải bằng 1.
+# Lưu ý: pilot dùng train 0.8 / validation 0.2 (không có test). Muốn tái lập con số của
+# combo_4 (PR-AUC validation ~0,62) thì truyền overrides {split: {train: 0.8, validation: 0.2, test: 0.0}}.
+split:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+
+# Bộ feature combo_4_all_v_reduce (pilot/07_report.md):
+# giờ, thứ, số tiền, tần suất giá trị, tổng hợp chỉ-quá-khứ theo uid và card1, bỏ cột V trùng lặp.
+features:
+  set_name: combo_4_all_v_reduce
+  time: true
+  amount: true
+  past_keys: [uid, card1]
+  freq_cols: [card1, card2, card3, card5, addr1, addr2, P_emaildomain, R_emaildomain,
+              DeviceInfo, id_30, id_31, id_33, dist1]
+  vreduce:
+    enabled: true
+    threshold: 0.9       # bỏ cột V có |r| > 0,9 với một cột V đã giữ
+    sample: 100000       # số dòng train lấy mẫu để tính tương quan
+
+model:
+  algorithm: lightgbm
+  config_name: tune_big_reg
+  # Tham số tune_big_reg (pilot/06_tuning.ipynb, pilot/07_report.md)
+  params:
+    objective: binary
+    learning_rate: 0.03
+    num_leaves: 255
+    min_child_samples: 100
+    colsample_bytree: 0.4
+    subsample: 0.8
+    subsample_freq: 1
+    reg_lambda: 1.0
+    n_estimators: 3000   # trần; số cây thật chọn bằng dừng sớm
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+  # Như pilot: dừng sớm trên 20% cuối của train, rồi train lại trên toàn bộ train
+  # với số cây = best_iteration / (1 - holdout_frac).
+  early_stopping:
+    rounds: 100
+    holdout_frac: 0.2
+
+evaluation:
+  target_precision: 0.5  # cho metric recall @ precision
+
+# Cổng chất lượng, đo trên tập test.
+# TẠM ĐẶT: các ngưỡng dưới đây suy từ số validation của pilot (PR-AUC ~0,62, ROC-AUC ~0,927,
+# recall @ precision 0,5 ~0,63). Phải hiệu chỉnh lại sau khi đo mô hình đầu tiên trên tập test
+# (giai đoạn 3).
+quality_gate:
+  min_pr_auc: 0.55
+  min_roc_auc: 0.90
+  min_recall_at_precision: 0.50
+  max_drop_vs_production: 0.005   # mô hình mới không được kém mô hình đang chạy quá mức này (PR-AUC)
+
+mlflow:
+  tracking_uri: mlruns              # biến môi trường MLFLOW_TRACKING_URI được ưu tiên hơn
+  experiment: ieee-fraud
+  registered_model: ieee-fraud-lgbm
+
+monitoring:
+  psi_bins: 10
+  psi_warn: 0.1
+  psi_alert: 0.2

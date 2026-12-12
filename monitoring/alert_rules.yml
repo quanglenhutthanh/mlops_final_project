@@ -1,0 +1,8 @@
+# KHUNG — luật cảnh báo viết ở giai đoạn 5, dùng tên số đo trong src/api/metrics.py.
+# Dự kiến ba tầng (mỗi luật có ngưỡng và thời gian vượt "for"):
+# - Hệ thống: tỉ lệ lỗi 5xx, độ trễ p95 của /predict.
+# - Dữ liệu: PSI của điểm dự đoán / feature chính, tỉ lệ ô thiếu của request.
+# - Mô hình: precision / recall khi nhãn về qua /feedback.
+groups:
+  - name: fraud-api
+    rules: []

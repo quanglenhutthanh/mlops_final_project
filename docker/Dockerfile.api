@@ -1,0 +1,27 @@
+# KHUNG — hoàn thiện ở giai đoạn 4 (API) và giai đoạn 6 (CD đóng gói mô hình đã phát hành).
+# Dự kiến: image chứa code API + mô hình đã qua cổng chất lượng, tag theo commit.
+# Build từ gốc repo: docker build -f docker/Dockerfile.api -t fraud-api .
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# LightGBM cần OpenMP
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY config.yaml .
+COPY src/ src/
+# TODO giai đoạn 6: COPY mô hình tải từ GitHub Release vào /app/artifacts/model
+
+RUN useradd --create-home --uid 1000 app
+USER app
+
+EXPOSE 8000
+CMD ["uvicorn", "--factory", "src.api.app:create_app", "--host", "0.0.0.0", "--port", "8000"]

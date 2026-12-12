@@ -20,3 +20,19 @@ __pycache__/
 
 # Đề bài của môn học, không đẩy lên repo
 *.docx
+
+# Dữ liệu và artifact do pipeline sinh ra (dấu / đầu để không khớp src/data/)
+/data/
+/artifacts/
+/mlruns/
+/mlartifacts/
+tests/fixtures/raw/
+
+# Cache của công cụ
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Biến môi trường, secret
+.env

@@ -1,9 +1,24 @@
-pandas>=2.0
-numpy>=1.26
-scikit-learn>=1.4
-lightgbm>=4.0
-imbalanced-learn>=0.12
-torch>=2.0
-matplotlib>=3.8
-jupyter
-ipykernel
+# Thư viện production: pipeline train (notebook Kaggle), image API, CI.
+# Ghim đúng phiên bản và cài giống nhau ở cả ba nơi.
+# Bản cũ của file này (không ghim, gồm cả torch) chuyển thành requirements-dev.txt.
+
+# Dữ liệu
+numpy==2.0.2
+pandas==2.2.3              # bắt buộc < 3: pandas 3 đổi dtype chuỗi làm hỏng BasePreprocessor
+pyarrow==26.0.1
+pyyaml==6.0.2
+pandera==0.36.0
+
+# Mô hình
+scikit-learn==1.5.2
+lightgbm==4.7.0            # bắt buộc >= 4.6: fit nhận eval_X / eval_y
+mlflow-skinny==3.18.1      # client tracking + registry; server MLflow chạy image riêng trong Compose
+shap==0.54.1
+matplotlib==3.9.2
+
+# API
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.9.2
+redis==8.2.0
+prometheus-client==0.21.0
