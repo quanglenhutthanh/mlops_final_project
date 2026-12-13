@@ -25,6 +25,7 @@ __pycache__/
 /data/
 /artifacts/
 /mlruns/
+/mlruns-fixture/
 /mlartifacts/
 tests/fixtures/raw/
 

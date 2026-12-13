@@ -38,6 +38,7 @@ jobs:
       - name: Test
         run: pytest
 
-      # Chạy thử bốn bước dữ liệu và feature (ingest, validate, split, features) bằng dòng lệnh của make
-      - name: Chạy thử chặng dữ liệu và feature trên dữ liệu giả lập
-        run: make features-fixture PYTHON=python
+      # Chạy thử cả pipeline (ingest, validate, split, features, train, evaluate) bằng dòng lệnh của make:
+      # dữ liệu giả lập 1000 dòng, tối đa 60 cây, MLflow ghi vào mlruns-fixture
+      - name: Chạy thử pipeline trên dữ liệu giả lập
+        run: make train-fixture PYTHON=python

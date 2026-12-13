@@ -86,3 +86,40 @@ def test_pipeline_cli_parses_steps():
     assert args.steps == ("ingest", "validate")
     with pytest.raises(SystemExit):
         parse_args(["--steps", "ingest,khong_co"])
+
+
+def test_pipeline_cli_default_steps_skip_unimplemented():
+    from src.pipeline import parse_args
+
+    assert parse_args([]).steps == ("ingest", "validate", "split", "features", "train", "evaluate")
+
+
+def test_parse_overrides_builds_nested_dict():
+    from src.config import parse_overrides
+
+    got = parse_overrides(["split.train=0.8", "split.validation=0.2", "split.test=0.0",
+                           "model.params.n_estimators=50", "features.vreduce.enabled=false",
+                           "paths.artifacts_dir=artifacts/x"])
+    assert got == {"split": {"train": 0.8, "validation": 0.2, "test": 0.0},
+                   "model": {"params": {"n_estimators": 50}},
+                   "features": {"vreduce": {"enabled": False}},
+                   "paths": {"artifacts_dir": "artifacts/x"}}
+    cfg = load_config(overrides=got)
+    assert cfg.split.test == 0.0 and cfg.model.params["n_estimators"] == 50
+    assert cfg.model.params["num_leaves"] == 255  # khoá không ghi đè giữ nguyên
+    assert cfg.features.vreduce.enabled is False
+
+
+@pytest.mark.parametrize("item", ["split.train", "=0.8", "split..train=0.8"])
+def test_parse_overrides_rejects_bad_items(item):
+    from src.config import parse_overrides
+
+    with pytest.raises(ValueError, match="khoá.con=giá_trị"):
+        parse_overrides([item])
+
+
+def test_mlflow_env_var_takes_priority(monkeypatch):
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://mlflow.example:5000")
+    assert load_config().mlflow.tracking_uri == "http://mlflow.example:5000"
+    monkeypatch.delenv("MLFLOW_TRACKING_URI")
+    assert load_config().mlflow.tracking_uri == "mlruns"

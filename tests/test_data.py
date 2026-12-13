@@ -463,7 +463,7 @@ def test_split_refuses_unvalidated_snapshot(data_cfg):
 
 
 def test_unimplemented_step_returns_2(data_cfg):
-    assert run(data_cfg, ("train",)) == 2
+    assert run(data_cfg, ("explain",)) == 2
 
 
 # ---- Dữ liệu thật (pytest -m realdata) -----------------------------------------------------

@@ -211,6 +211,26 @@ def config_from_dict(raw: Mapping[str, Any], source: Path | None = None) -> Conf
         raise ValueError(f"config sai cấu trúc: {exc}") from exc
 
 
+def parse_overrides(items: list[str] | tuple[str, ...]) -> dict[str, Any]:
+    """Đổi các chuỗi `a.b.c=giá_trị` (tham số `--set` của dòng lệnh) thành dict lồng nhau cho `overrides`.
+
+    Giá trị đọc theo cú pháp YAML: `0.8` là số, `true` là bool, `[uid, card1]` là danh sách.
+    """
+    out: dict[str, Any] = {}
+    for item in items:
+        key, sep, value = item.partition("=")
+        parts = [p.strip() for p in key.split(".")]
+        if not sep or not all(parts):
+            raise ValueError(f"Ghi đè config phải có dạng khoá.con=giá_trị, đang là {item!r}")
+        node = out
+        for part in parts[:-1]:
+            node = node.setdefault(part, {})
+            if not isinstance(node, dict):
+                raise ValueError(f"Ghi đè config mâu thuẫn ở khoá {key!r}")
+        node[parts[-1]] = yaml.safe_load(value)
+    return out
+
+
 def load_config(
     path: str | Path | None = None,
     overrides: Mapping[str, Any] | None = None,

@@ -46,13 +46,15 @@ def make_data_cfg(root: Path, raw: Path, **overrides) -> Config:
         "artifacts_dir": str(root / "artifacts"),
         "reports_dir": str(root / "artifacts" / "reports"),
     }
-    return load_config(overrides={"paths": paths, **overrides})
+    mlflow = {"tracking_uri": str(root / "mlruns")}  # không ghi vào mlruns/ của repo
+    return load_config(overrides={"paths": paths, "mlflow": mlflow, **overrides})
 
 
 @pytest.fixture
 def data_cfg(tmp_path: Path, raw_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Config:
     """Config cho test chặng dữ liệu: đọc fixture, ghi vào `tmp_path`, bỏ qua `FRAUD_RAW_DIR` của máy."""
     monkeypatch.delenv("FRAUD_RAW_DIR", raising=False)
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
     return make_data_cfg(tmp_path, raw_dir)
 
 
