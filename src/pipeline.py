@@ -4,7 +4,7 @@ Các bước (mỗi bước đọc đầu ra của bước trước từ đĩa, 
 1. `ingest`   — đọc CSV gốc, nối bảng, ghi Parquet + manifest (`src.data.ingest`)
 2. `validate` — kiểm tra hợp đồng dữ liệu, cách ly lô lỗi (`src.data.validate`)
 3. `split`    — tính mốc chia train / validation / test theo thời gian, lưu `split.json` (`src.data.split`)
-4. `features` — tính feature không cần fit (`src.features.build`)
+4. `features` — tính feature không cần fit trên cả snapshot, ghi `data/features/` (`src.features.build`)
 5. `train`    — fit pipeline feature + mô hình, log MLflow (`src.model.train`)
 6. `evaluate` — đánh giá trên test một lần, cổng chất lượng (`src.model.evaluate`)
 7. `explain`  — SHAP và fairness (`src.model.explain`, `src.model.fairness`)
@@ -48,6 +48,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def run(cfg: Config, steps: tuple[str, ...] = STEPS) -> int:
     """Chạy các bước trong `steps` theo thứ tự của `STEPS`; trả về mã thoát."""
     from src.data import ingest, split, validate
+    from src.features import build
 
     for step in (s for s in STEPS if s in steps):
         log.info("== Bước %s ==", step)
@@ -59,8 +60,10 @@ def run(cfg: Config, steps: tuple[str, ...] = STEPS) -> int:
                     return 1
             elif step == "split":
                 split.run_split(cfg)
+            elif step == "features":
+                build.run_feature_step(cfg)
             else:
-                log.error("Bước %s chưa được cài (giai đoạn 2-3)", step)
+                log.error("Bước %s chưa được cài (giai đoạn 3)", step)
                 return 2
         except (FileNotFoundError, RuntimeError, ValueError) as exc:
             log.error("Bước %s lỗi: %s", step, exc)

@@ -38,6 +38,6 @@ jobs:
       - name: Test
         run: pytest
 
-      # Chạy thử ba bước dữ liệu (ingest, validate, split) bằng đúng dòng lệnh của make data
-      - name: Chạy thử chặng dữ liệu trên dữ liệu giả lập
-        run: make data-fixture PYTHON=python
+      # Chạy thử bốn bước dữ liệu và feature (ingest, validate, split, features) bằng dòng lệnh của make
+      - name: Chạy thử chặng dữ liệu và feature trên dữ liệu giả lập
+        run: make features-fixture PYTHON=python
