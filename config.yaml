@@ -10,7 +10,9 @@ columns:
   time: TransactionDT
 
 paths:
-  raw_dir: ieee-fraud-detection        # CSV gốc từ Kaggle (train_transaction.csv, train_identity.csv)
+  # CSV gốc (train_transaction.csv, train_identity.csv). Thứ tự tìm nguồn:
+  # biến môi trường FRAUD_RAW_DIR (Kaggle, CI) -> thư mục này -> file zip cùng tên (ieee-fraud-detection.zip).
+  raw_dir: ieee-fraud-detection
   validated_dir: data/validated        # Parquet + manifest sau khi qua kiểm tra hợp đồng dữ liệu
   quarantine_dir: data/quarantine      # lô không đạt kiểm tra
   features_dir: data/features          # ma trận feature đã tính
@@ -25,6 +27,16 @@ split:
   train: 0.70
   validation: 0.15
   test: 0.15
+
+# Kiểm tra dữ liệu (src/data/validate.py). Lỗi cứng luôn dừng pipeline; các ngưỡng dưới đây chỉ cho cảnh báo.
+# TẠM ĐẶT trong giai đoạn thử nghiệm: nhóm chưa chốt schema, chỉnh ở đây không cần sửa code.
+validation:
+  strict_columns: false         # true: thiếu bất kỳ cột nào của schema là lỗi cứng; false: chỉ cột khoá
+  max_missing_increase: 0.10    # tỉ lệ thiếu của một cột tăng quá mức này so với snapshot đạt trước đó
+  fraud_rate_min: 0.005
+  fraud_rate_max: 0.20          # dữ liệu giả lập có ~10% fraud nên phải nằm trong khoảng
+  min_identity_coverage: 0.05   # tỉ lệ giao dịch có identity (dữ liệu thật: 24%)
+  max_time_gap_days: 3          # khoảng trống dài nhất giữa hai giao dịch liên tiếp
 
 # Bộ feature combo_4_all_v_reduce (pilot/07_report.md):
 # giờ, thứ, số tiền, tần suất giá trị, tổng hợp chỉ-quá-khứ theo uid và card1, bỏ cột V trùng lặp.

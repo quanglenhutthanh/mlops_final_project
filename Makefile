@@ -1,14 +1,16 @@
 # Lệnh chung của dự án. Đổi Python bằng: make PYTHON=python3 test
 PYTHON ?= .venv/bin/python
 
-.PHONY: help install fixture data train test lint up down
+.PHONY: help install fixture data data-fixture train test test-realdata lint up down
 
 help:
 	@echo "make install  cài requirements-dev.txt vào $(PYTHON)"
 	@echo "make fixture  sinh dữ liệu giả lập vào tests/fixtures/raw"
-	@echo "make data     ingest + validate + split (giai đoạn 1)"
+	@echo "make data     ingest + validate + split trên dữ liệu thật (FRAUD_RAW_DIR, ieee-fraud-detection/ hoặc .zip)"
+	@echo "make data-fixture  như make data nhưng trên dữ liệu giả lập (latest.json sẽ trỏ vào snapshot giả lập)"
 	@echo "make train    chạy toàn bộ pipeline (giai đoạn 3)"
-	@echo "make test     pytest"
+	@echo "make test     pytest (trên dữ liệu giả lập)"
+	@echo "make test-realdata  test đọc dữ liệu thật"
 	@echo "make lint     ruff check ."
 	@echo "make up       docker compose up (giai đoạn 5)"
 
@@ -21,11 +23,17 @@ fixture:
 data:
 	$(PYTHON) -m src.pipeline --steps ingest,validate,split
 
+data-fixture: fixture
+	FRAUD_RAW_DIR=tests/fixtures/raw $(PYTHON) -m src.pipeline --steps ingest,validate,split
+
 train:
 	$(PYTHON) -m src.pipeline
 
 test:
 	$(PYTHON) -m pytest
+
+test-realdata:
+	$(PYTHON) -m pytest -m realdata
 
 lint:
 	$(PYTHON) -m ruff check .

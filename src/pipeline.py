@@ -3,23 +3,27 @@
 Các bước (mỗi bước đọc đầu ra của bước trước từ đĩa, nên chạy lại được từng bước):
 1. `ingest`   — đọc CSV gốc, nối bảng, ghi Parquet + manifest (`src.data.ingest`)
 2. `validate` — kiểm tra hợp đồng dữ liệu, cách ly lô lỗi (`src.data.validate`)
-3. `split`    — chia train / validation / test theo thời gian (`src.data.split`)
+3. `split`    — tính mốc chia train / validation / test theo thời gian, lưu `split.json` (`src.data.split`)
 4. `features` — tính feature không cần fit (`src.features.build`)
 5. `train`    — fit pipeline feature + mô hình, log MLflow (`src.model.train`)
 6. `evaluate` — đánh giá trên test một lần, cổng chất lượng (`src.model.evaluate`)
 7. `explain`  — SHAP và fairness (`src.model.explain`, `src.model.fairness`)
 
-Trả về mã thoát 1 nếu dữ liệu không đạt kiểm tra hoặc mô hình không qua cổng chất lượng.
+Mã thoát: 0 xong; 1 dữ liệu không đạt kiểm tra hoặc mô hình không qua cổng chất lượng;
+2 bước chưa được cài (giai đoạn sau) hoặc lỗi khi chạy một bước.
 """
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from src.config import Config
+
+log = logging.getLogger("src.pipeline")
 
 STEPS: tuple[str, ...] = ("ingest", "validate", "split", "features", "train", "evaluate", "explain")
 DATA_STEPS: tuple[str, ...] = ("ingest", "validate", "split")
@@ -43,13 +47,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def run(cfg: Config, steps: tuple[str, ...] = STEPS) -> int:
     """Chạy các bước trong `steps` theo thứ tự của `STEPS`; trả về mã thoát."""
-    raise NotImplementedError("Giai đoạn 1-3")
+    from src.data import ingest, split, validate
+
+    for step in (s for s in STEPS if s in steps):
+        log.info("== Bước %s ==", step)
+        try:
+            if step == "ingest":
+                ingest.ingest(cfg)
+            elif step == "validate":
+                if not validate.run_validation(cfg).passed:
+                    return 1
+            elif step == "split":
+                split.run_split(cfg)
+            else:
+                log.error("Bước %s chưa được cài (giai đoạn 2-3)", step)
+                return 2
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            log.error("Bước %s lỗi: %s", step, exc)
+            return 2
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     from src.config import load_config
 
     args = parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     return run(load_config(args.config), args.steps)
 
 

@@ -1,4 +1,4 @@
-# CI tối thiểu (giai đoạn 0): lint + test trên dữ liệu giả lập, không train mô hình thật.
+# CI: lint + test trên dữ liệu giả lập, không đọc dữ liệu thật, không train mô hình thật.
 # Giai đoạn 6 thêm train.yml (bấm tay, chạy notebook Kaggle) và cd.yml (build image, deploy).
 name: CI
 
@@ -37,3 +37,7 @@ jobs:
 
       - name: Test
         run: pytest
+
+      # Chạy thử ba bước dữ liệu (ingest, validate, split) bằng đúng dòng lệnh của make data
+      - name: Chạy thử chặng dữ liệu trên dữ liệu giả lập
+        run: make data-fixture PYTHON=python

@@ -15,4 +15,6 @@ known-first-party = ["src", "scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+# Test đọc dữ liệu thật (đánh dấu realdata) chỉ chạy khi gọi: pytest -m realdata
+addopts = "-ra -m 'not realdata'"
+markers = ["realdata: đọc dữ liệu IEEE-CIS thật (zip hoặc thư mục), không chạy trong CI"]

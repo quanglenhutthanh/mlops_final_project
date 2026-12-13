@@ -31,6 +31,19 @@ def test_overrides_reproduce_pilot_split():
     assert (cfg.split.train, cfg.split.validation, cfg.split.test) == (0.8, 0.2, 0.0)
 
 
+def test_validation_section(cfg):
+    v = cfg.validation
+    assert isinstance(v.strict_columns, bool)
+    assert 0 < v.fraud_rate_min < v.fraud_rate_max < 1
+    cfg2 = load_config(overrides={"validation": {"strict_columns": True}})
+    assert cfg2.validation.strict_columns is True
+
+
+def test_validation_unknown_key_rejected():
+    with pytest.raises(ValueError, match="sai cấu trúc"):
+        load_config(overrides={"validation": {"max_gap": 1}})
+
+
 def test_bad_split_rejected():
     with pytest.raises(ValueError, match="Tổng tỉ lệ"):
         load_config(overrides={"split": {"train": 0.8, "validation": 0.3, "test": 0.0}})

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = ROOT / "config.yaml"
 CONFIG_ENV_VAR = "FRAUD_CONFIG"
 MLFLOW_ENV_VAR = "MLFLOW_TRACKING_URI"
+RAW_DIR_ENV_VAR = "FRAUD_RAW_DIR"  # ghi đè paths.raw_dir (Kaggle, CI); đọc ở src.data.ingest
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,22 @@ class SplitConfig:
         total = self.train + self.validation + self.test
         if abs(total - 1.0) > 1e-6:
             raise ValueError(f"Tổng tỉ lệ chia phải bằng 1, đang là {total}")
+
+
+@dataclass(frozen=True)
+class ValidationConfig:
+    """Cách kiểm tra dữ liệu (`src.data.validate`).
+
+    `strict_columns`: True thì thiếu bất kỳ cột nào của schema là lỗi cứng; False (giai đoạn thử nghiệm)
+    thì chỉ cột khoá là bắt buộc, thiếu cột khác chỉ cảnh báo. Các trường còn lại là ngưỡng cảnh báo.
+    """
+
+    strict_columns: bool
+    max_missing_increase: float
+    fraud_rate_min: float
+    fraud_rate_max: float
+    min_identity_coverage: float
+    max_time_gap_days: float
 
 
 @dataclass(frozen=True)
@@ -124,6 +141,7 @@ class Config:
     columns: ColumnsConfig
     paths: PathsConfig
     split: SplitConfig
+    validation: ValidationConfig
     features: FeaturesConfig
     model: ModelConfig
     evaluation: EvaluationConfig
@@ -153,6 +171,7 @@ def config_from_dict(raw: Mapping[str, Any], source: Path | None = None) -> Conf
     try:
         feats = dict(raw["features"])
         model = dict(raw["model"])
+        validation = dict(raw["validation"])
         mlflow = dict(raw["mlflow"])
         mlflow["tracking_uri"] = os.environ.get(MLFLOW_ENV_VAR, mlflow["tracking_uri"])
         return Config(
@@ -160,6 +179,10 @@ def config_from_dict(raw: Mapping[str, Any], source: Path | None = None) -> Conf
             columns=ColumnsConfig(**raw["columns"]),
             paths=PathsConfig(**{k: _resolve(v) for k, v in raw["paths"].items()}),
             split=SplitConfig(**{k: float(v) for k, v in raw["split"].items()}),
+            validation=ValidationConfig(
+                strict_columns=bool(validation.pop("strict_columns")),
+                **{k: float(v) for k, v in validation.items()},
+            ),
             features=FeaturesConfig(
                 set_name=feats.pop("set_name"),
                 time=bool(feats.pop("time")),
