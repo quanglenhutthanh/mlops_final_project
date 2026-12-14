@@ -1,6 +1,6 @@
-# Báo cáo pilot 12: tái hiện giao thức dữ liệu của bài báo TAT-CTGAN bằng LR và LightGBM (1 seed)
+# Báo cáo pilot 12: tái hiện giao thức dữ liệu của bài báo TAT-CTGAN bằng LR và LightGBM (3 seed)
 
-Script: [`12_paper_protocol.py`](12_paper_protocol.py) · Log: [`results/12_paper_protocol.log`](results/12_paper_protocol.log) · Kết quả: [`results/results_12.csv`](results/results_12.csv) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB), tổng **8,2 phút**
+Script: [`12_paper_protocol.py`](12_paper_protocol.py) · Log: [`results/12_paper_protocol.log`](results/12_paper_protocol.log) · Kết quả: [`results/results_12.csv`](results/results_12.csv) (seed 42), [`results_12_s7.csv`](results/results_12_s7.csv), [`results_12_s2026.csv`](results/results_12_s2026.csv) (log `12_paper_protocol_s7.log`, `_s2026.log`) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB)
 
 ## Câu hỏi
 
@@ -57,7 +57,32 @@ Chen et al., *Mathematics* 2026, 14, 1183 ([`refs/mathematics-14-01183.pdf`](../
 
 Bài báo còn báo TAT-CTGAN 0,911 / 0,982 và Transformer 0,834 / 0,956.
 
-**Thời gian thật:** 8,2 phút cho cả script (dựng feature + 3 tập mất 6 giây; LightGBM trên B tốn 3,5 phút; dự đoán test ≤ 17 s). Nhanh hơn nhiều so với ước tính 15–30 phút vì chỉ có 28 feature.
+### Ba seed (42, 7, 2026): trung bình ± độ lệch chuẩn trên test
+
+Seed đổi cả cách rút cửa sổ ngẫu nhiên (A1, A10, B10) lẫn LightGBM. LR trên B tất định nên độ lệch bằng 0. Train của A10 cũng giống hệt nhau ở cả 3 seed: train chỉ có 103.667 giao dịch sạch, ít hơn 9 × số dương, nên lấy hết. Vì vậy A10 → B của LR không đổi.
+
+| Giao thức, mô hình | AUC-PR | AUC-ROC | F1 | R @ FPR 1% | FPR @ R 90% |
+|---|---:|---:|---:|---:|---:|
+| A10 → A10 lr_none | 0,747 ± 0,000 | 0,920 ± 0,000 | 0,668 ± 0,000 | 0,526 ± 0,001 | 0,260 ± 0,001 |
+| A10 → A10 lr_weight | 0,742 ± 0,000 | 0,922 ± 0,000 | 0,658 ± 0,003 | 0,509 ± 0,001 | 0,253 ± 0,001 |
+| A10 → A10 lgbm_none | 0,788 ± 0,001 | 0,939 ± 0,001 | 0,705 ± 0,002 | 0,586 ± 0,004 | 0,207 ± 0,002 |
+| A10 → A10 lgbm_weight | 0,786 ± 0,001 | 0,938 ± 0,000 | 0,698 ± 0,006 | 0,583 ± 0,002 | 0,214 ± 0,002 |
+| B → B10 lr_none | 0,559 ± 0,002 | 0,839 ± 0,001 | 0,520 ± 0,001 | 0,332 ± 0,006 | 0,502 ± 0,002 |
+| B → B10 lgbm_none | 0,619 ± 0,005 | 0,873 ± 0,001 | 0,563 ± 0,004 | 0,389 ± 0,004 | 0,418 ± 0,001 |
+| B → B lr_none | 0,402 ± 0,000 | 0,842 ± 0,000 | 0,411 ± 0,000 | 0,338 ± 0,000 | 0,492 ± 0,000 |
+| B → B lr_weight | 0,380 ± 0,000 | 0,843 ± 0,000 | 0,376 ± 0,000 | 0,307 ± 0,000 | 0,494 ± 0,000 |
+| B → B lgbm_none | 0,461 ± 0,002 | 0,875 ± 0,000 | 0,466 ± 0,008 | 0,391 ± 0,003 | 0,412 ± 0,002 |
+| B → B lgbm_weight | 0,441 ± 0,003 | 0,864 ± 0,001 | 0,461 ± 0,003 | 0,383 ± 0,003 | 0,437 ± 0,007 |
+| A10 → B10 lgbm_none | 0,389 ± 0,003 | 0,768 ± 0,001 | 0,366 ± 0,003 | 0,200 ± 0,004 | 0,594 ± 0,002 |
+| A10 → B lr_none | 0,198 ± 0,000 | 0,753 ± 0,000 | 0,233 ± 0,000 | 0,159 ± 0,000 | 0,628 ± 0,000 |
+| A10 → B lgbm_none | 0,230 ± 0,004 | 0,769 ± 0,002 | 0,273 ± 0,004 | 0,199 ± 0,001 | 0,589 ± 0,003 |
+| A1 → A1 lr_none | 0,966 ± 0,001 | 0,968 ± 0,000 | 0,895 ± 0,006 | 0,707 ± 0,020 | 0,072 ± 0,002 |
+| A1 → A1 lgbm_none | 0,977 ± 0,001 | 0,978 ± 0,001 | 0,909 ± 0,003 | 0,787 ± 0,003 | 0,045 ± 0,003 |
+| A1 → B lgbm_none | 0,231 ± 0,005 | 0,720 ± 0,002 | 0,277 ± 0,010 | 0,207 ± 0,009 | 0,688 ± 0,003 |
+
+Độ lệch giữa các seed ≤ 0,005 AUC-PR ở mọi dòng, nhỏ hơn hàng chục lần khoảng A − B (+0,33). Các kết luận dưới đây vẫn đứng vững với 3 seed. Class weight kém none một cách nhất quán ở B (LR −0,022, LightGBM −0,020) và gần như ngang ở A10.
+
+**Thời gian thật:** seed 42 chạy một mình hết 8,2 phút (dựng feature + 3 tập mất 6 giây; LightGBM trên B tốn 3,5 phút; dự đoán test ≤ 17 s). Nhanh hơn nhiều so với ước tính 15–30 phút vì chỉ có 28 feature. Seed 7 và 2026 hết 12,8 và 14,1 phút, vì chạy cùng lúc với pilot 12b (MLP/GRU trên MPS), nên thời gian train của hai seed này không dùng để so được.
 
 ## Nhận xét
 
@@ -112,7 +137,7 @@ Bài báo còn báo TAT-CTGAN 0,911 / 0,982 và Transformer 0,834 / 0,956.
 
 ## Giới hạn
 
-- Mới 1 seed, chưa tinh chỉnh LR, LightGBM dùng `TUNED` của pilot 07. Bài báo dùng grid search, SMOTE và 5 seed. Không chạy RF, XGB, MLP hay mô hình chuỗi.
+- 3 seed, không phải 5 như bài báo. Chưa tinh chỉnh LR, LightGBM dùng `TUNED` của pilot 07. Bài báo dùng grid search, SMOTE và 5 seed. Không chạy RF hay XGB. MLP và GRU nằm ở pilot 12b (`12b_report.md`).
 - **Giả định bài báo không nói:** cách ghép khóa thẻ, k = 10, định nghĩa "tần suất" và "khoảng thời gian trung bình", lọc ≥ 3 trên toàn bộ dữ liệu, "thẻ sạch" tính theo từng split, vị trí cửa sổ ngẫu nhiên (rút đều theo giao dịch), bỏ cửa sổ âm chứa fraud cũ, và cách đạt 10% (A10 rút nhiều cửa sổ mỗi thẻ; Algorithm 1 chỉ nói một cửa sổ). Đổi các lựa chọn này có thể đổi con số cụ thể. Chưa thử k khác (`P12_K`).
 - Tỉ lệ dương ở A1 lệch giữa các split (train 66% / val 33% / test 43%), nên ngưỡng chọn trên val không hợp với test, và AUC-PR A1 không so được với các dòng khác.
 - Feature của bài báo được hiểu là feature tổng hợp + feature giao dịch gần nhất. Bài báo có thể dùng nhiều cột hơn (họ đưa cả bảng đã xử lý vào CTGAN). Chưa thêm các cột V, M, id.
@@ -124,7 +149,9 @@ Bài báo còn báo TAT-CTGAN 0,911 / 0,982 và Transformer 0,834 / 0,956.
 ```
 caffeinate -i ../.venv/bin/python -u 12_paper_protocol.py          # ~8 phút, ghi results/results_12.csv + log
 P12_QUICK=1 ../.venv/bin/python -u 12_paper_protocol.py            # thử nhanh (200 cây), ghi *_quick, không ghi CSV chính
-P12_K=30 P12_SEED=7 ../.venv/bin/python -u 12_paper_protocol.py    # đổi k / seed (ghi đè CSV)
+P12_SEED=7 caffeinate -i ../.venv/bin/python -u 12_paper_protocol.py     # seed khác: ghi results_12_s7.csv + log _s7
+P12_SEED=2026 caffeinate -i ../.venv/bin/python -u 12_paper_protocol.py
+P12_K=30 ../.venv/bin/python -u 12_paper_protocol.py                     # đổi k (seed 42 ghi đè results_12.csv)
 ```
 
 Script không nạp torch nên không cần lưu ý thứ tự import.

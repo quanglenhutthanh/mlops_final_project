@@ -1,0 +1,90 @@
+[     0s] K = 10 | seed = 2026 | quick = False
+[     7s] train 413,378 giao dịch | fraud 0.0352
+[     7s] val    59,054 giao dịch | fraud 0.0349
+[     7s] test  118,108 giao dịch | fraud 0.0344
+[     7s] số thẻ 14,893; thẻ ≥ 3 giao dịch 8,879 (giữ 582,615 giao dịch, mất 283 fraud)
+[     7s] giao dịch/thẻ (thẻ ≥ 3): mean 65.6, std 383.3, min 3, max 14112 (bài báo: 12,4 / 8,7 / 1 / 156)
+[     9s] 28 feature (24 số + 4 categorical) dựng trong 2s; số mức categorical ở train: {'ProductCD': 5, 'card4': 4, 'card6': 4, 'P_emaildomain': 59}
+[    10s] A train: 14,344 chuỗi dương | 7,348 thẻ sạch, 103,667 giao dịch sạch | A1 21,692 chuỗi (dương 0.661) | A10 118,011 chuỗi (dương 0.122)
+[    10s] A val  :  2,028 chuỗi dương | 4,154 thẻ sạch,  25,163 giao dịch sạch | A1  6,182 chuỗi (dương 0.328) | A10  20,280 chuỗi (dương 0.100)
+[    10s] A test :  4,008 chuỗi dương | 5,245 thẻ sạch,  41,701 giao dịch sạch | A1  9,253 chuỗi (dương 0.433) | A10  40,080 chuỗi (dương 0.100)
+[    10s] A1: tổng 37,127 chuỗi, 20,380 dương (0.549); bài báo: 89.432 chuỗi, 8.941 dương (0,100)
+[    10s] A10: tổng 178,371 chuỗi, 20,380 dương (0.114); bài báo: 89.432 chuỗi, 8.941 dương (0,100)
+[    10s] kiểm nhãn 'chuỗi có chứa fraud': đạt
+[    10s] --- train trên A1: 21,692 dòng train, dương 0.661, scale_pos_weight 0.51
+[    11s] LR input 96 cột (log1p: ['amt_mean', 'amt_std', 'amt_min', 'amt_max', 'gap_mean_h', 'freq_per_day', 'TransactionAmt', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'dist1']) sau 0s
+[    11s] == A1->A1_lr_none               test PR 0.9667 ROC 0.9685 P 0.947 R 0.847 F1 0.894 R@FPR1% 0.709 FPR@R90 0.071 | dương test 0.433 | val PR 0.9492 | train 0s | lbfgs 98 vòng (hội tụ)
+[    11s] == A1->B_lr_none                test PR 0.2570 ROC 0.7574 P 0.471 R 0.201 F1 0.282 R@FPR1% 0.210 FPR@R90 0.675 | dương test 0.034 | val PR 0.3205 | train 0s | lbfgs 98 vòng (hội tụ)
+[    11s] == A1->B10_lr_none              test PR 0.4170 ROC 0.7596 P 0.442 R 0.363 F1 0.399 R@FPR1% 0.214 FPR@R90 0.674 | dương test 0.100 | val PR 0.4608 | train 0s | lbfgs 98 vòng (hội tụ)
+[    11s] == A1->A1_lr_weight             test PR 0.9674 ROC 0.9686 P 0.947 R 0.853 F1 0.898 R@FPR1% 0.729 FPR@R90 0.067 | dương test 0.433 | val PR 0.9503 | train 0s | lbfgs 97 vòng (hội tụ)
+[    12s] == A1->B_lr_weight              test PR 0.2553 ROC 0.7531 P 0.461 R 0.203 F1 0.282 R@FPR1% 0.213 FPR@R90 0.689 | dương test 0.034 | val PR 0.3188 | train 0s | lbfgs 97 vòng (hội tụ)
+[    12s] == A1->B10_lr_weight            test PR 0.4148 ROC 0.7556 P 0.456 R 0.352 F1 0.397 R@FPR1% 0.217 FPR@R90 0.682 | dương test 0.100 | val PR 0.4583 | train 0s | lbfgs 97 vòng (hội tụ)
+[    32s] == A1->A1_lgbm_none             test PR 0.9758 ROC 0.9775 P 0.964 R 0.855 F1 0.906 R@FPR1% 0.784 FPR@R90 0.049 | dương test 0.433 | val PR 0.9646 | train 20s | 399 cây (dừng sớm)
+[    38s] == A1->B_lgbm_none              test PR 0.2255 ROC 0.7210 P 0.353 R 0.220 F1 0.271 R@FPR1% 0.198 FPR@R90 0.691 | dương test 0.034 | val PR 0.2607 | train 20s | 399 cây (dừng sớm)
+[    40s] == A1->B10_lgbm_none            test PR 0.3715 ROC 0.7227 P 0.503 R 0.281 F1 0.360 R@FPR1% 0.202 FPR@R90 0.694 | dương test 0.100 | val PR 0.4026 | train 20s | 399 cây (dừng sớm)
+[    40s] top gain A1: win_n 0.24, gap_mean_h 0.19, freq_per_day 0.12, amt_std 0.07, amt_min 0.04, amt_max 0.03, C13 0.03, C5 0.02
+[    66s] == A1->A1_lgbm_weight           test PR 0.9757 ROC 0.9773 P 0.960 R 0.860 F1 0.908 R@FPR1% 0.787 FPR@R90 0.049 | dương test 0.433 | val PR 0.9649 | train 26s | 427 cây (dừng sớm)
+[    72s] == A1->B_lgbm_weight            test PR 0.2253 ROC 0.7226 P 0.386 R 0.207 F1 0.270 R@FPR1% 0.198 FPR@R90 0.692 | dương test 0.034 | val PR 0.2665 | train 26s | 427 cây (dừng sớm)
+[    73s] == A1->B10_lgbm_weight          test PR 0.3743 ROC 0.7243 P 0.488 R 0.292 F1 0.366 R@FPR1% 0.202 FPR@R90 0.693 | dương test 0.100 | val PR 0.4064 | train 26s | 427 cây (dừng sớm)
+[    74s] --- train trên A10: 118,011 dòng train, dương 0.122, scale_pos_weight 7.23
+[    74s] LR input 98 cột (log1p: ['amt_mean', 'amt_std', 'amt_min', 'amt_max', 'gap_mean_h', 'freq_per_day', 'TransactionAmt', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'dist1']) sau 1s
+[    77s] == A10->A10_lr_none             test PR 0.7472 ROC 0.9201 P 0.788 R 0.580 F1 0.668 R@FPR1% 0.525 FPR@R90 0.260 | dương test 0.100 | val PR 0.7408 | train 3s | lbfgs 137 vòng (hội tụ)
+[    77s] == A10->B_lr_none               test PR 0.1975 ROC 0.7526 P 0.338 R 0.177 F1 0.233 R@FPR1% 0.159 FPR@R90 0.628 | dương test 0.034 | val PR 0.2859 | train 3s | lbfgs 137 vòng (hội tụ)
+[    77s] == A10->B10_lr_none             test PR 0.3576 ROC 0.7522 P 0.371 R 0.311 F1 0.339 R@FPR1% 0.167 FPR@R90 0.629 | dương test 0.100 | val PR 0.4255 | train 3s | lbfgs 137 vòng (hội tụ)
+[    81s] == A10->A10_lr_weight           test PR 0.7424 ROC 0.9225 P 0.793 R 0.558 F1 0.655 R@FPR1% 0.508 FPR@R90 0.253 | dương test 0.100 | val PR 0.7330 | train 3s | lbfgs 175 vòng (hội tụ)
+[    81s] == A10->B_lr_weight             test PR 0.1839 ROC 0.7541 P 0.312 R 0.179 F1 0.228 R@FPR1% 0.155 FPR@R90 0.615 | dương test 0.034 | val PR 0.2808 | train 3s | lbfgs 175 vòng (hội tụ)
+[    81s] == A10->B10_lr_weight           test PR 0.3411 ROC 0.7527 P 0.405 R 0.258 F1 0.316 R@FPR1% 0.160 FPR@R90 0.618 | dương test 0.100 | val PR 0.4181 | train 3s | lbfgs 175 vòng (hội tụ)
+[   162s] == A10->A10_lgbm_none           test PR 0.7895 ROC 0.9392 P 0.842 R 0.608 F1 0.706 R@FPR1% 0.585 FPR@R90 0.207 | dương test 0.100 | val PR 0.8054 | train 78s | 454 cây (dừng sớm)
+[   172s] == A10->B_lgbm_none             test PR 0.2337 ROC 0.7703 P 0.336 R 0.225 F1 0.270 R@FPR1% 0.200 FPR@R90 0.590 | dương test 0.034 | val PR 0.2920 | train 78s | 454 cây (dừng sớm)
+[   175s] == A10->B10_lgbm_none           test PR 0.3920 ROC 0.7694 P 0.445 R 0.315 F1 0.369 R@FPR1% 0.201 FPR@R90 0.596 | dương test 0.100 | val PR 0.4473 | train 78s | 454 cây (dừng sớm)
+[   175s] top gain A10: gap_mean_h 0.22, freq_per_day 0.08, win_n 0.06, C13 0.05, D1 0.04, C7 0.04, amt_max 0.03, amt_min 0.03
+[   274s] == A10->A10_lgbm_weight         test PR 0.7852 ROC 0.9378 P 0.878 R 0.570 F1 0.691 R@FPR1% 0.580 FPR@R90 0.212 | dương test 0.100 | val PR 0.8057 | train 90s | 735 cây (dừng sớm)
+[   296s] == A10->B_lgbm_weight           test PR 0.2236 ROC 0.7685 P 0.307 R 0.235 F1 0.266 R@FPR1% 0.186 FPR@R90 0.591 | dương test 0.034 | val PR 0.2804 | train 90s | 735 cây (dừng sớm)
+[   304s] == A10->B10_lgbm_weight         test PR 0.3838 ROC 0.7679 P 0.434 R 0.321 F1 0.369 R@FPR1% 0.191 FPR@R90 0.595 | dương test 0.100 | val PR 0.4366 | train 90s | 735 cây (dừng sớm)
+[   305s] --- train trên B: 413,378 dòng train, dương 0.035, scale_pos_weight 27.43
+[   308s] LR input 99 cột (log1p: ['amt_mean', 'amt_std', 'amt_min', 'amt_max', 'gap_mean_h', 'TransactionAmt', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'dist1']) sau 4s
+[   322s] == B->B_lr_none                 test PR 0.4021 ROC 0.8420 P 0.614 R 0.308 F1 0.411 R@FPR1% 0.338 FPR@R90 0.492 | dương test 0.034 | val PR 0.4296 | train 13s | lbfgs 89 vòng (hội tụ)
+[   322s] == B->B10_lr_none               test PR 0.5589 ROC 0.8386 P 0.605 R 0.456 F1 0.520 R@FPR1% 0.338 FPR@R90 0.504 | dương test 0.100 | val PR 0.5711 | train 13s | lbfgs 89 vòng (hội tụ)
+[   373s] == B->B_lr_weight               test PR 0.3796 ROC 0.8427 P 0.586 R 0.277 F1 0.376 R@FPR1% 0.307 FPR@R90 0.494 | dương test 0.034 | val PR 0.4218 | train 51s | lbfgs 273 vòng (hội tụ)
+[   373s] == B->B10_lr_weight             test PR 0.5433 ROC 0.8391 P 0.592 R 0.434 F1 0.501 R@FPR1% 0.310 FPR@R90 0.504 | dương test 0.100 | val PR 0.5650 | train 51s | lbfgs 273 vòng (hội tụ)
+[   502s] == B->B_lgbm_none               test PR 0.4598 ROC 0.8751 P 0.476 R 0.440 F1 0.457 R@FPR1% 0.388 FPR@R90 0.411 | dương test 0.034 | val PR 0.5776 | train 114s | 486 cây (dừng sớm)
+[   508s] == B->B10_lgbm_none             test PR 0.6173 ROC 0.8723 P 0.622 R 0.509 F1 0.560 R@FPR1% 0.387 FPR@R90 0.419 | dương test 0.100 | val PR 0.7078 | train 114s | 486 cây (dừng sớm)
+[   508s] top gain B: C13 0.10, D1 0.06, TransactionAmt 0.06, C1 0.06, C2 0.05, gap_mean_h 0.05, C14 0.05, P_emaildomain 0.04
+[   831s] == B->B_lgbm_weight             test PR 0.4392 ROC 0.8635 P 0.541 R 0.399 F1 0.459 R@FPR1% 0.384 FPR@R90 0.429 | dương test 0.034 | val PR 0.5535 | train 262s | 1386 cây (dừng sớm)
+[   847s] == B->B10_lgbm_weight           test PR 0.5955 ROC 0.8609 P 0.682 R 0.457 F1 0.547 R@FPR1% 0.384 FPR@R90 0.436 | dương test 0.100 | val PR 0.6867 | train 262s | 1386 cây (dừng sớm)
+[   847s] Kiểm tra F1 = 2PR/(P+R): đạt ở mọi dòng
+[   847s] 
+              config  test_n  test_pos_rate  val_pr_auc  test_pr_auc  test_roc_auc  test_precision  test_recall  test_f1  test_recall_at_fpr1  test_fpr_at_recall90  train_seconds                    info
+      A1->A1_lr_none    9253         0.4332      0.9492       0.9667        0.9685          0.9473       0.8468   0.8942               0.7088                0.0707            0.3  lbfgs 98 vòng (hội tụ)
+       A1->B_lr_none  118108         0.0344      0.3205       0.2570        0.7574          0.4712       0.2010   0.2818               0.2104                0.6753            0.3  lbfgs 98 vòng (hội tụ)
+     A1->B10_lr_none   40080         0.1000      0.4608       0.4170        0.7596          0.4423       0.3633   0.3989               0.2138                0.6742            0.3  lbfgs 98 vòng (hội tụ)
+    A1->A1_lr_weight    9253         0.4332      0.9503       0.9674        0.9686          0.9466       0.8533   0.8975               0.7290                0.0669            0.3  lbfgs 97 vòng (hội tụ)
+     A1->B_lr_weight  118108         0.0344      0.3188       0.2553        0.7531          0.4607       0.2035   0.2823               0.2128                0.6890            0.3  lbfgs 97 vòng (hội tụ)
+   A1->B10_lr_weight   40080         0.1000      0.4583       0.4148        0.7556          0.4559       0.3523   0.3975               0.2171                0.6822            0.3  lbfgs 97 vòng (hội tụ)
+    A1->A1_lgbm_none    9253         0.4332      0.9646       0.9758        0.9775          0.9640       0.8553   0.9064               0.7837                0.0486           20.1      399 cây (dừng sớm)
+     A1->B_lgbm_none  118108         0.0344      0.2607       0.2255        0.7210          0.3530       0.2197   0.2709               0.1978                0.6910           20.1      399 cây (dừng sớm)
+   A1->B10_lgbm_none   40080         0.1000      0.4026       0.3715        0.7227          0.5031       0.2807   0.3603               0.2016                0.6940           20.1      399 cây (dừng sớm)
+  A1->A1_lgbm_weight    9253         0.4332      0.9649       0.9757        0.9773          0.9604       0.8603   0.9076               0.7867                0.0488           25.7      427 cây (dừng sớm)
+   A1->B_lgbm_weight  118108         0.0344      0.2665       0.2253        0.7226          0.3863       0.2069   0.2695               0.1978                0.6916           25.7      427 cây (dừng sớm)
+ A1->B10_lgbm_weight   40080         0.1000      0.4064       0.3743        0.7243          0.4879       0.2924   0.3657               0.2016                0.6930           25.7      427 cây (dừng sớm)
+    A10->A10_lr_none   40080         0.1000      0.7408       0.7472        0.9201          0.7881       0.5798   0.6681               0.5252                0.2597            2.5 lbfgs 137 vòng (hội tụ)
+      A10->B_lr_none  118108         0.0344      0.2859       0.1975        0.7526          0.3375       0.1774   0.2326               0.1592                0.6284            2.5 lbfgs 137 vòng (hội tụ)
+    A10->B10_lr_none   40080         0.1000      0.4255       0.3576        0.7522          0.3715       0.3111   0.3386               0.1667                0.6290            2.5 lbfgs 137 vòng (hội tụ)
+  A10->A10_lr_weight   40080         0.1000      0.7330       0.7424        0.9225          0.7934       0.5576   0.6549               0.5082                0.2530            3.3 lbfgs 175 vòng (hội tụ)
+    A10->B_lr_weight  118108         0.0344      0.2808       0.1839        0.7541          0.3124       0.1791   0.2277               0.1545                0.6146            3.3 lbfgs 175 vòng (hội tụ)
+  A10->B10_lr_weight   40080         0.1000      0.4181       0.3411        0.7527          0.4055       0.2585   0.3157               0.1597                0.6182            3.3 lbfgs 175 vòng (hội tụ)
+  A10->A10_lgbm_none   40080         0.1000      0.8054       0.7895        0.9392          0.8418       0.6080   0.7061               0.5848                0.2072           77.8      454 cây (dừng sớm)
+    A10->B_lgbm_none  118108         0.0344      0.2920       0.2337        0.7703          0.3364       0.2254   0.2699               0.1998                0.5905           77.8      454 cây (dừng sớm)
+  A10->B10_lgbm_none   40080         0.1000      0.4473       0.3920        0.7694          0.4449       0.3154   0.3691               0.2013                0.5961           77.8      454 cây (dừng sớm)
+A10->A10_lgbm_weight   40080         0.1000      0.8057       0.7852        0.9378          0.8775       0.5704   0.6914               0.5798                0.2118           89.8      735 cây (dừng sớm)
+  A10->B_lgbm_weight  118108         0.0344      0.2804       0.2236        0.7685          0.3071       0.2347   0.2661               0.1858                0.5909           89.8      735 cây (dừng sớm)
+A10->B10_lgbm_weight   40080         0.1000      0.4366       0.3838        0.7679          0.4344       0.3214   0.3694               0.1914                0.5951           89.8      735 cây (dừng sớm)
+        B->B_lr_none  118108         0.0344      0.4296       0.4021        0.8420          0.6142       0.3083   0.4106               0.3383                0.4917           12.8  lbfgs 89 vòng (hội tụ)
+      B->B10_lr_none   40080         0.1000      0.5711       0.5589        0.8386          0.6052       0.4558   0.5200               0.3383                0.5045           12.8  lbfgs 89 vòng (hội tụ)
+      B->B_lr_weight  118108         0.0344      0.4218       0.3796        0.8427          0.5858       0.2771   0.3762               0.3066                0.4944           50.6 lbfgs 273 vòng (hội tụ)
+    B->B10_lr_weight   40080         0.1000      0.5650       0.5433        0.8391          0.5921       0.4339   0.5008               0.3101                0.5040           50.6 lbfgs 273 vòng (hội tụ)
+      B->B_lgbm_none  118108         0.0344      0.5776       0.4598        0.8751          0.4758       0.4405   0.4574               0.3875                0.4111          114.0      486 cây (dừng sớm)
+    B->B10_lgbm_none   40080         0.1000      0.7078       0.6173        0.8723          0.6224       0.5087   0.5599               0.3875                0.4191          114.0      486 cây (dừng sớm)
+    B->B_lgbm_weight  118108         0.0344      0.5535       0.4392        0.8635          0.5414       0.3991   0.4595               0.3844                0.4288          262.2     1386 cây (dừng sớm)
+  B->B10_lgbm_weight   40080         0.1000      0.6867       0.5955        0.8609          0.6823       0.4571   0.5474               0.3840                0.4359          262.2     1386 cây (dừng sớm)
+[   847s] Tổng thời gian: 847s

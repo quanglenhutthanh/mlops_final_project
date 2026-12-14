@@ -17,7 +17,8 @@
 #   dương; so A10→A10 với A10→B10 = phần nhờ luật "âm chỉ lấy từ thẻ sạch".
 #
 # Chạy từ `pilot/`: `caffeinate -i ../.venv/bin/python -u 12_paper_protocol.py`
-# (`P12_QUICK=1`: chỉ 200 cây, không ghi CSV; `P12_K=10` đổi độ dài cửa sổ).
+# (`P12_QUICK=1`: chỉ 200 cây, không ghi CSV; `P12_K=10` đổi độ dài cửa sổ; `P12_SEED=7` đổi seed, ghi ra
+# `results_12_s7.csv` và `12_paper_protocol_s7.log`. Seed đổi cả cách rút cửa sổ A/B10 lẫn LightGBM.)
 
 # %%
 import gc
@@ -43,8 +44,9 @@ RES_DIR = PILOT_DIR / "results"
 QUICK = os.environ.get("P12_QUICK") == "1"
 K = int(os.environ.get("P12_K", "10"))          # độ dài cửa sổ (bài báo không nói; 50 là độ dài tối đa của Transformer)
 SEED = int(os.environ.get("P12_SEED", "42"))
-RESULTS_CSV = RES_DIR / ("results_12_quick.csv" if QUICK else "results_12.csv")
-LOG = RES_DIR / ("12_paper_protocol_quick.log" if QUICK else "12_paper_protocol.log")
+SUF = ("_quick" if QUICK else "") + ("" if SEED == 42 else f"_s{SEED}")   # seed 42 giữ tên file gốc
+RESULTS_CSV = RES_DIR / f"results_12{SUF}.csv"
+LOG = RES_DIR / f"12_paper_protocol{SUF}.log"
 LOG.write_text("")
 T0 = time.time()
 
