@@ -8,6 +8,9 @@ ieee-fraud-detection/
 cache/
 *.pkl
 
+# Dự đoán val + test của pilot 10 (10 MB), sinh lại bằng pilot/10_ml_vs_dl_tabular.py
+pilot/results/preds_*.parquet
+
 # Môi trường Python
 .venv/
 venv/
