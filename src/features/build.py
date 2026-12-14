@@ -1,5 +1,8 @@
 """Feature engineering cho bộ `combo_4_all_v_reduce` (chuyển từ `pilot/features.py`, cùng kết quả).
 
+Bộ `kaggle_263_magic` / `kaggle_216_no_magic` (feature của notebook Kaggle) tính ở `src.features.kaggle`;
+file này chỉ nối nó vào bước `features` và `FEPipeline` (xem `KAGGLE_SETS`, `_kaggle_table`).
+
 Hai loại feature:
 1. Không cần fit (`stateless_features`, tính một lần trên cả bảng đã sắp theo thời gian):
    - theo từng dòng: giờ, thứ (`time_features`), log số tiền, phần lẻ, số chữ số thập phân
@@ -54,6 +57,12 @@ AMOUNT_FE_COLS: tuple[str, ...] = ("fe_amt_log", "fe_amt_cents", "fe_amt_decimal
 INPUT_COLS: tuple[str, ...] = (ID_COL, TIME_COL, AMOUNT_COL, "card1", "addr1", "D1",
                                "P_emaildomain", "R_emaildomain", "DeviceInfo", "dist1")
 
+# Bộ feature của notebook Kaggle (src.features.kaggle): tên bộ -> có nhóm magic theo uid hay không.
+# Cột trong features.parquet mang tiền tố `kg_` để không trùng tên cột thô của snapshot.
+KAGGLE_SETS: dict[str, bool] = {"kaggle_263_magic": True, "kaggle_216_no_magic": False}
+KAGGLE_PREFIX = "kg_"
+KAGGLE_ENCODER_FILE = "kaggle_encoder.json"
+
 FEATURES_FILE = "features.parquet"
 FEATURES_MANIFEST = "manifest.json"
 FE_PIPELINE_FORMAT = 1
@@ -74,8 +83,21 @@ def past_columns(keys: tuple[str, ...] = PAST_KEYS) -> list[str]:
     return cols
 
 
+def is_kaggle_set(cfg: FeaturesConfig) -> bool:
+    """Bộ feature của notebook Kaggle (tính ở `src.features.kaggle`) hay bộ `combo_*` của file này."""
+    return cfg.set_name in KAGGLE_SETS
+
+
 def fe_columns(cfg: FeaturesConfig) -> list[str]:
-    """Tên các cột `fe_*` không cần fit mà `stateless_features` thêm vào, theo thứ tự."""
+    """Tên các cột feature tính sẵn ở bước `features`, theo thứ tự.
+
+    Bộ `combo_*`: cột `fe_*` không cần fit mà `stateless_features` thêm vào.
+    Bộ `kaggle_*`: toàn bộ cột đầu vào của mô hình, tên notebook kèm tiền tố `kg_`.
+    """
+    if is_kaggle_set(cfg):
+        from src.features import kaggle
+
+        return [KAGGLE_PREFIX + c for c in kaggle.feature_names(KAGGLE_SETS[cfg.set_name])]
     cols: list[str] = []
     if cfg.time:
         cols += TIME_FE_COLS
@@ -315,11 +337,15 @@ class FEPipeline:
 
     `extra_cols`: các cột `fe_*` đã tính sẵn (không cần fit) được giữ lại làm feature; cột `fe_*` khác bị bỏ.
     Thứ tự cột đầu ra (`feature_names`): cột của df theo thứ tự của df (trừ cột bị bỏ), rồi `fe_freq_*`.
+    `only_extra=True` (bộ `kaggle_*`): mô hình chỉ nhận đúng `extra_cols`, mọi cột khác của df bị bỏ.
     """
 
     def __init__(self, extra_cols: list[str], freq: bool = False, vreduce: bool = False, *,
                  freq_cols: tuple[str, ...] = FREQ_COLS, v_threshold: float = 0.9, v_sample: int = 100_000,
-                 seed: int = 42, set_name: str | None = None) -> None:
+                 seed: int = 42, set_name: str | None = None, only_extra: bool = False) -> None:
+        if only_extra and (freq or vreduce):
+            raise ValueError("only_extra không đi cùng freq / vreduce")
+        self.only_extra = only_extra
         self.extra_cols = list(extra_cols)
         self.freq = FreqEncoder(freq_cols) if freq else None
         self.vred = VReducer(v_threshold, v_sample, seed) if vreduce else None
@@ -329,6 +355,9 @@ class FEPipeline:
     @classmethod
     def from_config(cls, cfg: Config, extra_cols: list[str] | None = None) -> FEPipeline:
         f = cfg.features
+        if is_kaggle_set(f):
+            return cls(fe_columns(f) if extra_cols is None else extra_cols, only_extra=True,
+                       seed=cfg.seed, set_name=f.set_name)
         return cls(
             fe_columns(f) if extra_cols is None else extra_cols,
             freq=bool(f.freq_cols), vreduce=f.vreduce.enabled, freq_cols=tuple(f.freq_cols),
@@ -338,7 +367,12 @@ class FEPipeline:
     def fit(self, df: pd.DataFrame) -> FEPipeline:
         missing = [c for c in self.extra_cols if c not in df.columns]
         if missing:
-            raise ValueError(f"Thiếu cột feature đã tính sẵn: {missing}; chạy stateless_features trước")
+            raise ValueError(f"Thiếu cột feature đã tính sẵn: {missing[:10]}; "
+                             "chạy stateless_features / bước features trước")
+        if self.only_extra:
+            keep = set(self.extra_cols)
+            self.prep = BasePreprocessor(drop_cols=[c for c in df.columns if c not in keep]).fit(df)
+            return self
         unused = [c for c in df.columns if c.startswith("fe_") and c not in self.extra_cols]
         drop = list(DEFAULT_DROP_COLS) + unused
         if self.vred is not None:
@@ -377,6 +411,7 @@ class FEPipeline:
             "set_name": self.set_name,
             "schema_version": SCHEMA_VERSION,
             "extra_cols": list(self.extra_cols),
+            "only_extra": self.only_extra,
             "prep": self._check_fitted().to_dict(),
             "freq": self.freq.to_dict() if self.freq is not None else None,
             "vreduce": self.vred.to_dict() if self.vred is not None else None,
@@ -389,7 +424,7 @@ class FEPipeline:
         if d.get("format_version") != FE_PIPELINE_FORMAT:
             raise ValueError(f"FEPipeline định dạng {d.get('format_version')}, "
                              f"chỉ đọc được {FE_PIPELINE_FORMAT}")
-        pipe = cls(d["extra_cols"], set_name=d.get("set_name"))
+        pipe = cls(d["extra_cols"], set_name=d.get("set_name"), only_extra=bool(d.get("only_extra", False)))
         pipe.prep = BasePreprocessor.from_dict(d["prep"])
         pipe.freq = FreqEncoder.from_dict(d["freq"]) if d["freq"] is not None else None
         pipe.vred = VReducer.from_dict(d["vreduce"]) if d["vreduce"] is not None else None
@@ -414,7 +449,10 @@ class FEPipeline:
 # ---------------------------------------------------------------------------
 def features_config_hash(cfg: FeaturesConfig) -> str:
     """Hash của khối `features` trong config: đổi config -> tính lại feature."""
-    raw = json.dumps(asdict(cfg), sort_keys=True, default=list)
+    d = asdict(cfg)
+    if d.get("kaggle_unlabeled_dir") is None:
+        d.pop("kaggle_unlabeled_dir", None)   # không đặt thì hash như trước khi có khoá này
+    raw = json.dumps(d, sort_keys=True, default=list)
     return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 
@@ -440,6 +478,64 @@ def _features_up_to_date(out: Path, cfg_hash: str) -> bool:
     return m.get("features_config_hash") == cfg_hash and m.get("sha256") == _file_sha(out / FEATURES_FILE)
 
 
+def _kaggle_frames(cfg: Config, snap: Path) -> tuple[pd.DataFrame, list[pd.DataFrame]]:
+    """(snapshot, [dữ liệu không nhãn]) cho bộ `kaggle_*`; chỉ đọc các cột notebook dùng."""
+    from src.config import ROOT
+    from src.data import ingest
+    from src.features import kaggle
+
+    df, _ = ingest.read_snapshot(snap, columns=[ID_COL, *kaggle.RAW_COLS])
+    extra: list[pd.DataFrame] = []
+    if cfg.features.kaggle_unlabeled_dir:
+        src_dir = Path(cfg.features.kaggle_unlabeled_dir)
+        src_dir = src_dir if src_dir.is_absolute() else ROOT / src_dir
+        unlabeled, _ = ingest.normalize(ingest.read_raw(src_dir, "test"))
+        extra.append(unlabeled[list(kaggle.RAW_COLS)])
+    return df, extra
+
+
+def _kaggle_table(cfg: Config, snap: Path) -> tuple[pd.DataFrame, Any, dict[str, Any]]:
+    """Ma trận feature của notebook cho snapshot (thống kê nhóm tính trên snapshot + dữ liệu không nhãn).
+
+    Trả về (bảng TransactionID + cột `kg_*`, encoder đã fit, thông tin ghi vào manifest).
+    """
+    from src.features import kaggle
+
+    magic = KAGGLE_SETS[cfg.features.set_name]
+    df, extra = _kaggle_frames(cfg, snap)
+    parts, encoder = kaggle.kaggle_features([df, *extra], magic=magic)
+    table = parts[0].add_prefix(KAGGLE_PREFIX)
+    table.insert(0, ID_COL, df[ID_COL].to_numpy())
+    info = {"looks_ahead": True, "encoder_file": KAGGLE_ENCODER_FILE,
+            "kaggle_unlabeled_rows": int(sum(len(x) for x in extra))}
+    log.warning("Bộ %s có nhìn tương lai: thống kê nhóm tính trên cả snapshot%s",
+                cfg.features.set_name, f" + {info['kaggle_unlabeled_rows']} dòng không nhãn" if extra else "")
+    return table, encoder, info
+
+
+def kaggle_asof_frame(cfg: Config, snapshot_id: str | None = None) -> pd.DataFrame:
+    """Snapshot + cột `kg_*` tính kiểu "đến thời điểm giao dịch" (sổ `kaggle_state`), như lúc phục vụ.
+
+    Dùng bảng mã đã lưu ở bước features; sổ bắt đầu rỗng và ghi lần lượt mọi giao dịch của snapshot.
+    Cùng cột với `load_feature_frame`, để chấm mô hình trên feature mà API thật sự tính được.
+    """
+    from src.data import ingest
+    from src.features import kaggle, kaggle_state
+
+    if not is_kaggle_set(cfg.features):
+        raise ValueError(f"Bộ {cfg.features.set_name} không phải bộ kaggle_*")
+    magic = KAGGLE_SETS[cfg.features.set_name]
+    snap = ingest.snapshot_dir(cfg, snapshot_id)
+    df, manifest = ingest.read_snapshot(snap)
+    out = features_dir(cfg, manifest.snapshot_id)
+    if not _features_up_to_date(out, features_config_hash(cfg.features)):
+        raise RuntimeError(f"Feature của snapshot {manifest.snapshot_id} chưa có hoặc đã cũ; "
+                           "chạy bước features")
+    base = kaggle.KaggleEncoder.load(out / KAGGLE_ENCODER_FILE).encode(df)
+    X = kaggle.assemble(base, kaggle_state.replay(base, magic=magic), magic).add_prefix(KAGGLE_PREFIX)
+    return pd.concat([df, X.set_axis(df.index)], axis=1)
+
+
 def run_feature_step(cfg: Config, snapshot_id: str | None = None) -> Path:
     """Bước features: tính feature không cần fit trên cả snapshot đã đạt kiểm tra, ghi Parquet + manifest.
 
@@ -459,16 +555,22 @@ def run_feature_step(cfg: Config, snapshot_id: str | None = None) -> Path:
         log.info("Feature của snapshot %s đã có, cùng config: bỏ qua", manifest.snapshot_id)
         return out
 
-    df, _ = ingest.read_snapshot(snap, columns=list(INPUT_COLS))
-    feats = stateless_features(df, cfg.features)
     cols = fe_columns(cfg.features)
-    table = feats[[ID_COL, *cols]]
+    encoder = None
+    info: dict[str, Any] = {}
+    if is_kaggle_set(cfg.features):
+        table, encoder, info = _kaggle_table(cfg, snap)
+    else:
+        df, _ = ingest.read_snapshot(snap, columns=list(INPUT_COLS))
+        table = stateless_features(df, cfg.features)[[ID_COL, *cols]]
 
     tmp = out.with_name(out.name + ".tmp")
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True)
     table.to_parquet(tmp / FEATURES_FILE, engine="pyarrow", compression="zstd", index=False)
+    if encoder is not None:
+        encoder.save(tmp / KAGGLE_ENCODER_FILE)
     meta = {
         "snapshot_id": manifest.snapshot_id,
         "set_name": cfg.features.set_name,
@@ -480,6 +582,7 @@ def run_feature_step(cfg: Config, snapshot_id: str | None = None) -> Path:
         "sha256": _file_sha(tmp / FEATURES_FILE),
         "code_commit": ingest._code_commit(),
         "versions": {"pandas": pd.__version__, "numpy": np.__version__},
+        **info,
     }
     (tmp / FEATURES_MANIFEST).write_text(
         json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

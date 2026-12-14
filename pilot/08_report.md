@@ -43,6 +43,71 @@ Chênh lệch so với `combo_3_uid_past`, đặt cạnh mức nhiễu giữa c�
 
 **Đề xuất:** đừng lấy 0,69 làm mục tiêu cho `src/`. Bước tiếp theo nên là viết lại các feature của notebook (FE, LE, `card1_addr1`, nhóm magic theo `uid`) ở dạng chỉ-quá-khứ hoặc chỉ-fit-trên-train trong `features.py`, rồi đo lại. Phần còn giữ được sau khi bỏ nhìn tương lai mới là lợi ích dùng được.
 
+## Giải thích: vì sao gom giao dịch theo `uid` rồi tính thống kê
+
+Ghi lại để trả lời khi bị hỏi về nhóm "magic feature".
+
+**`uid` là gì.** Định danh xấp xỉ của một thẻ / khách hàng: `card1` + `addr1` + (ngày giao dịch − `D1`). `D1` là số ngày kể từ giao dịch đầu tiên của thẻ, nên ngày giao dịch − `D1` là ngày thẻ bắt đầu hoạt động, một con số không đổi suốt đời thẻ.
+
+**Vì sao phải gom theo `uid`.**
+
+1. **Bất thường là so với thói quen của chính thẻ đó.** Một giao dịch 900 đô không nói lên điều gì khi đứng riêng. Nếu thẻ thường chỉ tiêu 50–70 đô thì 900 là đáng ngờ; với thẻ thường tiêu 1.000 đô thì bình thường. Trung bình và độ lệch chuẩn theo `uid` cho mô hình biết thói quen đó.
+2. **Mô hình cây chỉ nhìn từng dòng một.** LightGBM và XGBoost không tự gom các dòng cùng thẻ lại được. Muốn mô hình biết "thẻ này đã dùng 5 email khác nhau" thì phải tính sẵn rồi gắn vào từng dòng. Ví dụ: `uid_P_emaildomain_ct` (số email khác nhau của thẻ), `uid_DT_M_ct` (số tháng thẻ có hoạt động), `TransactionAmt_uid_std` (số tiền dao động nhiều hay ít).
+3. **Trong bộ dữ liệu này, gian lận gắn với thẻ.** Notebook gốc (phần hậu xử lý) ghi nhận rằng các giao dịch của cùng một khách hàng gần như cùng nhãn với nhau. Nhận ra được "đây là thẻ nào" vì vậy đã là một phần lớn của lời giải.
+
+**Vì sao không đưa thẳng mã `uid` vào mô hình.** Mô hình sẽ học thuộc "thẻ số 123 là gian lận", vô dụng với thẻ mới. Notebook chỉ dùng `uid` để tính thống kê rồi bỏ nó đi, nên mô hình học "thẻ có hành vi thế này thì đáng ngờ" và áp dụng được cho thẻ chưa gặp.
+
+**Ví dụ về "nhìn tương lai".** Thẻ A có 4 giao dịch: 50 (1/1), 60 (5/1), 900 (10/1), 70 (12/1). Notebook tính trung bình cả 4 giao dịch là 270 và gắn 270 cho cả 4 dòng, kể cả dòng ngày 1/1. Lúc giao dịch ngày 1/1 xảy ra, hệ thống thật chưa thể biết ba giao dịch sau.
+
+**Bằng chứng.** Cùng mô hình và dữ liệu, thêm 47 feature gom theo `uid` làm PR-AUC CV tăng từ 0,6255 lên 0,6866 (+0,061). Bản chỉ nhìn quá khứ của cùng ý tưởng (`combo_3`) cũng là nhóm feature duy nhất vượt mức nhiễu ở pilot 07.
+
+**Số đo về `uid` trên dữ liệu thật** (đo ngày 13/12/2026, train + test Kaggle):
+
+| Nội dung | Giá trị |
+|---|---|
+| Số `uid` khác nhau | 387.114 |
+| `uid` chỉ có một giao dịch | 57,7% số `uid`, 20,3% số dòng |
+| Giao dịch validation có `uid` đã xuất hiện ở 80% dữ liệu đầu | 43,4% |
+| Giao dịch test Kaggle có `uid` đã có trong `train_transaction.csv` | 22,1% |
+| Tỉ lệ gian lận trong validation: `uid` đã thấy / `uid` mới | 1,99% / 4,55% |
+| Giao dịch validation có ít nhất một giao dịch cùng `uid` ở tương lai | 65,4% |
+| Số giao dịch cùng `uid` của một dòng validation: tổng / xảy ra sau | 31,6 / 15,9 (trung bình) |
+
+**Khi đưa vào hệ thống chạy thật, có hai cách lấy thống kê cho giao dịch mới:**
+
+| | Bảng tra tĩnh (tính lúc train, đóng băng) | Bảng tra cập nhật theo từng giao dịch |
+|---|---|---|
+| Giống notebook | Giống hệt | Cùng công thức, khác thời điểm tính |
+| Giao dịch của thẻ mới | Không có magic feature (hơn nửa giao dịch) | Có, từ giao dịch thứ hai của thẻ |
+| Lệch giữa train và chạy thật | Thẻ mới thiếu feature | Train dùng thống kê cả vòng đời, chạy thật dùng thống kê đến hiện tại |
+
+Cả hai cách đều không đạt 0,69 khi chạy thật, vì con số đó có được nhờ biết trước tương lai.
+
+## Đo độ lệch giữa train và lúc phục vụ (pilot 08b)
+
+Script: [`08b_train_serve_gap.py`](08b_train_serve_gap.py) · Kết quả: [`results/08b_train_serve_gap.json`](results/08b_train_serve_gap.json) · Log: [`results/08b_train_serve_gap.log`](results/08b_train_serve_gap.log) · Chạy ngày 14/12/2026
+
+Bộ feature của notebook đã được chuyển vào `src/features/kaggle.py` (bản batch, đúng notebook) và `src/features/kaggle_state.py` (sổ cập nhật theo từng giao dịch). Trên dữ liệu thật, bản batch trong `src/` cho ra **đúng từng số** như pilot 08 ở cả 263 cột (chênh lệch lớn nhất bằng 0).
+
+Câu hỏi: nếu train bằng feature "cả vòng đời" như notebook, thì khi chạy thật (feature chỉ tính trên các giao dịch đã đến) mô hình còn tốt đến đâu?
+
+Cùng cách chia 80/20, cùng cấu hình `TUNED`, số cây cố định 2.512 (số pilot 08 đã chọn, không dừng sớm lại). "Đến hiện tại" là `kaggle_state.replay` trên `train_transaction.csv` theo thứ tự thời gian: mỗi giao dịch được ghi vào sổ rồi mới tính feature.
+
+| Train bằng | Feature của validation | PR-AUC | ROC-AUC | Recall @ P 0,5 |
+|---|---|---:|---:|---:|
+| Cả vòng đời | Cả vòng đời (như pilot 08, không có được khi chạy thật) | 0,6895 | 0,9449 | 0,714 |
+| Cả vòng đời | Đến hiện tại (cách 2: sổ cập nhật) | 0,5747 | 0,9258 | 0,555 |
+| Cả vòng đời | Bảng tra tĩnh từ 80% đầu (cách 1) | 0,5006 | 0,8982 | 0,461 |
+| **Đến hiện tại** | **Đến hiện tại** | **0,6329** | **0,9337** | **0,642** |
+
+Để so: `combo_0_tuned` 0,5934 và `combo_3_uid_past` 0,6233 (đều không nhìn tương lai).
+
+- **Train kiểu notebook rồi phục vụ bằng sổ cập nhật mất 0,115 PR-AUC** (0,69 → 0,57), thấp hơn cả mô hình dùng cột gốc. Lý do: 65,4% giao dịch validation có ít nhất một magic feature khác giữa hai kiểu tính; trung bình 31% số magic feature của một dòng bị khác.
+- **Bảng tra tĩnh còn kém hơn** (0,50): 56,6% giao dịch validation có `uid` chưa có trong bảng.
+- **Train và phục vụ cùng kiểu "đến hiện tại" cho 0,633**, cao nhất trong các phương án chạy thật được, nhỉnh hơn `combo_3` 0,010 (trong mức nhiễu ~0,02). Cách này dùng cùng công thức feature của notebook, chỉ khác thời điểm tính.
+
+Giới hạn của phép đo: một lần chia, chưa có CV; số cây không chọn lại cho từng phương án; bảng mã (mã cột chuỗi, min từng cột) vẫn fit trên toàn bộ dữ liệu kể cả test Kaggle.
+
 ## Những chỗ làm khác notebook gốc
 
 - **Thuật toán:** LightGBM với `TUNED` thay cho XGBoost `max_depth=12, learning_rate=0.02, subsample=0.8, colsample_bytree=0.4`.

@@ -51,6 +51,12 @@ features:
     enabled: true
     threshold: 0.9       # bỏ cột V có |r| > 0,9 với một cột V đã giữ
     sample: 100000       # số dòng train lấy mẫu để tính tương quan
+  # Bộ feature của notebook Kaggle "XGB Fraud with Magic" (src/features/kaggle.py, pilot/08_report.md):
+  # đặt set_name: kaggle_263_magic (hoặc kaggle_216_no_magic); các khoá time / amount / past_keys /
+  # freq_cols / vreduce ở trên khi đó không dùng. CÓ NHÌN TƯƠNG LAI: thống kê nhóm tính trên cả snapshot
+  # (và trên dữ liệu không nhãn dưới đây nếu có), nên điểm offline cao hơn điểm khi phục vụ.
+  # kaggle_unlabeled_dir: thư mục có test_transaction.csv + test_identity.csv của Kaggle; null = không dùng.
+  kaggle_unlabeled_dir: null
 
 model:
   algorithm: lightgbm

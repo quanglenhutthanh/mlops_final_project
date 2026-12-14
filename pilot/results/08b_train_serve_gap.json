@@ -1,0 +1,42 @@
+{
+ "max_abs_diff_vs_pilot": 0.0,
+ "n_cols_not_identical": 0,
+ "worst_cols": {
+  "TransactionAmt": 0.0,
+  "id_04": 0.0,
+  "id_06": 0.0,
+  "id_09": 0.0,
+  "id_10": 0.0,
+  "id_11": 0.0,
+  "id_12": 0.0,
+  "id_13": 0.0
+ },
+ "encoder": {
+  "card1_addr1": 55370,
+  "card1_addr1_P_emaildomain": 130520,
+  "json_mb": 2.46995
+ },
+ "valid_rows_any_magic_differs_asof": 0.6541216513699326,
+ "valid_mean_share_magic_cols_differ_asof": 0.31468177246764567,
+ "valid_rows_static_uid_missing": 0.565846513360653,
+ "train_lifetime__serve_lifetime": {
+  "pr_auc": 0.6895,
+  "roc_auc": 0.9449,
+  "recall_at_p0.5": 0.7136
+ },
+ "train_lifetime__serve_asof": {
+  "pr_auc": 0.5747,
+  "roc_auc": 0.9258,
+  "recall_at_p0.5": 0.5549
+ },
+ "train_lifetime__serve_static_table": {
+  "pr_auc": 0.5006,
+  "roc_auc": 0.8982,
+  "recall_at_p0.5": 0.4611
+ },
+ "train_asof__serve_asof": {
+  "pr_auc": 0.6329,
+  "roc_auc": 0.9337,
+  "recall_at_p0.5": 0.6415
+ }
+}

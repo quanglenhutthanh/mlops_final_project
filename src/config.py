@@ -92,6 +92,9 @@ class FeaturesConfig:
     past_keys: tuple[str, ...]
     freq_cols: tuple[str, ...]
     vreduce: VReduceConfig
+    # Chỉ dùng cho bộ `kaggle_*` (src.features.kaggle): thư mục có test_transaction.csv + test_identity.csv
+    # không nhãn, gộp vào khi tính thống kê nhóm như notebook gốc. None: chỉ tính trên snapshot.
+    kaggle_unlabeled_dir: str | None = None
 
 
 @dataclass(frozen=True)
