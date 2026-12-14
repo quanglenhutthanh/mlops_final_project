@@ -17,7 +17,10 @@ khác batch (batch: tổng Kahan theo khối rồi `cumsum - b`), nên `amt_mean
 """
 from __future__ import annotations
 
+import json
 import math
+import random
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
@@ -106,6 +109,35 @@ class KeyHistory:
                 self.blk_seen.setdefault(c, set()).add(v)
 
 
+    def to_dict(self) -> dict[str, Any]:
+        """Dạng JSON được (tập giá trị -> danh sách đã sắp) để lưu ở Redis."""
+        return {
+            "count": self.count, "amt_sum": self.amt_sum,
+            "seen": {c: sorted(s) for c, s in self.seen.items()},
+            "blk_count": self.blk_count, "blk_amt_sum": self.blk_amt_sum,
+            "blk_seen": {c: sorted(s) for c, s in self.blk_seen.items()},
+            "first_dt": self.first_dt, "last_dt": self.last_dt, "prev_dt": self.prev_dt,
+        }
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> KeyHistory:
+        return cls(
+            count=int(d["count"]), amt_sum=float(d["amt_sum"]),
+            seen={c: set(v) for c, v in d["seen"].items()},
+            blk_count=int(d["blk_count"]), blk_amt_sum=float(d["blk_amt_sum"]),
+            blk_seen={c: set(v) for c, v in d["blk_seen"].items()},
+            first_dt=d["first_dt"], last_dt=d["last_dt"], prev_dt=d["prev_dt"],
+        )
+
+    def to_json(self) -> str:
+        # float Python ghi bằng repr nên đọc lại đúng từng bit (amt_sum không lệch so với InMemoryStore)
+        return json.dumps(self.to_dict(), separators=(",", ":"))
+
+    @classmethod
+    def from_json(cls, raw: str | bytes) -> KeyHistory:
+        return cls.from_dict(json.loads(raw))
+
+
 class HistoryStore(Protocol):
     """Giao diện chung cho nơi lưu lịch sử."""
 
@@ -137,18 +169,55 @@ class InMemoryStore:
 
 
 class RedisStore:
-    """Lưu lịch sử trên Redis (hash cho số đếm, set cho giá trị đã thấy); dùng ở API."""
+    """Lưu lịch sử trên Redis; dùng ở API.
+
+    Mỗi key là một chuỗi JSON (`KeyHistory.to_dict`) ở `<prefix>:hist:<key_type>:<key>`. Logic cập nhật vẫn ở
+    `KeyHistory.add` (dùng chung với `InMemoryStore`); `update` đọc - sửa - ghi trong giao dịch
+    WATCH / MULTI / EXEC của Redis, nên hai tiến trình ghi cùng key không làm mất cập nhật của nhau
+    (giao dịch bị huỷ thì thử lại). `ttl_days`: key không được ghi thêm sau ngần ấy ngày thì Redis xoá.
+    """
+
+    MAX_RETRIES = 50
 
     def __init__(self, client: redis.Redis, prefix: str = "fraud", ttl_days: int | None = None) -> None:
         self.client = client
         self.prefix = prefix
         self.ttl_days = ttl_days
 
+    def _key(self, key_type: str, key: str) -> str:
+        return f"{self.prefix}:hist:{key_type}:{key}"
+
     def get(self, key_type: str, key: str) -> KeyHistory | None:
-        raise NotImplementedError("Giai đoạn 4")
+        raw = self.client.get(self._key(key_type, key))
+        return None if raw is None else KeyHistory.from_json(raw)
 
     def update(self, key_type: str, key: str, tx: Mapping[str, Any]) -> None:
-        raise NotImplementedError("Giai đoạn 4")
+        import redis as redis_lib
+
+        rkey = self._key(key_type, key)
+        values = {c: tx["seen"][c] for c in SEEN_COLS_BY_KEY[key_type]}
+        ttl = int(self.ttl_days * DAY) if self.ttl_days else None
+        for attempt in range(self.MAX_RETRIES):
+            with self.client.pipeline() as pipe:
+                try:
+                    pipe.watch(rkey)
+                    raw = pipe.get(rkey)
+                    h = KeyHistory() if raw is None else KeyHistory.from_json(raw)
+                    h.add(tx["dt"], tx["amt"], values)
+                    pipe.multi()
+                    pipe.set(rkey, h.to_json(), ex=ttl)
+                    pipe.execute()
+                    return
+                except redis_lib.WatchError:
+                    # tiến trình khác vừa ghi key này: chờ ngẫu nhiên rồi đọc lại
+                    time.sleep(random.uniform(0, 0.001 * min(attempt + 1, 10)))
+        raise RuntimeError(f"Không ghi được lịch sử {rkey} sau {self.MAX_RETRIES} lần thử (tranh chấp ghi)")
+
+    def ping(self) -> bool:
+        try:
+            return bool(self.client.ping())
+        except Exception:  # mọi lỗi kết nối đều là "không sẵn sàng"
+            return False
 
 
 def normalize_tx(tx: Mapping[str, Any], keys: tuple[str, ...] = PAST_KEYS) -> dict[str, Any]:

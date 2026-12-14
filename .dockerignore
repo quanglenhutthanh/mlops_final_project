@@ -1,0 +1,9 @@
+# Build context của docker/Dockerfile.api: chỉ cho phép đúng những gì image cần
+# (repo có dữ liệu thô, .venv, mlruns... nặng hàng GB).
+*
+!requirements.txt
+!config.yaml
+!src/
+!artifacts/model/
+!artifacts/fixture/model/
+**/__pycache__

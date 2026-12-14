@@ -42,3 +42,7 @@ jobs:
       # dữ liệu giả lập 1000 dòng, tối đa 60 cây, MLflow ghi vào mlruns-fixture
       - name: Chạy thử pipeline trên dữ liệu giả lập
         run: make train-fixture PYTHON=python
+
+      # Bật API thật (uvicorn) với mô hình giả lập vừa train, gọi /health, /predict, /feedback, /metrics
+      - name: Smoke test API
+        run: make smoke-api-fixture PYTHON=python

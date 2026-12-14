@@ -1,7 +1,8 @@
 # Lệnh chung của dự án. Đổi Python bằng: make PYTHON=python3 test
 PYTHON ?= .venv/bin/python
 
-.PHONY: help install fixture data data-fixture features features-fixture train train-fixture gate test test-realdata lint up down
+.PHONY: help install fixture data data-fixture features features-fixture train train-fixture gate serve smoke-api \
+	smoke-api-fixture docker-api test test-realdata lint up down
 
 # Chạy thử train + evaluate trên dữ liệu giả lập: ít cây, artifact nằm riêng trong artifacts/fixture, MLflow trong mlruns-fixture
 # (backend thư mục của MLflow hỏng nếu đường dẫn có thư mục tên "artifacts"),
@@ -20,6 +21,10 @@ help:
 	@echo "make train    chạy pipeline trên dữ liệu thật: dữ liệu, feature, train, evaluate + cổng chất lượng (~15-20 phút)"
 	@echo "make train-fixture  như make train nhưng trên dữ liệu giả lập, ít cây (CI dùng lệnh này)"
 	@echo "make gate     chạy lại cổng chất lượng trên báo cáo đánh giá đã có (mã thoát 1 nếu không đạt)"
+	@echo "make serve    chạy API cục bộ ở cổng 8000 với artifacts/model (REDIS_URL không đặt -> lịch sử trong bộ nhớ)"
+	@echo "make smoke-api  bật API tạm thời với artifacts/model, gọi /health, /predict, /feedback, /metrics"
+	@echo "make smoke-api-fixture  như make smoke-api với mô hình giả lập của make train-fixture (CI dùng)"
+	@echo "make docker-api  build image API (cần artifacts/model)"
 	@echo "make test     pytest (trên dữ liệu giả lập)"
 	@echo "make test-realdata  test đọc dữ liệu thật"
 	@echo "make lint     ruff check ."
@@ -52,6 +57,18 @@ train-fixture: features-fixture
 
 gate:
 	$(PYTHON) -m src.model.evaluate
+
+serve:
+	$(PYTHON) -m uvicorn --factory src.api.app:create_app --host 0.0.0.0 --port 8000
+
+smoke-api:
+	$(PYTHON) scripts/smoke_api.py --model-dir artifacts/model
+
+smoke-api-fixture:
+	$(PYTHON) scripts/smoke_api.py --model-dir artifacts/fixture/model
+
+docker-api:
+	docker build -f docker/Dockerfile.api -t fraud-api .
 
 test:
 	$(PYTHON) -m pytest
