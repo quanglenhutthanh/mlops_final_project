@@ -1,6 +1,6 @@
 # Báo cáo pilot 12b: thêm MLP và GRU vào so sánh giao thức của pilot 12 (1 seed)
 
-Script: [`12b_dl_protocol.py`](12b_dl_protocol.py) · Log: [`results/12b_dl_protocol.log`](results/12b_dl_protocol.log) · Kết quả: [`results/results_12b.csv`](results/results_12b.csv) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB, MPS), tổng **23,4 phút**
+Notebook: [`12b_dl_protocol.ipynb`](12b_dl_protocol.ipynb) (nguồn: [`12b_dl_protocol.py`](12b_dl_protocol.py)) · Log: [`results/12b_dl_protocol.log`](results/12b_dl_protocol.log) · Kết quả: [`results/results_12b.csv`](results/results_12b.csv) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB, MPS), tổng **23,4 phút**
 
 ## Câu hỏi
 
@@ -73,7 +73,8 @@ Pilot 12 ([`12_report.md`](12_report.md)) cho thấy giao thức chuỗi của b
 - Bộ xử lý số của GRU fit trên các giao dịch trong chuỗi train (tất cả thuộc split train). Bảng mã categorical dùng chung với pilot 12 (fit trên mọi giao dịch train), kể cả khi train trên A.
 - Không dùng SMOTE / CTGAN như bài báo; chỉ none và class weight.
 - Thời gian đo trên máy đang bị chia sẻ (xem trên); không so được trực tiếp với thời gian của pilot 12.
-- `results_12b.csv` bị `.gitignore` bỏ qua (luật `*.csv`), như `results_12.csv`. Chưa commit. Chưa làm notebook (script đã chia ô `# %%`).
+- `results_12b.csv` bị `.gitignore` bỏ qua (luật `*.csv`), như `results_12.csv`, nên được thêm vào git bằng `git add -f`.
+- Notebook là một lần chạy lại riêng (15/12/2026, ~14 phút trên máy rảnh), không phải lần chạy cho bảng số ở trên. Torch trên MPS không tất định hoàn toàn nên số trong notebook lệch nhẹ so với `results_12b.csv`: phần lớn |Δ PR-AUC test| ≤ 0,005, lớn nhất là GRU weight train B (B→B 0,331 → 0,353; B→B10 0,517 → 0,526). Thứ tự giữa các mô hình và giao thức không đổi. Bảng số và CSV/log giữ theo lần chạy 14/12.
 
 ## Chạy lại (từ `pilot/`)
 
@@ -84,3 +85,5 @@ P12B_MODELS=gru P12B_SEED=7 ../.venv/bin/python -u 12b_dl_protocol.py    # một
 ```
 
 Script nạp torch, không nạp LightGBM, nên không có xung đột OpenMP.
+
+Notebook được sinh từ file `.py` (mỗi `# %%` là một ô) bằng `nbformat`, rồi chạy bằng `nbclient` với cwd = `pilot/`, kèm `caffeinate -i`. Chạy notebook sẽ ghi đè `results_12b.csv` và log.

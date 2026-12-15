@@ -1,6 +1,6 @@
 # Báo cáo pilot 12: tái hiện giao thức dữ liệu của bài báo TAT-CTGAN bằng LR và LightGBM (3 seed)
 
-Script: [`12_paper_protocol.py`](12_paper_protocol.py) · Log: [`results/12_paper_protocol.log`](results/12_paper_protocol.log) · Kết quả: [`results/results_12.csv`](results/results_12.csv) (seed 42), [`results_12_s7.csv`](results/results_12_s7.csv), [`results_12_s2026.csv`](results/results_12_s2026.csv) (log `12_paper_protocol_s7.log`, `_s2026.log`) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB)
+Notebook: [`12_paper_protocol.ipynb`](12_paper_protocol.ipynb) (nguồn: [`12_paper_protocol.py`](12_paper_protocol.py), seed 42) · Log: [`results/12_paper_protocol.log`](results/12_paper_protocol.log) · Kết quả: [`results/results_12.csv`](results/results_12.csv) (seed 42), [`results_12_s7.csv`](results/results_12_s7.csv), [`results_12_s2026.csv`](results/results_12_s2026.csv) (log `12_paper_protocol_s7.log`, `_s2026.log`) · Chạy ngày 14/12/2026 trên Mac (8 nhân, 16 GB)
 
 ## Câu hỏi
 
@@ -142,7 +142,7 @@ Seed đổi cả cách rút cửa sổ ngẫu nhiên (A1, A10, B10) lẫn LightG
 - Tỉ lệ dương ở A1 lệch giữa các split (train 66% / val 33% / test 43%), nên ngưỡng chọn trên val không hợp với test, và AUC-PR A1 không so được với các dòng khác.
 - Feature của bài báo được hiểu là feature tổng hợp + feature giao dịch gần nhất. Bài báo có thể dùng nhiều cột hơn (họ đưa cả bảng đã xử lý vào CTGAN). Chưa thêm các cột V, M, id.
 - Theo cách dựng, ngữ cảnh chuỗi dương của thẻ có nhiều fraud liền nhau chứa các fraud trước đó (feature không chứa nhãn, nhưng nhịp giao dịch của chuỗi fraud bị lộ). Đây là một phần của giao thức, không tách riêng.
-- Chưa làm notebook (script đã chia ô `# %%`, sinh notebook được như pilot 10). `results_12.csv` bị `.gitignore` bỏ qua (luật `*.csv`). Chưa commit.
+- Notebook chỉ có seed 42; seed 7 và 2026 chạy bằng script. `results_12*.csv` bị `.gitignore` bỏ qua (luật `*.csv`) nên được thêm vào git bằng `git add -f`.
 
 ## Chạy lại (từ `pilot/`)
 
@@ -155,3 +155,5 @@ P12_K=30 ../.venv/bin/python -u 12_paper_protocol.py                     # đổ
 ```
 
 Script không nạp torch nên không cần lưu ý thứ tự import.
+
+Notebook được sinh từ file `.py` (mỗi `# %%` là một ô) bằng `nbformat`, rồi chạy bằng `nbclient` với cwd = `pilot/`, kèm `caffeinate -i`. Lần chạy notebook ngày 15/12/2026 (~4 phút) cho mọi metric trùng khớp với `results_12.csv` (seed 42).
