@@ -1,8 +1,14 @@
-# KHUNG — dashboard dạng JSON đặt trong monitoring/grafana/dashboards/ (giai đoạn 5).
+# Dashboard dạng JSON đặt trong monitoring/grafana/dashboards/ (mount vào /etc/grafana/dashboards).
+# Sửa dashboard: sửa file JSON rồi khởi động lại Grafana (hoặc chờ updateIntervalSeconds); sửa trên giao
+# diện không được lưu lại (allowUiUpdates: false) để file trong git luôn là bản đúng.
 apiVersion: 1
 providers:
   - name: fraud
     folder: Fraud
     type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
     options:
-      path: /var/lib/grafana/dashboards
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

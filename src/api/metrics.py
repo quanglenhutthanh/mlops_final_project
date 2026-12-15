@@ -1,7 +1,8 @@
 """Số đo Prometheus của API, theo ba tầng giám sát.
 
 - Hệ thống: số request theo endpoint và mã trạng thái, độ trễ, lỗi theo loại.
-- Dữ liệu: tỉ lệ ô thiếu của request, phân phối điểm dự đoán (cảnh báo sớm drift).
+- Dữ liệu: tỉ lệ ô thiếu của request, phân phối điểm dự đoán, PSI của cửa sổ giao dịch gần nhất so với mốc
+  train (`src.monitoring.drift`; chỉ có khi thư mục mô hình có `drift_reference.json`).
 - Mô hình: số dự đoán bị gắn cờ, số feedback theo kết quả (tp / fp / fn / tn) khi nhãn về.
 
 Tên số đo là hằng số ở đây để `monitoring/alert_rules.yml` và dashboard Grafana (giai đoạn 5) dùng đúng tên.
@@ -11,6 +12,9 @@ Truy vấn gợi ý cho giai đoạn 5:
 - tỉ lệ lỗi: `sum(rate(fraud_api_requests_total{status=~"5.."}[5m]))`
   `/ sum(rate(fraud_api_requests_total[5m]))`
 - precision theo feedback: `fraud_feedback_total{outcome="tp"} / (tp + fp)`
+- PSI lớn nhất của cột đầu vào: `max(fraud_drift_psi{feature!="score"})`
+
+Luật cảnh báo và dashboard thật nằm ở `monitoring/alert_rules.yml` và `monitoring/grafana/dashboards/`.
 """
 from __future__ import annotations
 
@@ -26,6 +30,8 @@ PREDICTIONS_FLAGGED = "fraud_predictions_flagged_total"
 INPUT_MISSING_RATIO = "fraud_input_missing_ratio"
 FEEDBACK_TOTAL = "fraud_feedback_total"
 MODEL_INFO = "fraud_model_info"
+DRIFT_PSI = "fraud_drift_psi"
+DRIFT_WINDOW = "fraud_drift_window_size"
 
 # Counter khai báo tên không có hậu tố _total (prometheus_client tự thêm khi xuất)
 LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)
@@ -44,6 +50,8 @@ class ApiMetrics:
     missing_ratio: Histogram
     feedback: Counter
     model_info: Gauge
+    drift_psi: Gauge
+    drift_window: Gauge
 
 
 def create_metrics(registry: CollectorRegistry | None = None) -> ApiMetrics:
@@ -67,6 +75,9 @@ def create_metrics(registry: CollectorRegistry | None = None) -> ApiMetrics:
                          "Feedback theo kết quả so với dự đoán (tp, fp, fn, tn)", ["outcome"], registry=reg),
         model_info=Gauge(MODEL_INFO, "Mô hình đang phục vụ (giá trị luôn 1)",
                          ["model_version", "feature_set", "threshold"], registry=reg),
+        drift_psi=Gauge(DRIFT_PSI, "PSI của cửa sổ gần nhất so với mốc",
+                        ["feature"], registry=reg),
+        drift_window=Gauge(DRIFT_WINDOW, "Số giao dịch trong cửa sổ tính PSI", registry=reg),
     )
 
 
@@ -91,3 +102,11 @@ def set_model_info(metrics: ApiMetrics, model_version: str, feature_set: str, th
     metrics.model_info.clear()
     metrics.model_info.labels(model_version=model_version, feature_set=feature_set,
                               threshold=f"{threshold:.6g}").set(1)
+
+
+def set_drift(metrics: ApiMetrics, values: dict[str, float], n_samples: int) -> None:
+    """Cập nhật PSI (gọi lúc scrape). Cột chưa đủ mẫu không có trong `values` nên không được xuất."""
+    metrics.drift_window.set(n_samples)
+    metrics.drift_psi.clear()
+    for feature, value in values.items():
+        metrics.drift_psi.labels(feature=feature).set(value)

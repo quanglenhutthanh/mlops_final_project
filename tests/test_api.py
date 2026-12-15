@@ -301,6 +301,65 @@ def test_service_from_env(served, monkeypatch, tmp_path):
         FraudService.from_env({"FRAUD_MODEL_DIR": str(tmp_path)})
 
 
+def _model_copy(served, tmp_path) -> Path:
+    """Bản sao thư mục mô hình, để ghi mốc drift mà không đụng mô hình dùng chung của module."""
+    import shutil
+
+    out = tmp_path / "model"
+    shutil.copytree(served[0], out)
+    return out
+
+
+def test_metrics_exports_psi_when_reference_present(served, records, tmp_path):
+    from src.monitoring import drift
+
+    s_off = served[2]
+    out = _model_copy(served, tmp_path)
+    frame = pd.DataFrame(records[:600])
+    frame[drift.MISSING_RATIO] = drift.missing_ratio(frame)
+    ref = drift.fit_reference(frame, ["TransactionAmt", "C1", drift.MISSING_RATIO])
+    ref.update(drift.fit_reference(pd.DataFrame({drift.SCORE: s_off[:600]}), [drift.SCORE]))
+    drift.save_reference(ref, out / drift.REFERENCE_FILE, {"model_run_id": "testrun0123456789"})
+
+    svc = FraudService.from_artifacts(out, InMemoryStore(), drift_window=300, drift_min_samples=50)
+    with TestClient(create_app(svc)) as c:
+        assert c.get("/health").json()["drift"] is True
+        for r in records[:40]:
+            c.post("/predict", json=r)
+        c.get("/metrics")
+        assert c.app.state.metrics.registry.get_sample_value(m.DRIFT_PSI, {"feature": "score"}) is None
+        assert _metric(c, m.DRIFT_WINDOW) == 40  # chưa đủ 50 mẫu: chưa xuất PSI
+        for r in records[40:300]:
+            c.post("/predict", json=r)
+        c.get("/metrics")
+        assert _metric(c, m.DRIFT_WINDOW) == 300
+        normal = {f: _metric(c, m.DRIFT_PSI, feature=f) for f in ref}
+        assert 0 < normal["TransactionAmt"] < 0.2, normal
+        # làm lệch số tiền: PSI của TransactionAmt vượt ngưỡng cảnh báo
+        for r in records[300:600]:
+            c.post("/predict", json={**r, "TransactionAmt": r["TransactionAmt"] * 20})
+        c.get("/metrics")
+        assert _metric(c, m.DRIFT_PSI, feature="TransactionAmt") > 1.0
+
+
+def test_drift_reference_of_other_model_drops_score(served, tmp_path):
+    from src.monitoring import drift
+
+    out = _model_copy(served, tmp_path)
+    ref = drift.fit_reference(pd.DataFrame({"TransactionAmt": [1.0, 2.0, 3.0], drift.SCORE: [0.1, 0.2, 0.3]}),
+                              ["TransactionAmt", drift.SCORE])
+    drift.save_reference(ref, out / drift.REFERENCE_FILE, {"model_run_id": "mô-hình-khác"})
+    svc = FraudService.from_artifacts(out, InMemoryStore())
+    assert svc.drift is not None and svc.drift.features == ["TransactionAmt"]
+    (out / drift.REFERENCE_FILE).write_text("{hỏng")
+    assert FraudService.from_artifacts(out, InMemoryStore()).drift is None
+
+
+def test_service_without_reference_has_no_drift(served):
+    svc = FraudService.from_artifacts(served[0], InMemoryStore())
+    assert svc.drift is None and svc.health()["drift"] is False
+
+
 def test_health_degraded_when_redis_down(served):
     class DeadRedis(fakeredis.FakeRedis):
         def ping(self, **kwargs):

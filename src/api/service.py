@@ -21,7 +21,12 @@ như batch: `predict` ném `OutOfOrderError`, API trả 409.
 Không phụ thuộc FastAPI để test được trực tiếp. Biến môi trường dùng ở `from_env`:
 `FRAUD_MODEL_DIR` (mặc định `<paths.artifacts_dir>/model`), `REDIS_URL` (không đặt -> lưu trong bộ nhớ),
 `FRAUD_REDIS_PREFIX`, `FRAUD_HISTORY_TTL_DAYS`, `FRAUD_THRESHOLD` (mặc định ngưỡng best-F1 trên validation),
-`FRAUD_MODEL_VERSION` (mặc định 12 ký tự đầu của MLflow run id).
+`FRAUD_MODEL_VERSION` (mặc định 12 ký tự đầu của MLflow run id), `FRAUD_DRIFT_WINDOW` và
+`FRAUD_DRIFT_MIN_SAMPLES` (cửa sổ PSI, mặc định theo `config.monitoring`).
+
+Theo dõi drift: nếu thư mục mô hình có `drift_reference.json` (bước `drift` của pipeline) thì mỗi giao dịch
+mới được ghi vào `DriftMonitor` (cột thô của mốc, điểm, tỉ lệ thiếu). Mốc dựng cho mô hình khác (run id
+không khớp) thì bỏ phần điểm dự đoán, chỉ giữ cột đầu vào.
 """
 from __future__ import annotations
 
@@ -49,6 +54,7 @@ from src.features.state import (
     compute_past_features,
     update_history,
 )
+from src.monitoring import drift as drift_lib
 
 if TYPE_CHECKING:
     import redis
@@ -66,6 +72,8 @@ ENV_REDIS_PREFIX = "FRAUD_REDIS_PREFIX"
 ENV_TTL_DAYS = "FRAUD_HISTORY_TTL_DAYS"
 ENV_THRESHOLD = "FRAUD_THRESHOLD"
 ENV_MODEL_VERSION = "FRAUD_MODEL_VERSION"
+ENV_DRIFT_WINDOW = "FRAUD_DRIFT_WINDOW"
+ENV_DRIFT_MIN_SAMPLES = "FRAUD_DRIFT_MIN_SAMPLES"
 
 # Cột thô của một giao dịch lúc phục vụ, theo thứ tự snapshot (không có nhãn)
 INPUT_COLS: tuple[str, ...] = tuple(c for c in ALL_COLS if c != TARGET_COL)
@@ -198,8 +206,10 @@ class FraudService:
         model_version: str,
         predictions: PredictionLog | None = None,
         metadata: Mapping[str, Any] | None = None,
+        drift: drift_lib.DriftMonitor | None = None,
     ) -> None:
         self.model = model
+        self.drift = drift
         self.pipeline = pipeline
         self.store = store
         self.threshold = float(threshold)
@@ -232,10 +242,13 @@ class FraudService:
         predictions: PredictionLog | None = None,
         threshold: float | None = None,
         model_version: str | None = None,
+        drift_window: int | None = None,
+        drift_min_samples: int | None = None,
     ) -> FraudService:
         """Nạp mô hình, pipeline và ngưỡng từ thư mục do `src.model.train.save_artifacts` ghi.
 
         Ngưỡng mặc định: ngưỡng best-F1 trên validation (`metadata.valid_metrics.best_f1_threshold`).
+        Mốc drift: `<model_dir>/drift_reference.json` nếu có.
         """
         from src.model.train import load_artifacts
 
@@ -249,7 +262,8 @@ class FraudService:
             model_version = run_id[:12] if run_id else f"local-{meta.get('created_at', 'unknown')}"
         log.info("Đã nạp mô hình %s (%s, %d cột) từ %s, ngưỡng %.4f", model_version, pipe.set_name,
                  len(pipe.feature_names), model_dir, threshold)
-        return cls(model, pipe, store, float(threshold), model_version, predictions, meta)
+        monitor = _load_drift(Path(model_dir), meta, drift_window, drift_min_samples)
+        return cls(model, pipe, store, float(threshold), model_version, predictions, meta, monitor)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> FraudService:
@@ -275,7 +289,10 @@ class FraudService:
         else:
             store, predictions = InMemoryStore(), InMemoryPredictionLog()
         threshold = float(env[ENV_THRESHOLD]) if env.get(ENV_THRESHOLD) else None
-        return cls.from_artifacts(Path(model_dir), store, predictions, threshold, env.get(ENV_MODEL_VERSION))
+        window = int(env[ENV_DRIFT_WINDOW]) if env.get(ENV_DRIFT_WINDOW) else None
+        min_samples = int(env[ENV_DRIFT_MIN_SAMPLES]) if env.get(ENV_DRIFT_MIN_SAMPLES) else None
+        return cls.from_artifacts(Path(model_dir), store, predictions, threshold, env.get(ENV_MODEL_VERSION),
+                                  window, min_samples)
 
     # ---- Feature ----
 
@@ -320,6 +337,8 @@ class FraudService:
                 update_history(record, self.store, self.past_keys)
             self.predictions.put(tid, {"score": p, "is_fraud": flagged, "threshold": self.threshold,
                                        "model_version": self.model_version, "missing_ratio": missing})
+        if self.drift is not None:
+            self.drift.observe({**tx, drift_lib.SCORE: p, drift_lib.MISSING_RATIO: missing})
         return Prediction(tid, p, flagged, self.threshold, self.model_version, missing)
 
     def feedback(self, transaction_id: int, is_fraud: bool) -> tuple[bool, bool]:
@@ -347,5 +366,33 @@ class FraudService:
             "threshold": self.threshold,
             "store": "redis" if is_redis else "memory",
             "redis": redis_ok,
+            "drift": self.drift is not None,
             "detail": None if ok else "Không kết nối được Redis",
         }
+
+
+def _load_drift(model_dir: Path, meta: Mapping[str, Any], window: int | None,
+                min_samples: int | None) -> drift_lib.DriftMonitor | None:
+    """`DriftMonitor` từ `<model_dir>/drift_reference.json`; không có hoặc hỏng -> None (ghi log)."""
+    from src.config import MonitoringConfig
+
+    path = model_dir / drift_lib.REFERENCE_FILE
+    if not path.exists():
+        log.warning("Không có %s: /metrics sẽ không có PSI (chạy bước drift của pipeline)", path)
+        return None
+    try:
+        reference, info = drift_lib.read_reference(path)
+    except (ValueError, KeyError, OSError) as exc:
+        log.error("Không đọc được mốc drift %s: %s", path, exc)
+        return None
+    if info.get("model_run_id") != meta.get("run_id") and drift_lib.SCORE in reference:
+        log.warning("Mốc drift dựng cho mô hình %s, mô hình đang nạp là %s: bỏ mốc của điểm dự đoán",
+                    info.get("model_run_id"), meta.get("run_id"))
+        del reference[drift_lib.SCORE]
+    defaults = MonitoringConfig  # giá trị mặc định của dataclass, không cần đọc config.yaml trong image
+    return drift_lib.DriftMonitor(
+        reference,
+        window=window or defaults.psi_window,
+        min_samples=min_samples or defaults.psi_min_samples,
+        meta=info,
+    )

@@ -35,10 +35,18 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      # Compose và luật cảnh báo (giai đoạn 5): kiểm cú pháp, không dựng dịch vụ.
+      # check-rules chạy promtool trong image Prometheus đã ghim: check rules, unit test, check config.
+      - name: Kiểm docker-compose.yml
+        run: make compose-config
+
+      - name: Kiểm luật cảnh báo Prometheus
+        run: make check-rules
+
       - name: Test
         run: pytest
 
-      # Chạy thử cả pipeline (ingest, validate, split, features, train, evaluate) bằng dòng lệnh của make:
+      # Chạy thử cả pipeline (ingest, validate, split, features, train, evaluate, drift) bằng dòng lệnh của make:
       # dữ liệu giả lập 1000 dòng, tối đa 60 cây, MLflow ghi vào mlruns-fixture
       - name: Chạy thử pipeline trên dữ liệu giả lập
         run: make train-fixture PYTHON=python

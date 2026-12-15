@@ -91,7 +91,7 @@ def test_pipeline_cli_parses_steps():
 def test_pipeline_cli_default_steps_skip_unimplemented():
     from src.pipeline import parse_args
 
-    assert parse_args([]).steps == ("ingest", "validate", "split", "features", "train", "evaluate")
+    assert parse_args([]).steps == ("ingest", "validate", "split", "features", "train", "evaluate", "drift")
 
 
 def test_parse_overrides_builds_nested_dict():

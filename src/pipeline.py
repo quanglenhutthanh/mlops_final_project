@@ -7,7 +7,9 @@ Các bước (mỗi bước đọc đầu ra của bước trước từ đĩa, 
 4. `features` — tính feature không cần fit trên cả snapshot, ghi `data/features/` (`src.features.build`)
 5. `train`    — fit pipeline feature + mô hình, lưu artifact, log MLflow (`src.model.train`)
 6. `evaluate` — đánh giá trên test một lần, cổng chất lượng (`src.model.evaluate`)
-7. `explain`  — SHAP và fairness (`src.model.explain`, `src.model.fairness`); chưa cài (giai đoạn 7),
+7. `drift`    — dựng mốc PSI cho mô hình vừa lưu, ghi `drift_reference.json` cạnh mô hình
+   (`src.monitoring.drift`); API dùng mốc này để xuất số đo drift
+8. `explain`  — SHAP và fairness (`src.model.explain`, `src.model.fairness`); chưa cài (giai đoạn 7),
    nên không nằm trong các bước mặc định
 
 `--set khoá.con=giá_trị` (lặp lại được) ghi đè config cho một lần chạy, vd tái lập cách chia của pilot:
@@ -29,7 +31,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("src.pipeline")
 
-STEPS: tuple[str, ...] = ("ingest", "validate", "split", "features", "train", "evaluate", "explain")
+STEPS: tuple[str, ...] = ("ingest", "validate", "split", "features", "train", "evaluate", "drift", "explain")
 DATA_STEPS: tuple[str, ...] = ("ingest", "validate", "split")
 DEFAULT_STEPS: tuple[str, ...] = tuple(s for s in STEPS if s != "explain")
 
@@ -80,6 +82,10 @@ def run(cfg: Config, steps: tuple[str, ...] = DEFAULT_STEPS) -> int:
 
                 if not evaluate.run_evaluate_step(cfg).passed:
                     return 1
+            elif step == "drift":
+                from src.monitoring import drift
+
+                drift.run_drift_step(cfg)
             else:
                 log.error("Bước %s chưa được cài (giai đoạn 7)", step)
                 return 2

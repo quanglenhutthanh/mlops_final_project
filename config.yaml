@@ -99,7 +99,14 @@ mlflow:
   experiment: ieee-fraud
   registered_model: ieee-fraud-lgbm
 
+# Giám sát drift (src/monitoring/drift.py). Mốc dựng bằng bước `drift` của pipeline, lưu cạnh mô hình.
+# psi_warn / psi_alert phải khớp ngưỡng trong monitoring/alert_rules.yml.
 monitoring:
   psi_bins: 10
   psi_warn: 0.1
   psi_alert: 0.2
+  # Cột thô theo dõi PSI (luôn kèm điểm dự đoán và tỉ lệ thiếu). D1, D15 bị loại: PSI của cửa sổ 2.000 giao
+  # dịch dao động tự nhiên quá lớn (p95 trên validation 0,70 với D1), cảnh báo sẽ kêu liên tục.
+  psi_features: [TransactionAmt, C1, C13, dist1]
+  psi_window: 2000        # API tính PSI trên chừng này giao dịch gần nhất
+  psi_min_samples: 200    # chưa đủ thì API chưa xuất PSI

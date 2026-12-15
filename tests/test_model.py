@@ -309,6 +309,26 @@ def test_evaluate_logs_test_metrics_to_train_run(trained, monkeypatch):
     assert run_.data.tags["gate.passed"] == "true" and run_.data.tags["gate.set"] == "test"
 
 
+def test_drift_step_writes_reference_next_to_model(trained):
+    """Bước `drift` của pipeline: mốc PSI cạnh mô hình, điểm lấy trên validation, API nạp được."""
+    from src.api.service import FraudService
+    from src.features.state import InMemoryStore
+    from src.monitoring import drift
+
+    cfg, result = trained
+    assert run(cfg, ("drift",)) == 0
+    path = tr.model_dir(cfg) / drift.REFERENCE_FILE
+    reference, meta = drift.read_reference(path)
+    assert set(reference) == {*cfg.monitoring.psi_features, drift.MISSING_RATIO, drift.SCORE}
+    assert meta["model_run_id"] == result.run_id
+    assert meta["feature_sets"] == {"features": "train", drift.SCORE: "validation"}
+    for ref in reference.values():
+        assert sum(ref.expected) == pytest.approx(1.0)
+    svc = FraudService.from_artifacts(tr.model_dir(cfg), InMemoryStore(), drift_min_samples=1)
+    assert svc.drift is not None and set(svc.drift.features) == set(reference)
+    assert svc.health()["drift"] is True
+
+
 def test_gate_main_without_report_returns_2(tmp_path):
     assert ev.main(["--metrics", str(tmp_path / "evaluation.json")]) == 2
 

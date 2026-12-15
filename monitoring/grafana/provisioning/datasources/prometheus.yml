@@ -1,8 +1,12 @@
-# KHUNG — hoàn thiện ở giai đoạn 5.
+# Datasource Prometheus, nạp tự động khi Grafana khởi động. uid cố định để dashboard dạng file trỏ tới.
 apiVersion: 1
 datasources:
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s   # khớp scrape_interval trong monitoring/prometheus.yml

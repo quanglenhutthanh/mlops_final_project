@@ -5,7 +5,7 @@ Endpoint:
   giao dịch đến trễ hơn lịch sử của key (TransactionDT lùi) -> 409.
 - `POST /feedback`: nhận nhãn thật về sau. TransactionID chưa chấm -> 404; mô hình chưa nạp -> 503.
 - `GET /health`: trạng thái mô hình và Redis; 200 khi sẵn sàng, 503 khi chưa (health check của Compose).
-- `GET /metrics`: số đo Prometheus (`src.api.metrics`).
+- `GET /metrics`: số đo Prometheus (`src.api.metrics`); PSI drift tính lại mỗi lần scrape.
 
 Dùng app factory để import module không có tác dụng phụ (không nạp mô hình, không nối Redis):
 `uvicorn --factory src.api.app:create_app`. Mô hình nạp lúc khởi động (`FraudService.from_env`); nạp lỗi thì
@@ -160,6 +160,9 @@ def create_app(
 
     @app.get("/metrics", include_in_schema=False)
     def prometheus_metrics() -> Response:
+        svc = state["service"]
+        if svc is not None and svc.drift is not None:
+            m.set_drift(metrics, svc.drift.psi(), svc.drift.n_samples())
         return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
 
     return app

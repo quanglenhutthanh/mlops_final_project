@@ -1,4 +1,5 @@
-# KHUNG — hoàn thiện ở giai đoạn 5.
+# Cấu hình Prometheus trong Compose: scrape API mỗi 15 s, nạp luật trong alert_rules.yml.
+# Chưa có Alertmanager: cảnh báo xem ở /api/v1/alerts của Prometheus, bảng ALERTS trên dashboard Grafana.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -11,3 +12,7 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["api:8000"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

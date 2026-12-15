@@ -104,4 +104,5 @@ class HealthResponse(BaseModel):
     threshold: float | None = None
     store: str | None = Field(None, description="memory | redis")
     redis: bool = Field(False, description="Redis trả lời ping (False khi dùng bộ nhớ trong)")
+    drift: bool = Field(False, description="Có mốc drift, /metrics xuất PSI")
     detail: str | None = None

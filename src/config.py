@@ -136,6 +136,13 @@ class MonitoringConfig:
     psi_bins: int
     psi_warn: float
     psi_alert: float
+    # Cột thô theo dõi PSI ở API (ngoài điểm dự đoán và tỉ lệ ô thiếu, luôn được theo dõi)
+    psi_features: tuple[str, ...] = ("TransactionAmt", "C1", "C13", "dist1")
+    psi_window: int = 2000        # số giao dịch gần nhất API dùng để tính PSI
+    psi_min_samples: int = 200    # chưa đủ số giao dịch này thì API chưa xuất PSI
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "psi_features", tuple(self.psi_features))
 
 
 @dataclass(frozen=True)
