@@ -1,0 +1,48 @@
+[     0s] device: mps | seeds: [42] | models: ['lr', 'lgbm', 'mlp'] | quick: False
+[     1s] train 413,378 dòng | fraud 0.0352 | DT 86400–10437996
+[     1s] val    59,053 dòng | fraud 0.0349 | DT 10438003–12192743
+[     1s] test  118,109 dòng | fraud 0.0344 | DT 12192842–15811131
+[     1s] trọng số lớp (hợp lệ / fraud của train) = 27.43
+[     1s] 226 cột số, 21 categorical ít giá trị, 16 categorical nhiều giá trị
+[    10s] LR input 395 cột (số 242, cờ 68, one-hot 85) sau 9s
+[    30s] == lr_none seed 0: val PR 0.5053 | test PR 0.4393 ROC 0.8622 F1 0.4369 R@FPR1% 0.3597 | train 19s | lbfgs 129 vòng (hội tụ)
+[    74s] == lr_weight seed 0: val PR 0.4874 | test PR 0.4277 ROC 0.8628 F1 0.4213 R@FPR1% 0.3469 | train 43s | lbfgs 322 vòng (hội tụ)
+[   781s] == lgbm_none seed 42: val PR 0.7275 | test PR 0.5752 ROC 0.9165 F1 0.5518 R@FPR1% 0.4882 | train 667s | 2399 cây (dừng sớm)
+[  1278s] == lgbm_weight seed 42: val PR 0.7303 | test PR 0.5835 ROC 0.9121 F1 0.5707 R@FPR1% 0.5113 | train 423s | 2892 cây (dừng sớm)
+[  1288s] MLP input: 286 cột số (gồm 60 cờ) + 37 embedding (số mã: {'ProductCD': 6, 'card1': 5505, 'card2': 501, 'card3': 73, 'card5': 75, 'card6': 6, 'addr1': 130, 'addr2': 29, 'P_emaildomain': 61, 'R_emaildomain': 62, 'M1': 4, 'M2': 4, 'M3': 4, 'M4': 5, 'M6': 4, 'M7': 4, 'M8': 4, 'M9': 4, 'id_12': 4, 'id_13': 37, 'id_15': 5, 'id_16': 4, 'id_17': 64, 'id_18': 13, 'id_19': 374, 'id_20': 190, 'id_28': 4, 'id_29': 4, 'id_31': 95, 'id_35': 4, 'id_36': 4, 'id_37': 4, 'id_38': 4, 'DeviceType': 4, 'DeviceInfo': 697, 'card1_addr1': 10651, 'card1_addr1_P_emaildomain': 15616}) sau 10s
+[  1300s]   mlp_none s42 ep  1 loss 0.1134 val PR 0.6063 lr 1.0e-03 (11s)
+[  1307s]   mlp_none s42 ep  2 loss 0.0613 val PR 0.6091 lr 1.0e-03 (18s)
+[  1316s]   mlp_none s42 ep  3 loss 0.0516 val PR 0.6086 lr 1.0e-03 (27s)
+[  1324s]   mlp_none s42 ep  4 loss 0.0459 val PR 0.6146 lr 1.0e-03 (36s)
+[  1332s]   mlp_none s42 ep  5 loss 0.0420 val PR 0.6086 lr 1.0e-03 (43s)
+[  1340s]   mlp_none s42 ep  6 loss 0.0385 val PR 0.6302 lr 1.0e-03 (51s)
+[  1348s]   mlp_none s42 ep  7 loss 0.0357 val PR 0.6152 lr 1.0e-03 (59s)
+[  1356s]   mlp_none s42 ep  8 loss 0.0333 val PR 0.6108 lr 1.0e-03 (67s)
+[  1365s]   mlp_none s42 ep  9 loss 0.0310 val PR 0.6327 lr 1.0e-03 (76s)
+[  1374s]   mlp_none s42 ep 10 loss 0.0286 val PR 0.6215 lr 1.0e-03 (85s)
+[  1381s]   mlp_none s42 ep 11 loss 0.0266 val PR 0.6136 lr 1.0e-03 (92s)
+[  1391s]   mlp_none s42 ep 12 loss 0.0249 val PR 0.6279 lr 5.0e-04 (102s)
+[  1399s]   mlp_none s42 ep 13 loss 0.0203 val PR 0.6208 lr 5.0e-04 (110s)
+[  1406s]   mlp_none s42 ep 14 loss 0.0185 val PR 0.6161 lr 5.0e-04 (117s)
+[  1407s] == mlp_none seed 42: val PR 0.6327 | test PR 0.4991 ROC 0.8695 F1 0.5066 R@FPR1% 0.4336 | train 117s | epoch tốt nhất 9/14; val PR theo epoch [0.6063, 0.6091, 0.6086, 0.6146, 0.6086, 0.6302, 0.6152, 0.6108, 0.6327, 0.6215, 0.6136, 0.6279, 0.6208, 0.6161]
+[  1415s]   mlp_weight s42 ep  1 loss 0.7459 val PR 0.5788 lr 1.0e-03 (8s)
+[  1422s]   mlp_weight s42 ep  2 loss 0.4598 val PR 0.5678 lr 1.0e-03 (14s)
+[  1427s]   mlp_weight s42 ep  3 loss 0.3704 val PR 0.5744 lr 1.0e-03 (20s)
+[  1433s]   mlp_weight s42 ep  4 loss 0.3264 val PR 0.5800 lr 1.0e-03 (26s)
+[  1440s]   mlp_weight s42 ep  5 loss 0.2999 val PR 0.5580 lr 1.0e-03 (32s)
+[  1448s]   mlp_weight s42 ep  6 loss 0.2725 val PR 0.5710 lr 1.0e-03 (41s)
+[  1458s]   mlp_weight s42 ep  7 loss 0.2610 val PR 0.5717 lr 5.0e-04 (51s)
+[  1466s]   mlp_weight s42 ep  8 loss 0.2203 val PR 0.5741 lr 5.0e-04 (59s)
+[  1475s]   mlp_weight s42 ep  9 loss 0.2045 val PR 0.6038 lr 5.0e-04 (68s)
+[  1484s]   mlp_weight s42 ep 10 loss 0.1939 val PR 0.6019 lr 5.0e-04 (77s)
+[  1491s]   mlp_weight s42 ep 11 loss 0.1855 val PR 0.5931 lr 5.0e-04 (84s)
+[  1498s]   mlp_weight s42 ep 12 loss 0.1778 val PR 0.6017 lr 2.5e-04 (91s)
+[  1504s]   mlp_weight s42 ep 13 loss 0.1606 val PR 0.6054 lr 2.5e-04 (97s)
+[  1510s]   mlp_weight s42 ep 14 loss 0.1497 val PR 0.6006 lr 2.5e-04 (103s)
+[  1517s]   mlp_weight s42 ep 15 loss 0.1433 val PR 0.6010 lr 2.5e-04 (110s)
+[  1523s]   mlp_weight s42 ep 16 loss 0.1376 val PR 0.6036 lr 1.3e-04 (116s)
+[  1528s]   mlp_weight s42 ep 17 loss 0.1276 val PR 0.6038 lr 1.3e-04 (121s)
+[  1534s]   mlp_weight s42 ep 18 loss 0.1227 val PR 0.6041 lr 1.3e-04 (127s)
+[  1535s] == mlp_weight seed 42: val PR 0.6054 | test PR 0.4792 ROC 0.8594 F1 0.4913 R@FPR1% 0.4186 | train 127s | epoch tốt nhất 13/18; val PR theo epoch [0.5788, 0.5678, 0.5744, 0.58, 0.558, 0.571, 0.5717, 0.5741, 0.6038, 0.6019, 0.5931, 0.6017, 0.6054, 0.6006, 0.601, 0.6036, 0.6038, 0.6041]
+[  1535s] Kiểm tra F1 = 2PR/(P+R): đạt ở mọi dòng
+[  1535s] Tổng thời gian: 1535s

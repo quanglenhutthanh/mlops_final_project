@@ -1,0 +1,5 @@
+giao dịch: 590540 | nhóm uid: 217850 (kỳ vọng 217.850)
+chuỗi: 86348 | có gian lận: 8950 (10.4%) (kỳ vọng 86.348 / 8.950) | 14s
+test chung giao dịch với train | n 6372 | dương 18.0% | AUC-ROC 0.9962 | AUC-PR 0.983
+test không chung | n 10898 | dương 6.4% | AUC-ROC 0.8823 | AUC-PR 0.6074
+trong nhóm chung: tỷ lệ giao dịch của chuỗi test đã nằm trong train, trung vị 1.0

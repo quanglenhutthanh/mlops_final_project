@@ -1,0 +1,546 @@
+============================================================
+ TAT-CTGAN Full Pipeline
+ Config: configs/default.yaml
+============================================================
+
+[1/5] Preprocessing data ...
+<frozen runpy>:128: RuntimeWarning: 'data.preprocessing' found in sys.modules after import of package 'data', but prior to execution of 'data.preprocessing'; this may result in unpredictable behaviour
+INFO Loading transaction table …
+INFO   transaction shape: (590540, 394)
+INFO Loading identity table …
+INFO   identity shape:    (144233, 41)
+INFO Merged shape: (590540, 434)
+INFO Numeric columns  : 396
+INFO Categorical cols : 30
+INFO Split sizes — train: 413378, val: 59053, test: 118109
+INFO Fraud ratio — train: 0.0352, val: 0.0349, test: 0.0344
+INFO Saving processed data to data/processed …
+INFO Preprocessing complete.
+
+[2/5] Stage 1: Training CTGAN ...
+INFO Feature dimensions: 426
+INFO Categorical features: 28
+INFO Fraud training samples: 14538
+INFO Fitting mode-specific normalizer …
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (4) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (1) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (7) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (3) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (2) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (8) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (9) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (6) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (5) found smaller than n_clusters (10). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+INFO Training CTGAN for 300 epochs on 14538 fraud samples …
+INFO   Epoch   1/300 D_loss=-7.6857  G_loss=5.2985
+INFO   Epoch  50/300 D_loss=-7.7254  G_loss=-6.8620
+INFO   Epoch 100/300 D_loss=-11.0357  G_loss=25.5384
+INFO   Epoch 150/300 D_loss=-2.0041  G_loss=26.0551
+INFO   Epoch 200/300 D_loss=-4.0474  G_loss=30.4473
+INFO   Epoch 250/300 D_loss=-3.1096  G_loss=28.6062
+INFO   Epoch 300/300 D_loss=-2.7544  G_loss=16.7657
+INFO Sample synthetic rows:
+   TransactionAmt  ProductCD       addr1      addr2       dist1
+0      102.315186          1  336.035583  86.994888  121.684006
+1       28.716570          0  293.228699  86.819511  119.700111
+2      107.488792          4  326.915527  87.019867  119.174110
+3       32.932747          0  293.876373  86.821487  119.151215
+4       34.838516          0  293.031555  86.811089  118.706657
+INFO CTGAN saved to checkpoints/ctgan.pkl
+INFO Done.
+
+[3/5] Stage 2: Training Time-Aware Transformer ...
+INFO CTGAN loaded.
+INFO Generating 251355 synthetic fraud samples …
+INFO Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+INFO Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+INFO Train sequences: 7850  |  Val sequences: 2336
+INFO Class weights — legit: 0.615, fraud: 2.672
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/train_transformer.py", line 193, in <module>
+    main(args.config, seed=args.seed)
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/train_transformer.py", line 167, in main
+    history = framework.fit_transformer(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/models/tat_ctgan.py", line 146, in fit_transformer
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ReduceLROnPlateau.__init__() got an unexpected keyword argument 'verbose'
+EXIT=1

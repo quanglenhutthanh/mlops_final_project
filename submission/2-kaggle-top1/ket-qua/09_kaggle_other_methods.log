@@ -1,0 +1,62 @@
+[00:55:51] Train shape (590540, 213) test shape (506691, 213)
+[00:55:55] Không magic: 216 cột
+[00:56:31] Có magic: 263 cột
+[00:56:31] Dựng feature: 46.8 s; X (590540, 263)
+[00:56:33] === kaggle263_iforest
+[00:56:44]   validation: PR-AUC = 0.1056, ROC-AUC = 0.7459, recall@P0.5 = 0.0000 (fit + dự đoán 11.0 s) | đã chạy 1.0 phút
+[00:56:44] === kaggle263_ae_mlp
+[00:57:00]   epoch 1: loss = 0.1830  (3s)
+[00:57:02]   epoch 2: loss = 0.0962  (4s)
+[00:57:04]   epoch 3: loss = 0.0840  (6s)
+[00:57:05]   epoch 4: loss = 0.0782  (8s)
+[00:57:07]   epoch 5: loss = 0.0751  (10s)
+[00:57:09]   epoch 6: loss = 0.0734  (11s)
+[00:57:11]   epoch 7: loss = 0.0719  (13s)
+[00:57:13]   epoch 8: loss = 0.0708  (15s)
+[00:57:15]   epoch 9: loss = 0.0698  (17s)
+[00:57:17]   epoch 10: loss = 0.0684  (20s)
+[00:57:19]   epoch 11: loss = 0.0672  (22s)
+[00:57:21]   epoch 12: loss = 0.0663  (24s)
+[00:57:23]   epoch 13: loss = 0.0658  (26s)
+[00:57:25]   epoch 14: loss = 0.0654  (28s)
+[00:57:27]   epoch 15: loss = 0.0650  (30s)
+[00:57:29]   epoch 16: loss = 0.0647  (32s)
+[00:57:31]   epoch 17: loss = 0.0644  (34s)
+[00:57:33]   epoch 18: loss = 0.0640  (36s)
+[00:57:35]   epoch 19: loss = 0.0637  (38s)
+[00:57:38]   epoch 20: loss = 0.0634  (40s)
+[00:57:38]   validation: PR-AUC = 0.0791, ROC-AUC = 0.7085, recall@P0.5 = 0.0000 (fit + dự đoán 54.46 s) | đã chạy 1.9 phút
+[00:57:38] === kaggle263_lgbm_default_no_resample
+[00:58:10]   validation: PR-AUC = 0.5561, ROC-AUC = 0.9243, recall@P0.5 = 0.5709 (fit + dự đoán 31.45 s) | đã chạy 2.4 phút
+[00:58:10] === kaggle263_smote_default
+[00:58:32]   sau SMOTE: 911,666 dòng, fraud = 50.00%
+[00:59:07]   validation: PR-AUC = 0.4986, ROC-AUC = 0.9032, recall@P0.5 = 0.4894 (fit + dự đoán 56.38 s) | đã chạy 3.4 phút
+[00:59:07] === kaggle263_smote_tuned
+[01:11:40]   dừng sớm: 1916 cây (PR-AUC tập trong = 0.7417) -> train lại 2395 cây
+[01:18:17]   validation: PR-AUC = 0.6890, ROC-AUC = 0.9452, recall@P0.5 = 0.7158 (fit + dự đoán 1149.8 s) | đã chạy 22.5 phút
+[01:18:17] === CV kaggle263_iforest
+  fold 0: PR-AUC = 0.1521  (train 147,635 dòng, valid 147,635 dòng)
+  fold 1: PR-AUC = 0.1578  (train 295,270 dòng, valid 147,635 dòng)
+  fold 2: PR-AUC = 0.1093  (train 442,905 dòng, valid 147,635 dòng)
+[01:18:37]   CV PR-AUC = 0.1398 | đã chạy 22.9 phút
+[01:18:37] === CV kaggle263_ae_mlp
+  fold 0: PR-AUC = 0.1493  (train 147,635 dòng, valid 147,635 dòng)
+  fold 1: PR-AUC = 0.1131  (train 295,270 dòng, valid 147,635 dòng)
+  fold 2: PR-AUC = 0.0820  (train 442,905 dòng, valid 147,635 dòng)
+[01:20:15]   CV PR-AUC = 0.1148 | đã chạy 24.5 phút
+[01:20:15] === CV kaggle263_lgbm_default_no_resample
+  fold 0: PR-AUC = 0.5910  (train 147,635 dòng, valid 147,635 dòng)
+  fold 1: PR-AUC = 0.6123  (train 295,270 dòng, valid 147,635 dòng)
+  fold 2: PR-AUC = 0.5576  (train 442,905 dòng, valid 147,635 dòng)
+[01:20:51]   CV PR-AUC = 0.5870 | đã chạy 25.1 phút
+[01:20:51] === CV kaggle263_smote_default
+  fold 0: PR-AUC = 0.5628  (train 147,635 dòng, valid 147,635 dòng)
+  fold 1: PR-AUC = 0.5638  (train 295,270 dòng, valid 147,635 dòng)
+  fold 2: PR-AUC = 0.4958  (train 442,905 dòng, valid 147,635 dòng)
+[01:22:13]   CV PR-AUC = 0.5408 | đã chạy 26.5 phút
+[01:22:13] === CV kaggle263_smote_tuned
+  fold 0: PR-AUC = 0.6663  (train 147,635 dòng, valid 147,635 dòng)
+  fold 1: PR-AUC = 0.7021  (train 295,270 dòng, valid 147,635 dòng)
+  fold 2: PR-AUC = 0.6853  (train 442,905 dòng, valid 147,635 dòng)
+[01:42:54]   CV PR-AUC = 0.6846 | đã chạy 47.2 phút
+[01:42:54] Xong sau 47.2 phút. Kết quả: /Users/quang/Documents/1. Work/4. MLOps/pilot/results/results_kaggle_other.csv

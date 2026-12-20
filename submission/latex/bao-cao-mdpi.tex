@@ -1,0 +1,597 @@
+%  Báo cáo thực nghiệm phát hiện gian lận trên IEEE-CIS, trình bày theo template MDPI.
+%  Cần thư mục Definitions/ của template MDPI đặt cạnh file này (xem README.md).
+%  Biên dịch bằng pdfLaTeX.
+\documentclass[mathematics,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+
+% --- Tiếng Việt (gói vntex; có sẵn trên Overleaf và TeX Live đầy đủ) ---
+\usepackage[utf8]{vietnam}
+
+% --- Bảng ---
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+% Tên cột, tên file, tên cấu hình: chỉ dùng ký tự ASCII bên trong \code{...}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% --- Thông tin bài (template MDPI) ---
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{}
+\daterevised{}
+\dateaccepted{}
+\datepublished{}
+\hreflink{https://doi.org/}
+
+\Title{Phát hiện gian lận thẻ trên bộ dữ liệu IEEE-CIS: từ LightGBM, bộ feature của lời giải hạng nhất Kaggle đến tái lập mô hình TAT-CTGAN}
+
+\TitleCitation{Phát hiện gian lận thẻ trên bộ dữ liệu IEEE-CIS}
+
+% TODO: điền đủ tên các thành viên (có dấu) và đơn vị.
+\Author{Le Nhut Thanh Quang $^{1}$}
+
+\AuthorNames{Le Nhut Thanh Quang}
+
+\AuthorCitation{Le, N.T.Q.}
+
+\address{%
+$^{1}$ \quad Đơn vị (TODO: điền tên trường, khoa, môn học DDM501)}
+
+\corres{TODO: điền địa chỉ liên hệ}
+
+\abstract{Báo cáo trình bày năm nhóm thực nghiệm phát hiện giao dịch gian lận trên bộ dữ liệu IEEE-CIS (590.540 giao dịch, 3,50\% gian lận). (1) LightGBM trên 431 cột gốc đạt PR-AUC 0,516 trên tập validation; tinh chỉnh tham số và thêm feature chỉ nhìn quá khứ đưa lên 0,624. (2) Bộ 263 feature của lời giải hạng nhất Kaggle đạt 0,690 khi tính trên cả vòng đời của thẻ (có nhìn tương lai) và 0,633 khi chỉ tính đến thời điểm giao dịch; trên cùng bộ feature, LightGBM hơn MLP và hồi quy logistic. (3) Với 28 feature kiểu bài báo TAT-CTGAN, chỉ đổi từ chấm từng giao dịch sang chấm theo chuỗi đã làm PR-AUC của cùng một mô hình tăng từ 0,461 lên 0,788. (4) Chạy lại từng stage của TAT-CTGAN bằng code phụ lục của bài cho ROC-AUC 0,846--0,850, so với 0,982 bài ghi; trộn mẫu CTGAN cho kết quả kém hơn không trộn (0,899). (5) Chạy toàn bộ pipeline của tác giả cho TAT-CTGAN ROC-AUC 0,658, thấp nhất trong chín mô hình. Mọi cách đánh giá không rò rỉ đã thử đều không vượt ROC-AUC 0,91; mức 0,95--0,99 chỉ xuất hiện khi tập test chia sẻ thông tin với tập train. Các thực nghiệm ở nhóm (4) và (5) mới chạy một seed.}
+
+\keyword{phát hiện gian lận; IEEE-CIS; LightGBM; feature engineering; CTGAN; Transformer; tái lập thực nghiệm; mất cân bằng lớp}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Giới thiệu}
+
+Phát hiện giao dịch thẻ gian lận là bài toán phân loại nhị phân mất cân bằng mạnh: trong bộ dữ liệu IEEE-CIS \cite{ieeecis}, chỉ 3,50\% giao dịch là gian lận. Hai hướng tiếp cận phổ biến là (i) mô hình cây tăng cường trên feature dựng tay, tiêu biểu là lời giải hạng nhất của cuộc thi \cite{deotte}, và (ii) mô hình học sâu trên chuỗi giao dịch của từng thẻ, tiêu biểu là TAT-CTGAN \cite{chen2026}, kết hợp CTGAN \cite{ctgan} để sinh mẫu gian lận và Transformer \cite{vaswani} có mã hóa khoảng thời gian.
+
+Báo cáo này ghi lại năm nhóm thực nghiệm trên cùng bộ dữ liệu:
+\begin{enumerate}
+\item Tự xây mô hình với LightGBM \cite{lightgbm}.
+\item Dùng bộ feature của lời giải hạng nhất Kaggle.
+\item Dùng feature kiểu bài báo TAT-CTGAN, so cách chấm theo chuỗi với cách chấm từng giao dịch.
+\item Chạy lại từng stage của TAT-CTGAN bằng code phụ lục của bài.
+\item Chạy lại toàn bộ pipeline của tác giả.
+\end{enumerate}
+
+Với mỗi nhóm, Mục~\ref{sec:method} trình bày thuật toán, cách xử lý dữ liệu, số lượng dữ liệu và setup mô hình; Mục~\ref{sec:results} trình bày kết quả. Số của các nhóm không so trực tiếp với nhau được, vì khác đơn vị chấm (giao dịch hay chuỗi), khác tỉ lệ gian lận trong tập chấm và khác cách chia dữ liệu. Nhóm 1--3 lấy PR-AUC làm metric chính; nhóm 4--5 theo ROC-AUC, là metric chính của bài báo.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Dữ liệu và phương pháp}\label{sec:method}
+
+\subsection{Bộ dữ liệu}
+
+Dữ liệu là phần train có nhãn của cuộc thi IEEE-CIS Fraud Detection \cite{ieeecis}: bảng transaction (590.540 dòng, 394 cột) nối trái với bảng identity (144.233 dòng, 41 cột) theo \code{TransactionID}. Có 20.663 giao dịch gian lận (3,50\%), trải trên 183 ngày. Chỉ 24,4\% giao dịch có thông tin identity, và trung bình 45\% số ô bị thiếu. Mọi thực nghiệm chia dữ liệu theo thời gian (cột \code{TransactionDT}), không chia ngẫu nhiên.
+
+\subsection{Metric}
+
+Metric gồm PR-AUC (average precision), ROC-AUC, F1 tại ngưỡng tốt nhất, recall tại precision 0,5, recall tại FPR 1\% và FPR tại recall 90\%. Ở các thực nghiệm có tập test riêng, ngưỡng được chọn trên validation rồi áp cho test.
+
+%------------------------------------------------------------------
+\subsection{Thực nghiệm 1: LightGBM}\label{sec:m1}
+
+\subsubsection{Thuật toán}
+
+LightGBM \cite{lightgbm} là thuật toán gradient boosting trên cây quyết định: mô hình gồm nhiều cây nhỏ, mỗi cây mới học để sửa phần sai của các cây trước. Thuật toán tự xử lý ô thiếu, không cần chuẩn hóa thang đo và train nhanh trên CPU.
+
+\subsubsection{Xử lý dữ liệu}
+
+Bỏ \code{TransactionID}, \code{isFraud} và \code{TransactionDT}, còn 431 cột (400 cột số, 31 cột phân loại). Cột phân loại được mã hóa thành số nguyên với bảng mã học trên train; ô thiếu giữ nguyên. Cấu hình cuối (\code{combo_4}) thêm 37 feature ở Bảng~\ref{tab:fe1}, không dùng nhãn và chỉ nhìn về quá khứ, rồi bỏ 138 cột V trùng lặp, còn 330 cột. Khóa \code{uid}, mã hóa tần suất và phần lẻ của số tiền trùng với ý tưởng của lời giải hạng nhất \cite{deotte}; các feature còn lại do nhóm tự xây.
+
+\begin{table}[H]
+\caption{Các nhóm feature thêm vào ở thực nghiệm 1.\label{tab:fe1}}
+\small
+\begin{tabularx}{\textwidth}{p{2.6cm}rY}
+\toprule
+\textbf{Nhóm} & \textbf{Số cột} & \textbf{Nội dung}\\
+\midrule
+Thời gian & 2 & Giờ trong ngày, thứ trong tuần\\
+Số tiền & 3 & $\log(1+\text{số tiền})$, phần lẻ, số chữ số thập phân\\
+Tần suất giá trị & 13 & Tỉ lệ xuất hiện trong train của \code{card1}, \code{card2}, \code{card3}, \code{card5}, \code{addr1}, \code{addr2}, hai cột email, \code{DeviceInfo}, \code{id_30}, \code{id_31}, \code{id_33}, \code{dist1}\\
+Lịch sử của thẻ & 19 & Theo \code{uid} (\code{card1} + \code{addr1} + ngày $-$ \code{D1}) và theo \code{card1}: số giao dịch trước, số giờ từ giao dịch trước, số tiền trung bình trước, tỉ lệ số tiền so với trung bình, số ngày từ giao dịch đầu, số giá trị email, thiết bị, địa chỉ, khoảng cách đã thấy\\
+Giảm cột V & $-138$ & Bỏ cột V có tương quan tuyệt đối trên 0,9 với một cột đã giữ, tính trên 100.000 dòng của train\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Số lượng dữ liệu}
+
+Train là 80\% đầu theo thời gian (472.432 giao dịch, 16.599 gian lận, 3,51\%); validation là 20\% cuối (118.108 giao dịch, 4.064 gian lận, 3,44\%). Độ ổn định được đo bằng CV 3 fold theo thời gian kiểu mở rộng dần: train 147.635, 295.270 và 442.905 giao dịch, mỗi fold chấm trên 147.635 giao dịch kế tiếp.
+
+\subsubsection{Setup mô hình}
+
+Ba cấu hình tham số được thử tay (Bảng~\ref{tab:tune}). Số cây chọn bằng dừng sớm theo PR-AUC trên 20\% cuối của chính tập train (kiên nhẫn 100 vòng, tối đa 3.000 cây), sau đó train lại trên toàn bộ train với số cây chia 0,8. Tập validation chỉ dùng để đo. Cấu hình cuối không dùng trọng số lớp hay lấy mẫu lại. Seed 42.
+
+\begin{table}[H]
+\caption{Các cấu hình LightGBM đã thử.\label{tab:tune}}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm}Yr}
+\toprule
+\textbf{Cấu hình} & \textbf{Tham số đổi so với mặc định} & \textbf{Số cây}\\
+\midrule
+Mặc định & Không đổi (\code{learning_rate} 0,1; 31 lá) & 100\\
+Học chậm, nhiều cây & \code{learning_rate} 0,03 & 2.395\\
+Đã tinh chỉnh & \code{learning_rate} 0,03; \code{num_leaves} 255; \code{min_child_samples} 100; \code{colsample_bytree} 0,4; \code{subsample} 0,8; \code{reg_lambda} 1,0 & 641\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài ra, bốn cách xử lý mất cân bằng được thử trên cấu hình mặc định: không xử lý, \code{scale_pos_weight} = 3, focal loss \cite{focal} và SMOTE \cite{smote}.
+
+%------------------------------------------------------------------
+\subsection{Thực nghiệm 2: feature của lời giải hạng nhất Kaggle}\label{sec:m2}
+
+\subsubsection{Thuật toán}
+
+Lời giải hạng nhất \cite{deotte} dùng XGBoost \cite{xgboost} trên bộ feature dựng tay. Ý chính là nhận ra từng thẻ qua khóa \code{uid} (\code{card1} + \code{addr1} + ngày $-$ \code{D1}), rồi tính thống kê theo \code{uid} (trung bình, độ lệch chuẩn, số giá trị khác nhau) và gắn vào từng giao dịch. Thực nghiệm này giữ nguyên bộ feature và thay XGBoost bằng LightGBM đã tinh chỉnh ở thực nghiệm 1; sau đó so thêm hồi quy logistic (LR) và mạng MLP có embedding.
+
+\subsubsection{Xử lý dữ liệu}
+
+Bộ feature được dựng lại theo đúng thứ tự cell của notebook gốc, có kiểm tra tên và thứ tự cột: giữ 213 cột notebook dùng; chuẩn hóa các cột D; mã hóa cột chuỗi; thêm 28 feature cơ bản (bộ 216 cột); thêm 47 feature theo \code{uid} (bộ 263 cột). Bộ feature được tính theo hai cách:
+\begin{itemize}
+\item \textbf{Cả vòng đời} (như notebook gốc): bảng mã và thống kê nhóm tính trên train và test Kaggle gộp lại, nên feature của một giao dịch dùng cả các giao dịch xảy ra sau nó. Cách này không dùng nhãn nhưng nhìn tương lai.
+\item \textbf{Đến hiện tại}: mỗi giao dịch chỉ dùng các giao dịch từ đầu tới chính nó; bảng mã chỉ học trên train.
+\end{itemize}
+
+\subsubsection{Số lượng dữ liệu}
+
+Phần so cách tính feature dùng cách chia 80/20 của thực nghiệm 1 (train 472.432, validation 118.108); 506.691 dòng test Kaggle không nhãn chỉ dùng để tính bảng mã và thống kê ở cách ``cả vòng đời''. Phần so mô hình chia 70/10/20: train 413.378 (3,52\% gian lận), validation 59.053 (3,49\%), test 118.109 (3,44\%).
+
+\subsubsection{Setup mô hình}
+
+\begin{itemize}
+\item \textbf{LightGBM:} cấu hình đã tinh chỉnh ở Bảng~\ref{tab:tune}; dừng sớm theo PR-AUC, tối đa 5.000 cây ở phần so mô hình.
+\item \textbf{LR:} one-hot cho 21 cột phân loại ít giá trị; 16 cột nhiều giá trị đổi thành số lần xuất hiện; cắt giá trị ngoại lai, lấy log, điền median, chuẩn hóa; 395 đầu vào; \code{lbfgs}, $C=1$.
+\item \textbf{MLP:} cùng khối số như LR; 37 cột phân loại qua embedding; kiến trúc 512--256--1 với BatchNorm, ReLU, dropout 0,3; AdamW, tốc độ học 0,001, batch 2.048; dừng sớm theo PR-AUC validation.
+\end{itemize}
+Mỗi mô hình chạy hai bản: không xử lý mất cân bằng và có trọng số lớp. Seed 42.
+
+%------------------------------------------------------------------
+\subsection{Thực nghiệm 3: feature của bài báo, theo chuỗi giao dịch}\label{sec:m3}
+
+\subsubsection{Thuật toán}
+
+Bài báo TAT-CTGAN \cite{chen2026} chấm theo chuỗi giao dịch của một thẻ thay vì từng giao dịch. Thực nghiệm này giữ một bộ feature kiểu bài báo và bốn mô hình (LR, LightGBM, MLP, GRU \cite{gru}), chỉ đổi cách dựng mẫu và cách chấm (Bảng~\ref{tab:protocol}), để đo riêng tác động của cách chấm.
+
+\begin{table}[H]
+\caption{Hai cách dựng mẫu và chấm ở thực nghiệm 3.\label{tab:protocol}}
+\small
+\begin{tabularx}{\textwidth}{p{2.4cm}YY}
+\toprule
+ & \textbf{A: chấm theo chuỗi (bài báo)} & \textbf{B: chấm từng giao dịch}\\
+\midrule
+Một mẫu & Một chuỗi giao dịch của một thẻ & Một giao dịch\\
+Mẫu dương & Chuỗi kết thúc đúng tại một giao dịch gian lận & Giao dịch gian lận\\
+Mẫu âm & Chỉ lấy từ thẻ sạch (thẻ không có gian lận nào) & Mọi giao dịch hợp lệ, kể cả của thẻ từng bị gian lận\\
+Tỉ lệ dương & Khoảng 10\% & 3,4\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Xử lý dữ liệu}
+
+Khóa thẻ là ghép \code{card1} đến \code{card6} (14.893 thẻ; giữ 8.879 thẻ có từ 3 giao dịch). 28 feature được tính trên 10 giao dịch gần nhất của thẻ, tới và gồm giao dịch đang xét: trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất của số tiền; khoảng thời gian trung bình giữa các giao dịch; số giao dịch trong cửa sổ; tần suất theo ngày; và các cột của giao dịch cuối (số tiền, \code{ProductCD}, \code{card4}, \code{card6}, \code{P_emaildomain}, C1--C14, D1, \code{dist1}). Cùng một hàm tính feature cho cả A và B. Ở tập A10, mỗi giao dịch gian lận tạo một chuỗi dương, mẫu âm rút từ thẻ sạch sao cho tỉ lệ dương khoảng 10\%; validation và test dựng giống train, như bài báo. GRU nhận chuỗi 10 giao dịch thô gần nhất của thẻ, không có nhãn của giao dịch trước. Khóa thẻ, độ dài cửa sổ, danh sách feature và cách rút mẫu âm là do nhóm chọn, vì bài báo không ghi.
+
+\subsubsection{Số lượng dữ liệu}
+
+\begin{table}[H]
+\caption{Số mẫu ở thực nghiệm 3 (trong ngoặc: tỉ lệ dương).\label{tab:n3}}
+\small
+\begin{tabularx}{\textwidth}{YRRR}
+\toprule
+\textbf{Tập} & \textbf{Train} & \textbf{Validation} & \textbf{Test}\\
+\midrule
+A10, chuỗi & 118.011 (12,2\%) & 20.280 (10,0\%) & 40.080 (10,0\%)\\
+\quad trong đó chuỗi dương & 14.344 & 2.028 & 4.008\\
+B, giao dịch & 413.378 (3,52\%) & 59.054 (3,49\%) & 118.108 (3,44\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Setup mô hình}
+
+LR và LightGBM như thực nghiệm 2 (LR one-hot 4 cột phân loại). MLP: 24 cột số và 4 cột phân loại qua embedding, kiến trúc 512--256--1. GRU: mỗi bước qua lớp tuyến tính 64 và ReLU, rồi một lớp GRU với 128 đơn vị ẩn. MLP và GRU dùng AdamW, tốc độ học 0,001, batch 2.048, tối đa 40 epoch, dừng sớm sau 5 epoch. Không dùng SMOTE hay CTGAN. LR và LightGBM chạy 3 seed (42, 7, 2026); MLP và GRU 1 seed.
+
+%------------------------------------------------------------------
+\subsection{Thực nghiệm 4: chạy lại từng stage của TAT-CTGAN}\label{sec:m4}
+
+\subsubsection{Thuật toán}
+
+TAT-CTGAN \cite{chen2026} gồm hai stage. Stage 1 dùng CTGAN \cite{ctgan}, một mạng sinh đối kháng cho dữ liệu dạng bảng, để sinh thêm giao dịch gian lận giả và nâng tỉ lệ gian lận trong train lên 40\%. Stage 2 là Time-Aware Transformer: một Transformer encoder \cite{vaswani} đọc chuỗi giao dịch của một thẻ, có thêm embedding cho khoảng thời gian giữa hai giao dịch liên tiếp (chia theo các ngưỡng từ 1 giờ đến 1 năm), cho ra xác suất chuỗi có gian lận.
+
+\subsubsection{Xử lý dữ liệu}
+
+Dùng code phụ lục của bài: nối hai bảng, mã hóa cột phân loại, được 426 feature (28 cột phân loại); khóa thẻ là ghép \code{card1}--\code{card6}; chia giao dịch 70/10/20 theo thời gian rồi dựng chuỗi riêng trong từng phần (mỗi thẻ một chuỗi, bỏ thẻ dưới 3 giao dịch, giữ 50 giao dịch cuối); nhãn chuỗi là ``có chứa ít nhất một giao dịch gian lận''; mẫu CTGAN chỉ trộn vào train. Các lượt chạy Stage 2 ghi ở Bảng~\ref{tab:variants}. Mỗi lượt mang một tên mô tả, kèm ký hiệu notebook trong ngoặc: số 03 chỉ Stage 2, chữ cái là thứ tự lượt thử (notebook 01 kiểm dữ liệu, 02 là Stage 1). Mỗi lượt đổi một thứ so với lượt ``Sửa đầu vào'' để tìm nguyên nhân kết quả lệch với bài báo.
+
+\begin{table}[H]
+\caption{Các lượt chạy Stage 2. Ký hiệu trong ngoặc là tên notebook.\label{tab:variants}}
+\small
+\begin{tabularx}{\textwidth}{p{4.4cm}Y}
+\toprule
+\textbf{Lượt} & \textbf{Thay đổi và câu hỏi cần trả lời}\\
+\midrule
+Code gốc (03a) & Code tác giả giữ nguyên, chỉ vá lỗi chặn chạy. Code phụ lục chạy ra bao nhiêu?\\
+Sửa đầu vào (03c) & Bỏ khóa thẻ khỏi đầu vào (theo mô tả của bài) và thêm chuẩn hóa z-score. Sửa đầu vào đúng mô tả thì kết quả có lên không?\\
+CTGAN thư viện (03h) & Như 03c, dùng CTGAN của thư viện \code{ctgan} thay bản tự viết của tác giả. Lỗi có nằm ở bản CTGAN tự viết không?\\
+Cắt theo Algorithm 1 (03f) & Như 03c, cắt chuỗi theo Algorithm 1 của bài ($k=20$), là bước bài mô tả nhưng code không cài.\\
+Không CTGAN (03g) & Như 03c, không trộn mẫu CTGAN. Mẫu CTGAN có thật sự giúp không?\\
+XGBoost trên chuỗi (03b) & XGBoost trên cùng chuỗi, không CTGAN. Một mô hình đơn giản đạt được bao nhiêu trên dữ liệu này?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Số lượng dữ liệu}
+
+\begin{table}[H]
+\caption{Số giao dịch và số chuỗi ở thực nghiệm 4 và 5 (trong ngoặc: tỉ lệ chuỗi có gian lận).\label{tab:n4}}
+\small
+\begin{tabularx}{\textwidth}{YRRR}
+\toprule
+ & \textbf{Train} & \textbf{Validation} & \textbf{Test}\\
+\midrule
+Giao dịch & 413.378 & 59.053 & 118.109\\
+Chuỗi & 7.647 & 2.336 & 3.635\\
+Chuỗi sau khi trộn mẫu CTGAN & 7.850 (18,7\%) & 2.336 (14,9\%) & 3.635 (14,7\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Stage 1 sinh 251.355 giao dịch gian lận giả. Tập test có 534 chuỗi gian lận. Bài báo ghi 89.432 chuỗi với 10\% có gian lận; code sinh tổng cộng 13.618 chuỗi, và không cách dựng nào trong 2.047 cấu hình đã thử khớp đủ bộ số của bài.
+
+\subsubsection{Setup mô hình}
+
+Theo file cấu hình của tác giả. CTGAN: generator và discriminator 256--256, nhiễu 128 chiều, 300 epoch, batch 500, tốc độ học 0,0002, WGAN-GP với hệ số 10. Transformer: $d_{\text{model}}=256$, 8 head, 4 lớp, feed-forward 1.024, dropout 0,1; mô hình có 3,32 triệu tham số (bài ghi 5,1 triệu). Train Stage 2: tốc độ học 0,0001, batch 32, dừng sớm sau 10 epoch theo ROC-AUC validation. Ngưỡng F1 chọn trên validation. Máy Apple M3, 16 GB RAM; bài báo dùng NVIDIA A100. Mọi lượt chạy 1 seed (42); bài báo ghi trung bình 5 seed.
+
+%------------------------------------------------------------------
+\subsection{Thực nghiệm 5: chạy lại toàn bộ pipeline của tác giả}\label{sec:m5}
+
+\subsubsection{Thuật toán}
+
+Script \code{run_full_pipeline.sh} chạy nối tiếp năm bước: tiền xử lý, train CTGAN, train Time-Aware Transformer, chấm mọi mô hình cho Bảng 1 của bài, và ablation. Bước chấm so TAT-CTGAN với hai nhóm baseline: mô hình điểm (LR, Random Forest, XGBoost, MLP, đều kèm SMOTE; và CTGAN + MLP) và mô hình chuỗi (LSTM, GRU, Transformer thường). Baseline TCN có trong bài nhưng không có trong code phụ lục.
+
+\subsubsection{Xử lý dữ liệu}
+
+Như thực nghiệm 4, nhưng không sửa đầu vào: khóa thẻ vẫn nằm trong feature và không chuẩn hóa. Mô hình điểm dùng SMOTE trên giao dịch train và được chấm trên giao dịch; mô hình chuỗi dùng train đã trộn mẫu CTGAN và được chấm trên chuỗi.
+
+\subsubsection{Số lượng dữ liệu}
+
+Như Bảng~\ref{tab:n4}: mô hình điểm train trên 413.378 giao dịch và chấm trên 118.109 giao dịch test (3,44\% gian lận); mô hình chuỗi train trên 7.850 chuỗi và chấm trên 3.635 chuỗi test (14,7\%).
+
+\subsubsection{Setup mô hình}
+
+Theo file cấu hình của tác giả, không tinh chỉnh: LR với tối đa 500 vòng lặp, $C=1$; Random Forest 200 cây; XGBoost 500 cây, độ sâu 6, tốc độ học 0,05; LSTM và GRU 2 lớp, 256 đơn vị ẩn; Transformer và CTGAN như thực nghiệm 4. Code phụ lục không chạy được nguyên trạng; sáu chỗ đã vá gồm: thêm tham số \code{--config} cho bước tiền xử lý, thêm gói \code{pyarrow}, thêm thiết bị \code{mps}, bỏ tham số \code{verbose} của \code{ReduceLROnPlateau}, bỏ tham số \code{n_jobs} của \code{LogisticRegression}, và sửa lời gọi thiếu đối số \code{deltas} ở baseline Transformer.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Kết quả}\label{sec:results}
+
+\subsection{Tổng kết năm thực nghiệm}
+
+Bảng~\ref{tab:summary} gom kết quả chính. Mỗi thực nghiệm lấy cấu hình tốt nhất được đánh giá không rò rỉ; các dòng in nghiêng là mốc tham chiếu. Chỉ so được các dòng cùng đơn vị chấm và cùng tập chấm: PR-AUC phụ thuộc tỉ lệ gian lận, nên 0,788 (chuỗi, 10\% gian lận) không có nghĩa là hơn 0,624 (giao dịch, 3,44\%). ``LightGBM tinh chỉnh'' là cấu hình ở Bảng~\ref{tab:tune}. ``Nhìn tương lai'' nghĩa là feature của một giao dịch được tính từ cả các giao dịch xảy ra sau nó.
+
+\begin{table}[H]
+\caption{Tổng kết năm thực nghiệm. Val: validation. Trong ngoặc ở cột tập chấm: tỉ lệ gian lận.\label{tab:summary}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\fulllength}{p{3.4cm}Yp{3.2cm}lrlrr}
+\toprule
+\textbf{Thực nghiệm} & \textbf{Mô hình} & \textbf{Feature} & \textbf{Đơn vị} & \textbf{Mẫu train} & \textbf{Tập chấm} & \textbf{PR-AUC} & \textbf{ROC-AUC}\\
+\midrule
+1. Tự làm với LightGBM & LightGBM tinh chỉnh & 330 cột, chỉ nhìn quá khứ & Giao dịch & 472.432 & Val (3,44\%) & 0,624 & 0,926\\
+\midrule
+2. Feature Kaggle hạng nhất & LightGBM tinh chỉnh & 263 cột, đến hiện tại & Giao dịch & 472.432 & Val (3,44\%) & 0,633 & 0,934\\
+ & LightGBM tinh chỉnh, có trọng số lớp & 263 cột, đến hiện tại & Giao dịch & 413.378 & Test (3,44\%) & 0,584 & 0,912\\
+ & \emph{LightGBM tinh chỉnh, nhìn tương lai} & \emph{263 cột, cả vòng đời} & \emph{Giao dịch} & \emph{472.432} & \emph{Val (3,44\%)} & \emph{0,690} & \emph{0,944}\\
+\midrule
+3. Feature bài báo & LightGBM tinh chỉnh & 28 cột & Chuỗi & 118.011 & Test (10,0\%) & 0,788 & 0,939\\
+ & LightGBM tinh chỉnh & 28 cột & Giao dịch & 413.378 & Test (3,44\%) & 0,461 & 0,875\\
+\midrule
+4. Từng stage của bài báo & TAT-CTGAN, CTGAN thư viện (03h) & 425 cột & Chuỗi & 7.850 & Test (14,7\%) & 0,641 & 0,850\\
+ & XGBoost trên chuỗi (03b) & 426 cột & Chuỗi & 7.647 & Test (14,7\%) & 0,731 & 0,912\\
+\midrule
+5. Full pipeline của tác giả & GRU & 426 cột & Chuỗi & 7.850 & Test (14,7\%) & 0,619 & 0,875\\
+ & TAT-CTGAN & 426 cột & Chuỗi & 7.850 & Test (14,7\%) & 0,346 & 0,658\\
+\midrule
+\emph{Bài báo ghi \cite{chen2026}} & \emph{TAT-CTGAN} & -- & \emph{Chuỗi} & -- & -- & \emph{0,911} & \emph{0,982}\\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+\subsection{Thực nghiệm 1: LightGBM}
+
+Bảng~\ref{tab:r1} cho kết quả trên validation. Tinh chỉnh đóng góp nhiều nhất (+0,077 PR-AUC); feature thêm khoảng +0,03. Không cách xử lý mất cân bằng nào hơn mức nhiễu giữa các fold (khoảng 0,02), và SMOTE làm kết quả kém đi (Bảng~\ref{tab:r1b}). Số trên validation lạc quan, vì validation đã dùng để chọn cấu hình: khi train lại \code{combo_4} với cách chia 70/15/15, PR-AUC trên tập test riêng là 0,554 và ROC-AUC là 0,913.
+
+\begin{table}[H]
+\caption{Thực nghiệm 1: kết quả trên validation (118.108 giao dịch).\label{tab:r1}}
+\small
+\begin{tabularx}{\textwidth}{Yrrrrrr}
+\toprule
+\textbf{Cấu hình} & \textbf{Số cột} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Recall@P0,5} & \textbf{F1} & \textbf{PR-AUC CV}\\
+\midrule
+Mặc định & 431 & 0,516 & 0,903 & 0,493 & 0,505 & 0,536 $\pm$ 0,021\\
+Học chậm, nhiều cây & 431 & 0,588 & 0,915 & 0,590 & 0,566 & 0,572 $\pm$ 0,001\\
+Đã tinh chỉnh & 431 & 0,593 & 0,924 & 0,598 & 0,571 & 0,589 $\pm$ 0,007\\
+Tinh chỉnh + feature (\code{combo_4}) & 330 & 0,624 & 0,926 & 0,631 & 0,613 & 0,612 $\pm$ 0,006\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Thực nghiệm 1: các cách xử lý mất cân bằng trên cấu hình mặc định.\label{tab:r1b}}
+\small
+\begin{tabularx}{0.6\textwidth}{Yrr}
+\toprule
+\textbf{Cách} & \textbf{PR-AUC} & \textbf{ROC-AUC}\\
+\midrule
+Không xử lý & 0,516 & 0,903\\
+\code{scale_pos_weight} = 3 & 0,520 & 0,907\\
+Focal loss & 0,514 & 0,888\\
+SMOTE & 0,448 & 0,875\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thực nghiệm 2: feature của lời giải hạng nhất Kaggle}
+
+Bộ 263 cột tính trên cả vòng đời đạt PR-AUC 0,690 (Bảng~\ref{tab:r2a}); riêng 47 feature theo \code{uid} đóng góp +0,045 trên validation và +0,061 trên CV. Con số này có được nhờ biết trước tương lai: khi train và phục vụ đều chỉ tính đến hiện tại, PR-AUC là 0,633 (Bảng~\ref{tab:r2b}), và đây là mốc so được với thực nghiệm 1 (0,624). Train kiểu notebook rồi phục vụ bằng feature tính đến hiện tại làm kết quả tụt còn 0,575.
+
+\begin{table}[H]
+\caption{Thực nghiệm 2: bộ feature tính trên cả vòng đời, LightGBM, validation.\label{tab:r2a}}
+\small
+\begin{tabularx}{\textwidth}{Yrrrrr}
+\toprule
+\textbf{Cấu hình} & \textbf{Số cột} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Recall@P0,5} & \textbf{PR-AUC CV}\\
+\midrule
+Thực nghiệm 1, \code{combo_3} (để so) & 468 & 0,623 & 0,928 & 0,633 & 0,613 $\pm$ 0,005\\
+216 cột, chưa có feature theo \code{uid} & 216 & 0,645 & 0,934 & 0,660 & 0,626 $\pm$ 0,008\\
+263 cột, có feature theo \code{uid} & 263 & 0,690 & 0,944 & 0,710 & 0,687 $\pm$ 0,016\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Thực nghiệm 2: đổi cách tính feature lúc train và lúc phục vụ (263 cột, LightGBM, validation).\label{tab:r2b}}
+\small
+\begin{tabularx}{0.8\textwidth}{YYr}
+\toprule
+\textbf{Train bằng} & \textbf{Phục vụ bằng} & \textbf{PR-AUC}\\
+\midrule
+Cả vòng đời & Cả vòng đời & 0,690\\
+Cả vòng đời & Đến hiện tại & 0,575\\
+Cả vòng đời & Bảng tra tĩnh, đóng băng lúc train & 0,501\\
+Đến hiện tại & Đến hiện tại & 0,633\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên 263 feature tính đến hiện tại, LightGBM hơn MLP khoảng 0,08 và hơn LR khoảng 0,14 PR-AUC trên test (Bảng~\ref{tab:r2c}). Trọng số lớp không giúp rõ. Mọi mô hình tụt từ validation sang test (LightGBM $-0,15$), do test cách train xa hơn và có nhiều thẻ mới hơn. Autoencoder và Isolation Forest trên cùng bộ feature chỉ đạt PR-AUC 0,079 và 0,106.
+
+\begin{table}[H]
+\caption{Thực nghiệm 2: so ba mô hình trên 263 feature tính đến hiện tại (seed 42).\label{tab:r2c}}
+\small
+\begin{tabularx}{\textwidth}{Yrrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{PR-AUC val} & \textbf{PR-AUC test} & \textbf{ROC-AUC test} & \textbf{F1 test} & \textbf{Recall@FPR1\%}\\
+\midrule
+LR & 0,505 & 0,439 & 0,862 & 0,437 & 0,360\\
+LR có trọng số & 0,487 & 0,428 & 0,863 & 0,421 & 0,347\\
+LightGBM & 0,728 & 0,575 & 0,917 & 0,552 & 0,488\\
+LightGBM có trọng số & 0,730 & 0,584 & 0,912 & 0,571 & 0,511\\
+MLP & 0,633 & 0,499 & 0,870 & 0,507 & 0,434\\
+MLP có trọng số & 0,605 & 0,479 & 0,859 & 0,491 & 0,419\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thực nghiệm 3: feature của bài báo, theo chuỗi giao dịch}
+
+Chỉ đổi cách chấm, PR-AUC của cùng một mô hình tăng khoảng 0,33 (LightGBM: 0,461 lên 0,788; Bảng~\ref{tab:r3}). Khoảng một nửa mức tăng đến từ tỉ lệ dương cao hơn (3,4\% lên 10\%), nửa còn lại từ việc mẫu âm chỉ lấy ở thẻ sạch. Dưới cách chấm theo chuỗi, bốn mô hình gần bằng nhau và đều ngang hoặc cao hơn baseline của bài báo dù không dùng SMOTE (Bảng~\ref{tab:r3b}). Mô hình train theo chuỗi rồi chấm từng giao dịch chỉ đạt 0,19--0,23. Độ lệch giữa 3 seed của LR và LightGBM không quá 0,005 PR-AUC.
+
+\begin{table}[H]
+\caption{Thực nghiệm 3: kết quả trên test. ``A10 $\rightarrow$ B'' là train trên A10 rồi chấm trên B.\label{tab:r3}}
+\small
+\begin{tabularx}{\textwidth}{Yrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{A10 $\rightarrow$ A10}} & \multicolumn{2}{c}{\textbf{B $\rightarrow$ B}} & \textbf{A10 $\rightarrow$ B}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+\textbf{Mô hình} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{PR-AUC}\\
+\midrule
+LR & 0,747 & 0,920 & 0,402 & 0,842 & 0,198\\
+LightGBM & 0,788 & 0,939 & 0,461 & 0,875 & 0,230\\
+MLP & 0,786 & 0,936 & 0,445 & 0,869 & 0,214\\
+GRU & 0,785 & 0,934 & 0,384 & 0,849 & 0,190\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Thực nghiệm 3: đối chiếu PR-AUC với Bảng 1 của bài báo (chấm theo chuỗi).\label{tab:r3b}}
+\small
+\begin{tabularx}{0.85\textwidth}{YYr}
+\toprule
+\textbf{Mô hình} & \textbf{Bài báo \cite{chen2026}} & \textbf{Thực nghiệm này (A10)}\\
+\midrule
+LR & 0,612 (có SMOTE) & 0,747\\
+Cây tăng cường & 0,741 (XGBoost + SMOTE) & 0,788 (LightGBM)\\
+MLP & 0,671 (có SMOTE) & 0,786\\
+GRU & 0,783 & 0,785\\
+TAT-CTGAN & 0,911 & không cài ở thực nghiệm này\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thực nghiệm 4: chạy lại từng stage của TAT-CTGAN}
+
+Ở Stage 1, mẫu giả tách được khỏi gian lận thật gần như hoàn toàn (Bảng~\ref{tab:r4a}), trái với con số 0,547 bài ghi. Ở Stage 2 (Bảng~\ref{tab:r4b}), lượt ``Code gốc'' cho ROC-AUC 0,679; sau khi sửa đầu vào theo mô tả của bài, đúng phương pháp của bài (hai lượt ``Sửa đầu vào'' và ``CTGAN thư viện'') đạt 0,846--0,850, thấp hơn bài 0,13. Lượt ``Không CTGAN'' cho kết quả cao hơn (0,899), ngược kết luận của bài, và XGBoost trên cùng chuỗi đạt 0,912.
+
+\begin{table}[H]
+\caption{Thực nghiệm 4, Stage 1: chất lượng mẫu giả.\label{tab:r4a}}
+\small
+\begin{tabularx}{\textwidth}{Yrrr}
+\toprule
+\textbf{Chỉ số} & \textbf{Bài ghi} & \textbf{CTGAN của tác giả} & \textbf{CTGAN thư viện}\\
+\midrule
+Độ chính xác khi phân biệt giả với thật (gần 0,5 là tốt) & 0,547 & 1,000 & 0,977--1,000\\
+Độ phủ tổ hợp phân loại & 0,892 & 0,000 & 0,090\\
+Dòng giả có giá trị âm ở cột không bao giờ âm & -- & 100\% & 100\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Thực nghiệm 4, Stage 2: kết quả trên 3.635 chuỗi test (seed 42). Tên lượt như Bảng~\ref{tab:variants}.\label{tab:r4b}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{Yrrrrrr}
+\toprule
+\textbf{Lượt} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{FPR@R90}\\
+\midrule
+Bài báo ghi (TAT-CTGAN) & 0,982 & 0,911 & 0,891 & 0,876 & 0,883 & 0,038\\
+\midrule
+Code gốc (03a) & 0,679 & 0,347 & 0,465 & 0,391 & 0,425 & 0,909\\
+Sửa đầu vào (03c) & 0,846 & 0,579 & 0,512 & 0,609 & 0,556 & 0,469\\
+CTGAN thư viện (03h) & 0,850 & 0,641 & 0,638 & 0,601 & 0,619 & 0,508\\
+Cắt theo Algorithm 1 (03f) & 0,833 & 0,543 & 0,406 & 0,642 & 0,497 & 0,474\\
+Không CTGAN (03g) & 0,899 & 0,751 & 0,644 & 0,691 & 0,667 & 0,360\\
+XGBoost trên chuỗi (03b) & 0,912 & 0,731 & 0,613 & 0,713 & 0,659 & 0,267\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Để tìm xem quy trình nào sinh ra được mức điểm của bài, hai phép chẩn đoán với cách đánh giá sai có chủ đích đã được chạy (Bảng~\ref{tab:r4c}). Hai phép này không phải kết quả tái lập: chúng cố tình để test chia sẻ thông tin với train.
+
+\begin{table}[H]
+\caption{Thực nghiệm 4: hai phép chẩn đoán. Hai dòng đầu là cách đánh giá sai có chủ đích.\label{tab:r4c}}
+\small
+\begin{tabularx}{\textwidth}{p{2.2cm}Yr}
+\toprule
+\textbf{Phép thử} & \textbf{Cách làm} & \textbf{ROC-AUC}\\
+\midrule
+T1 & Chèn mẫu CTGAN vào cả validation và test, tỉ lệ 40\% & 0,989--0,999\\
+T2a, cách 1 & Chuỗi cửa sổ trượt chồng lấn, chia ngẫu nhiên theo chuỗi & 0,954\\
+T2a, cách 4 & Cùng chuỗi, chia theo thời gian trước rồi mới dựng chuỗi (không rò rỉ) & 0,890\\
+T2a, cách 3 & Cùng chuỗi, chia theo thẻ, không chung thẻ (không rò rỉ) & 0,811\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thực nghiệm 5: chạy lại toàn bộ pipeline của tác giả}
+
+Pipeline dừng ba lần vì ba lỗi tương thích thư viện; lần chạy thứ tư xong seed 42 (Bảng~\ref{tab:r5}). Thứ hạng ngược với bài: TAT-CTGAN thấp nhất, GRU và LSTM cao nhất trong nhóm chuỗi, và mọi mô hình đều thấp hơn số bài ghi. Hai nhóm mô hình chấm trên hai tập khác nhau nên không so trực tiếp được với nhau; bài báo mô tả cả hai nhóm chấm theo chuỗi.
+
+\begin{table}[H]
+\caption{Thực nghiệm 5: kết quả trên test, seed 42, so với số bài ghi.\label{tab:r5}}
+\small
+\begin{tabularx}{\textwidth}{Ylrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{ROC-AUC}} & \multicolumn{2}{c}{\textbf{PR-AUC}} & \multicolumn{2}{c}{\textbf{F1}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Mô hình} & \textbf{Đơn vị chấm} & \textbf{Đo} & \textbf{Bài} & \textbf{Đo} & \textbf{Bài} & \textbf{Đo} & \textbf{Bài}\\
+\midrule
+LR + SMOTE & Giao dịch & 0,785 & 0,857 & 0,126 & 0,612 & 0,227 & 0,660\\
+RF + SMOTE & Giao dịch & 0,873 & 0,891 & 0,462 & 0,697 & 0,462 & 0,740\\
+XGBoost + SMOTE & Giao dịch & 0,880 & 0,912 & 0,482 & 0,741 & 0,481 & 0,775\\
+MLP + SMOTE & Giao dịch & 0,828 & 0,874 & 0,349 & 0,671 & 0,393 & 0,714\\
+CTGAN + MLP & Giao dịch & 0,839 & 0,903 & 0,341 & 0,728 & 0,348 & 0,763\\
+LSTM & Chuỗi & 0,870 & 0,931 & 0,604 & 0,789 & 0,600 & 0,812\\
+GRU & Chuỗi & 0,875 & 0,928 & 0,619 & 0,783 & 0,579 & 0,807\\
+TCN & -- & -- & 0,924 & -- & 0,774 & -- & 0,799\\
+Transformer & Chuỗi & 0,752 & 0,956 & 0,338 & 0,834 & 0,419 & 0,853\\
+TAT-CTGAN & Chuỗi & 0,658 & 0,982 & 0,346 & 0,911 & 0,448 & 0,883\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Thảo luận}
+
+\textbf{Feature và tinh chỉnh quan trọng hơn xử lý mất cân bằng.} Ở thực nghiệm 1 và 2, trọng số lớp, focal loss và SMOTE không vượt mức nhiễu giữa các fold, trong khi tinh chỉnh tham số (+0,077) và feature theo thẻ (+0,03 đến +0,06) cho mức tăng rõ.
+
+\textbf{Feature nhìn tương lai làm số liệu đẹp hơn khả năng thực tế.} Cùng bộ 263 cột và cùng mô hình, PR-AUC là 0,690 khi thống kê tính trên cả vòng đời của thẻ và 0,633 khi chỉ tính đến thời điểm giao dịch. Train và phục vụ phải dùng cùng một cách tính; nếu lệch, kết quả tụt còn 0,50--0,58.
+
+\textbf{Cách chấm tác động lớn hơn loại mô hình.} Ở thực nghiệm 3, đổi từ chấm từng giao dịch sang chấm theo chuỗi làm PR-AUC tăng 0,33, gấp khoảng ba lần mức tăng do đổi bộ feature. Dưới cách chấm theo chuỗi, LR không SMOTE đã đạt 0,747, cao hơn một số baseline của bài báo. Vì vậy số liệu chấm theo chuỗi không so trực tiếp được với số liệu chấm từng giao dịch.
+
+\textbf{Không tái lập được kết quả của TAT-CTGAN.} Đúng phương pháp của bài đạt ROC-AUC 0,846--0,850 khi đánh giá không rò rỉ, so với 0,982 bài ghi. Mọi cách đánh giá không rò rỉ đã thử không vượt 0,91; mức 0,95--0,99 chỉ xuất hiện khi test chia sẻ thông tin với train (mẫu CTGAN có mặt trong test, hoặc chuỗi chồng lấn chia ngẫu nhiên). Đây là cơ chế đủ sức sinh ra mức điểm của bài, chưa phải bằng chứng về quy trình tác giả đã dùng. Code phụ lục cũng lệch với mô tả trong bài ở nhiều điểm: thiếu baseline TCN, thiếu Algorithm 1, số tham số mô hình và số chuỗi không khớp.
+
+\textbf{Giới hạn.}
+\begin{itemize}
+\item Thực nghiệm 1: số trên validation lạc quan vì validation dùng để chọn cấu hình; tinh chỉnh chỉ thử tay ba cấu hình.
+\item Thực nghiệm 2: không chạy XGBoost của lời giải gốc và không nộp Kaggle; phần so cách tính feature chỉ một lần chia; phần so mô hình 1 seed, LR và MLP chưa tinh chỉnh.
+\item Thực nghiệm 3: MLP và GRU 1 seed; GRU chưa tinh chỉnh; nhiều chi tiết bài báo không ghi nên nhóm phải tự chọn.
+\item Thực nghiệm 4: mọi lượt 1 seed; lượt ``Sửa đầu vào'' (03c) đổi hai thứ cùng lúc nên chưa tách được đóng góp riêng; chưa chạy ablation.
+\item Thực nghiệm 5: mới xong 1 trên 5 seed, lượt chạy dừng giữa seed 43 chưa rõ nguyên nhân; LR chưa hội tụ nên số của LR không đáng tin; TAT-CTGAN ra 0,658 ở đây và 0,679 ở lượt ``Code gốc'' (03a) với cùng cấu hình, chênh lệch này chưa được giải thích.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Kết luận}
+
+Trên IEEE-CIS với cách chấm từng giao dịch và feature không nhìn tương lai, LightGBM đã tinh chỉnh kèm feature theo thẻ đạt PR-AUC 0,62--0,63 trên validation và 0,55--0,58 trên test, cao hơn MLP và hồi quy logistic. Con số cao hơn trong tài liệu chủ yếu đến từ feature nhìn tương lai (lời giải Kaggle) hoặc từ cách chấm theo chuỗi (bài báo TAT-CTGAN), không đến từ loại mô hình. Kết quả của TAT-CTGAN không tái lập được bằng code phụ lục của bài: phương pháp của bài đạt ROC-AUC 0,85 so với 0,982 bài ghi, và việc trộn mẫu CTGAN làm kết quả kém đi. Việc cần làm tiếp là chạy đủ 5 seed cho các thực nghiệm tái lập và tìm nguyên nhân pipeline dừng giữa chừng.
+
+\vspace{6pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\authorcontributions{TODO: ghi đóng góp của từng thành viên.}
+
+\funding{Nghiên cứu này không nhận tài trợ.}
+
+\dataavailability{Dữ liệu lấy từ cuộc thi IEEE-CIS Fraud Detection trên Kaggle \cite{ieeecis}; luật cuộc thi không cho phát tán lại dữ liệu. Notebook, code và file kết quả của năm thực nghiệm nằm trong thư mục đi kèm báo cáo này.}
+
+\conflictsofinterest{Các tác giả không có xung đột lợi ích.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{Tài liệu tham khảo}
+
+\begin{thebibliography}{999}
+
+\bibitem[IEEE-CIS(2019)]{ieeecis}
+IEEE Computational Intelligence Society; Vesta Corporation. IEEE-CIS Fraud Detection. Kaggle, 2019. Available online: \url{https://www.kaggle.com/c/ieee-fraud-detection} (accessed on 20 December 2026).
+
+\bibitem[Deotte(2019)]{deotte}
+Deotte, C. XGB Fraud with Magic [0.9600]. Kaggle Notebook, 2019. Available online: \url{https://www.kaggle.com/code/cdeotte/xgb-fraud-with-magic-0-9600} (accessed on 20 December 2026).
+
+\bibitem[Chen et~al.(2026)]{chen2026}
+Chen, J.; Liang, Y.; Liu, J.; Zhou, M. Temporal Transformer with Conditional Tabular GAN for Credit Card Fraud Detection: A Sequential Deep Learning Approach. \emph{Mathematics} \textbf{2026}, \emph{14}, 1183.
+
+\bibitem[Ke et~al.(2017)]{lightgbm}
+Ke, G.; Meng, Q.; Finley, T.; Wang, T.; Chen, W.; Ma, W.; Ye, Q.; Liu, T.-Y. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In \emph{Advances in Neural Information Processing Systems 30}; 2017; pp. 3146--3154.
+
+\bibitem[Chen and Guestrin(2016)]{xgboost}
+Chen, T.; Guestrin, C. XGBoost: A Scalable Tree Boosting System. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, San Francisco, CA, USA, 13--17 August 2016; pp. 785--794.
+
+\bibitem[Xu et~al.(2019)]{ctgan}
+Xu, L.; Skoularidou, M.; Cuesta-Infante, A.; Veeramachaneni, K. Modeling Tabular Data Using Conditional GAN. In \emph{Advances in Neural Information Processing Systems 32}; 2019.
+
+\bibitem[Vaswani et~al.(2017)]{vaswani}
+Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.N.; Kaiser, {\L}.; Polosukhin, I. Attention Is All You Need. In \emph{Advances in Neural Information Processing Systems 30}; 2017; pp. 5998--6008.
+
+\bibitem[Chawla et~al.(2002)]{smote}
+Chawla, N.V.; Bowyer, K.W.; Hall, L.O.; Kegelmeyer, W.P. SMOTE: Synthetic Minority Over-sampling Technique. \emph{J. Artif. Intell. Res.} \textbf{2002}, \emph{16}, 321--357.
+
+\bibitem[Lin et~al.(2017)]{focal}
+Lin, T.-Y.; Goyal, P.; Girshick, R.; He, K.; Doll{\'a}r, P. Focal Loss for Dense Object Detection. In Proceedings of the IEEE International Conference on Computer Vision, Venice, Italy, 22--29 October 2017; pp. 2980--2988.
+
+\bibitem[Cho et~al.(2014)]{gru}
+Cho, K.; van Merri{\"e}nboer, B.; Gulcehre, C.; Bahdanau, D.; Bougares, F.; Schwenk, H.; Bengio, Y. Learning Phrase Representations Using RNN Encoder--Decoder for Statistical Machine Translation. In Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing, Doha, Qatar, 25--29 October 2014; pp. 1724--1734.
+
+\end{thebibliography}
+
+\end{adjustwidth}
+
+\end{document}

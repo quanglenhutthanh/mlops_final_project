@@ -1,0 +1,27 @@
+
+rho=0.1: 8607 dòng giả; chuỗi 3716, dương 615
+  chuỗi dương có ≥1 dòng giả trong 50 dòng cuối: 87.0%; chuỗi âm có dòng giả: 0.0%
+  tỷ lệ dòng giả trong đầu vào chuỗi dương: trung vị 20%, TB 28%; chuỗi dương toàn dòng giả: 0.0%
+  độ dài đầu vào: dương trung vị 33 (đủ 50: 43%), âm trung vị 6 (đủ 50: 4%)
+  AUC luật 'có dòng giả' (biết trước): 0.9350
+  AUC luật 'tỷ lệ dòng có giá trị âm ở 409 cột không âm', không mô hình: 0.9350
+  AUC luật 'độ dài đầu vào', không mô hình: 0.8019
+  dòng thật có giá trị âm ở cột không âm: 0.00%; dòng giả: 100.00%
+
+rho=0.2: 24447 dòng giả; chuỗi 3746, dương 645
+  chuỗi dương có ≥1 dòng giả trong 50 dòng cuối: 91.2%; chuỗi âm có dòng giả: 0.0%
+  tỷ lệ dòng giả trong đầu vào chuỗi dương: trung vị 48%, TB 47%; chuỗi dương toàn dòng giả: 0.0%
+  độ dài đầu vào: dương trung vị 44 (đủ 50: 48%), âm trung vị 6 (đủ 50: 4%)
+  AUC luật 'có dòng giả' (biết trước): 0.9558
+  AUC luật 'tỷ lệ dòng có giá trị âm ở 409 cột không âm', không mô hình: 0.9558
+  AUC luật 'độ dài đầu vào', không mô hình: 0.8671
+  dòng thật có giá trị âm ở cột không âm: 0.00%; dòng giả: 100.00%
+
+rho=0.4: 71966 dòng giả; chuỗi 3747, dương 646
+  chuỗi dương có ≥1 dòng giả trong 50 dòng cuối: 91.2%; chuỗi âm có dòng giả: 0.0%
+  tỷ lệ dòng giả trong đầu vào chuỗi dương: trung vị 74%, TB 64%; chuỗi dương toàn dòng giả: 0.3%
+  độ dài đầu vào: dương trung vị 50 (đủ 50: 62%), âm trung vị 6 (đủ 50: 4%)
+  AUC luật 'có dòng giả' (biết trước): 0.9559
+  AUC luật 'tỷ lệ dòng có giá trị âm ở 409 cột không âm', không mô hình: 0.9559
+  AUC luật 'độ dài đầu vào', không mô hình: 0.9445
+  dòng thật có giá trị âm ở cột không âm: 0.00%; dòng giả: 100.00%

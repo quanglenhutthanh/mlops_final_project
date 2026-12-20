@@ -1,0 +1,5 @@
+[     1s] 590,540 dòng | train 413,378 | val 59,053 | test 118,109
+[     4s] encoder fit trên train: {'card1_addr1': 34755, 'card1_addr1_P_emaildomain': 75944}
+[     8s] encode xong (590540, 221)
+[    50s] replay causal 590,540 dòng sau 42s
+[    55s] ghi /Users/quang/Documents/1. Work/4. MLOps/pilot/cache/kaggle263_causal.parquet (163 MB) {'train': 0.03516878014795175, 'val': 0.03490085177721708, 'test': 0.034408893479751755} uid: 217735
