@@ -22,26 +22,14 @@ def test_part(frame, config):
 
 def test_beats_random_baseline_by_wide_margin(model):
     m = model.metadata["metrics"]
-    assert m["test_champion_pr_auc"] > 5 * m["test_gbm_baseline_pr_auc"]
+    assert m["test_champion_pr_auc"] > 5 * m["test_baseline_pr_auc"]
     assert m["test_champion_roc_auc"] > 0.80
-
-
-def test_supervised_model_beats_unsupervised_baselines(model):
-    m = model.metadata["metrics"]
-    assert m["test_gbm_pr_auc"] > m["test_iforest_pr_auc"]
-    assert m["test_gbm_pr_auc"] > m["test_autoencoder_pr_auc"]
 
 
 def test_probabilities_are_valid(model, test_part):
     p = model.predict_proba(test_part)
     assert p.shape == (len(test_part),)
     assert np.isfinite(p).all() and (p >= 0).all() and (p <= 1).all()
-
-
-def test_all_candidates_return_finite_scores(model, test_part):
-    scores = model.candidate_scores(test_part.head(200))
-    assert set(scores) == {"gbm", "iforest", "autoencoder", "ensemble"}
-    assert all(np.isfinite(v).all() for v in scores.values())
 
 
 def test_thresholds_are_ordered_and_decisions_consistent(model):

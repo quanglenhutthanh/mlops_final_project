@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from fraud.constants import RAW_FEATURES
+from fraud.constants import CATEGORICAL_FEATURES, INPUT_FEATURES, MODEL_COLUMNS
+from fraud.data.ingest import load_raw
 from fraud.data.validate import validate_transactions
 
 pytestmark = pytest.mark.data_quality
@@ -17,7 +18,18 @@ def test_clean_data_passes(frame):
 
 
 def test_dataset_has_all_model_inputs(frame):
-    assert not [c for c in RAW_FEATURES if c not in frame.columns]
+    assert not [c for c in INPUT_FEATURES if c not in frame.columns]
+    assert len(MODEL_COLUMNS) == len(set(MODEL_COLUMNS)) == 431
+    assert not frame[MODEL_COLUMNS].isna().all().any()  # the synthetic data fills every column
+    assert not [c for c in MODEL_COLUMNS if (frame[c].dtype == "float32") == (c in CATEGORICAL_FEATURES)]
+
+
+def test_missing_files_and_columns_are_handled(raw_data):
+    with pytest.raises(FileNotFoundError):
+        load_raw(raw_data, "nope.csv")
+    df = load_raw(raw_data, "train_transaction.csv", None, sample_rows=300)  # no identity file
+    assert len(df) == 300 and df["TransactionDT"].is_monotonic_increasing
+    assert df[["id_01", "id_31", "DeviceInfo"]].isna().all(axis=None)
 
 
 def test_empty_dataset_fails(frame):

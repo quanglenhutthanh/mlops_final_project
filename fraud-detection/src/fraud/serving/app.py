@@ -199,6 +199,8 @@ def predict_batch(req: BatchRequest, model: FraudModel = Depends(get_model)) -> 
 @app.post("/explain", response_model=Explanation, tags=["scoring"], dependencies=[Depends(require_api_key)],
           summary="Score one transaction and return the top feature contributions (TreeSHAP)")
 def explain(tx: Transaction, top_k: int = 5, model: FraudModel = Depends(get_model)) -> Explanation:  # type: ignore[valid-type]
+    if not model.explainable:
+        raise HTTPException(status_code=501, detail=f"explanations need a LightGBM model; serving {model.mode!r}")
     record = tx.model_dump()
     prediction = _score(model, [record])[0]
     frame = pd.DataFrame.from_records([record]).drop(columns=["TransactionID"], errors="ignore")

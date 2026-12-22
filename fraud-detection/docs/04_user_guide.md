@@ -2,9 +2,9 @@
 
 ## 1. Yêu cầu
 
-- Docker Desktop (hoặc Docker Engine) có Compose v2, khoảng 6 GB RAM trống khi huấn luyện trên toàn bộ IEEE-CIS.
+- Docker Desktop (hoặc Docker Engine) có Compose v2, khoảng 10 GB RAM trống khi huấn luyện trên toàn bộ IEEE-CIS (bộ nhớ đỉnh đo được trên macOS). Chưa đo trong Docker.
 - Để tải dữ liệu: tài khoản Kaggle, file `~/.kaggle/kaggle.json`, đã bấm chấp nhận điều khoản tại trang cuộc thi IEEE-CIS Fraud Detection.
-- Chạy không dùng Docker: Python 3.13 (phiên bản đã kiểm thử; các phiên bản thư viện ghim trong requirements có thể không cài được trên Python cũ hơn).
+- Chạy không dùng Docker: Python 3.13 với các phiên bản ghim trong requirements. Kết quả hiện tại của đồ án chạy bằng Python 3.12.6 và thư viện cũ hơn (xem mục Giới hạn trong README); bộ phiên bản ghim **chưa được kiểm tra** với code này.
 
 ## 2. Triển khai lần đầu
 
@@ -21,6 +21,12 @@ Lúc này API đã chạy nhưng **chưa có model**: `/health` trả 200, `/rea
 docker compose run --rm trainer                       # ghi artifacts/model và run trên MLflow
 curl -X POST http://localhost:8000/model/reload       # thêm -H "X-API-Key: ..." nếu đã đặt API_KEY
 curl http://localhost:8000/ready
+```
+
+Lệnh này train đủ năm mô hình, gồm MLP và GRU bằng PyTorch. Trong container không có GPU nên hai mô hình này sẽ chậm hơn; có thể bỏ chúng:
+
+```bash
+docker compose run --rm trainer python -m fraud.models.train --set 'model.candidates=[lr,random_forest,lightgbm]'
 ```
 
 Thử nhanh trên một phần dữ liệu:
@@ -106,8 +112,10 @@ Dữ liệu MLflow, Prometheus và Grafana nằm trong các volume `fraud-detect
 |---|---|
 | `FileNotFoundError: data/raw/train_transaction.csv` | Chưa tải dữ liệu: `make data-download` hoặc `make data-sample` |
 | Kaggle trả 403 khi tải | Chưa chấp nhận điều khoản cuộc thi trên trang Kaggle |
-| Trainer báo `quality gates failed` | Đọc dòng log nêu gate nào trượt. Trên mẫu dữ liệu nhỏ các chỉ số dao động mạnh; chạy toàn bộ dữ liệu trước khi kết luận |
+| Trainer báo `quality gates failed` | Đọc dòng log nêu gate nào trượt. Nếu là "the winner ... cannot be served", MLP hoặc GRU đã thắng: bỏ chúng khỏi `model.candidates`. Trên mẫu dữ liệu nhỏ các chỉ số dao động mạnh; chạy toàn bộ dữ liệu trước khi kết luận |
 | MLflow trả 403 "Invalid Host header" | Gọi MLflow bằng tên máy không nằm trong `--allowed-hosts` ở `docker-compose.yml`; thêm tên đó vào |
 | Cổng 5000 đã bị chiếm trên macOS | AirPlay Receiver dùng cổng 5000; tắt nó trong System Settings hoặc đổi ánh xạ cổng thành `"5001:5000"` |
 | Grafana không có dữ liệu | Kiểm tra http://localhost:9090/targets; cần có lưu lượng (chạy simulator) thì các panel theo tốc độ mới có số |
+| `/explain` trả 501 | Mô hình đang phục vụ không phải LightGBM nên không có TreeSHAP |
+| Điểm thấp bất thường dù giao dịch rủi ro | Kiểm tra bên gọi có gửi đủ 19 trường lịch sử thẻ (`fe_uid_*`, `fe_card1_*`) không; API không báo khi thiếu |
 | `/feedback` trả 404 | Mã giao dịch chưa từng được chấm, đã được phản hồi rồi, hoặc API vừa khởi động lại |

@@ -22,7 +22,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from fraud.config import load_config  # noqa: E402
-from fraud.constants import ID_COL, RAW_FEATURES, TARGET  # noqa: E402
+from fraud.constants import ID_COL, INPUT_FEATURES, TARGET  # noqa: E402
 from fraud.data.ingest import load_raw, time_split  # noqa: E402
 
 
@@ -56,7 +56,7 @@ def main() -> None:
     rng = np.random.default_rng(0)
     counts = {"APPROVE": 0, "REVIEW": 0, "BLOCK": 0, "error": 0}
     latencies = []
-    fields = [c for c in RAW_FEATURES if c in test.columns]
+    fields = [c for c in INPUT_FEATURES if c in test.columns]
 
     for i, row in enumerate(test.to_dict("records")):
         tick = time.perf_counter()

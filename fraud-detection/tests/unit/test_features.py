@@ -27,19 +27,34 @@ def test_unseen_category_and_missing_columns_do_not_crash(frame):
     row = pd.DataFrame([{"TransactionDT": 100, "TransactionAmt": 10.0, "ProductCD": "ZZZ"}])
     out = builder.transform(row)
     assert out.shape == (1, len(builder.feature_names_))
-    assert out["ProductCD"].iloc[0] == -1          # unseen -> -1
-    assert out["freq_card1"].iloc[0] == 0          # unknown card -> frequency 0
+    assert np.isnan(out["ProductCD"].iloc[0])      # unseen category -> missing
+    assert np.isnan(out["fe_freq_card1"].iloc[0])  # missing card -> missing frequency
+    assert builder.transform(row.assign(card1=1))["fe_freq_card1"].iloc[0] == 0  # unknown card -> 0
 
 
 def test_engineered_values():
-    df = pd.DataFrame({"TransactionDT": [3600 * 25, 3600 * 5], "TransactionAmt": [100.25, 9.0],
-                       "card1": [1, 1], "P_emaildomain": ["a.com", "b.com"], "R_emaildomain": ["a.com", None]})
-    out = FeatureBuilder(min_card_count=1).fit_transform(df)
-    assert out["hour"].tolist() == [1, 5]
-    assert out["dow"].tolist() == [1, 0]
-    assert np.isclose(out["amt_cents"].iloc[0], 0.25)
-    assert out["email_match"].tolist() == [1, -1]
-    assert np.isclose(out["amt_to_card_mean"].iloc[0], 100.25 / np.mean([100.25, 9.0]))
+    df = pd.DataFrame({"TransactionDT": [3600 * 25, 3600 * 5, 0], "TransactionAmt": [100.25, 9.0, 49.95],
+                       "card1": [1, 1, 2], "P_emaildomain": ["b.com", "a.com", None]})
+    out = FeatureBuilder().fit_transform(df)
+    assert out["fe_hour"].tolist() == [1, 5, 0]
+    assert out["fe_dow"].tolist() == [1, 0, 0]
+    np.testing.assert_allclose(out["fe_amt_log"], np.log1p([100.25, 9.0, 49.95]), rtol=1e-6)
+    np.testing.assert_allclose(out["fe_amt_cents"], [0.25, 0.0, 0.95], rtol=1e-6)
+    assert out["fe_amt_decimals"].tolist() == [2, 0, 2]
+    np.testing.assert_allclose(out["fe_freq_card1"], [2 / 3, 2 / 3, 1 / 3], rtol=1e-6)
+    # codes follow the order of appearance; missing stays missing, frequencies divide by all rows
+    np.testing.assert_array_equal(out["P_emaildomain"], [0, 1, np.nan])
+    np.testing.assert_allclose(out["fe_freq_P_emaildomain"], [1 / 3, 1 / 3, np.nan], rtol=1e-6)
+
+
+def test_redundant_v_columns_are_dropped():
+    rng = np.random.default_rng(0)
+    v1, v2 = rng.normal(size=500), rng.normal(size=500)
+    df = pd.DataFrame({"TransactionDT": range(500), "TransactionAmt": 1.0, "V1": v1, "V2": v2,
+                       "V3": -v1 + 0.01 * v2, "V4": v1 + v2})
+    kept = FeatureBuilder().fit(df).kept_v_
+    assert "V3" not in kept                        # |r| with V1 above 0.9
+    assert {"V1", "V2", "V4"} <= set(kept)
 
 
 def test_email_group():

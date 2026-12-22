@@ -4,3 +4,6 @@ mlflow==3.18.1
 matplotlib==3.11.2
 tabulate==0.10.0
 requests==2.34.2
+# MLP and GRU candidates. CPU wheels: the default Linux wheels add several GB of CUDA libraries.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0

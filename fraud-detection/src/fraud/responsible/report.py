@@ -78,9 +78,6 @@ def main() -> None:
     metrics.to_csv(out_dir / "fairness_metrics.csv", index=False)
     (out_dir / "fairness_summary.json").write_text(json.dumps(summaries, indent=2), encoding="utf-8")
 
-    importance = global_shap(model, test, out_dir)
-    example = local_example(model, test, proba)
-
     lines = [
         "# Responsible AI report (auto-generated)", "",
         f"- Model version: `{model.version}` (champion: {model.mode})",
@@ -98,10 +95,15 @@ def main() -> None:
                       f"TPR gap = {summary['tpr_gap']:.3f} (worst: {summary['tpr_worst_group']}) -> {verdict}", ""]
         else:
             lines += [summary["note"], ""]
-    lines += ["## Explainability", "", "![SHAP importance](shap_importance.png)", "",
-              importance.head(15).round(4).to_markdown(index=False), "",
-              "### Local explanation of the highest-scored test transaction", "",
-              "```json", json.dumps(example, indent=2), "```", ""]
+    lines += ["## Explainability", ""]
+    if model.explainable:
+        importance = global_shap(model, test, out_dir)
+        lines += ["![SHAP importance](shap_importance.png)", "",
+                  importance.head(15).round(4).to_markdown(index=False), "",
+                  "### Local explanation of the highest-scored test transaction", "",
+                  "```json", json.dumps(local_example(model, test, proba), indent=2), "```", ""]
+    else:
+        lines += [f"TreeSHAP needs a LightGBM model; the champion is {model.mode}.", ""]
     (out_dir / "responsible_ai_report.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"Report written to {out_dir}/responsible_ai_report.md")
     flagged_attrs = [s["attribute"] for s in summaries if s.get("flagged")]

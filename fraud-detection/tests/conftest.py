@@ -23,9 +23,9 @@ def raw_data(tmp_path_factory):
 def config(raw_data):
     return load_config("configs/config.yaml", [
         f"data.raw_dir={raw_data}",
-        "model.gbm.n_estimators=150", "model.gbm.learning_rate=0.1", "model.gbm.num_leaves=31",
-        "model.gbm.min_child_samples=20", "model.gbm.early_stopping_rounds=30",
-        "model.autoencoder.max_iter=10", "model.isolation_forest.n_estimators=50",
+        "model.candidates=[lightgbm]",
+        "model.lightgbm.n_estimators=150", "model.lightgbm.learning_rate=0.1", "model.lightgbm.num_leaves=31",
+        "model.lightgbm.min_child_samples=20", "model.lightgbm.early_stopping_rounds=30",
     ])
 
 

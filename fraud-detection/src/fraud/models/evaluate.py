@@ -17,9 +17,23 @@ def ranking_metrics(y_true: np.ndarray, score: np.ndarray) -> dict[str, float]:
     return {
         "pr_auc": float(average_precision_score(y_true, score)),
         "roc_auc": float(roc_auc_score(y_true, score)),
-        "recall_at_1pct_fpr": float(np.interp(0.01, fpr, tpr)),
+        "recall_at_1pct_fpr": float(tpr[fpr <= 0.01].max()),
         "baseline_pr_auc": float(y_true.mean()),  # PR-AUC of a random scorer
     }
+
+
+def max_f1_threshold(y_true: np.ndarray, score: np.ndarray) -> float:
+    """Threshold with the highest F1. Used only to report precision/recall/F1 of every candidate on equal terms."""
+    precision, recall, thresholds = precision_recall_curve(y_true, score)
+    f1 = 2 * precision[:-1] * recall[:-1] / np.clip(precision[:-1] + recall[:-1], 1e-12, None)
+    return float(thresholds[int(np.argmax(f1))])
+
+
+def comparison_metrics(y_true: np.ndarray, score: np.ndarray, threshold: float) -> dict[str, float]:
+    """The six metrics of the model comparison table; `threshold` comes from the validation window."""
+    ranking, at = ranking_metrics(y_true, score), threshold_metrics(y_true, score, threshold)
+    return {"pr_auc": ranking["pr_auc"], "roc_auc": ranking["roc_auc"], "precision": at["precision"],
+            "recall": at["recall"], "f1": at["f1"], "recall_at_1pct_fpr": ranking["recall_at_1pct_fpr"]}
 
 
 def threshold_metrics(y_true: np.ndarray, score: np.ndarray, threshold: float) -> dict[str, float]:

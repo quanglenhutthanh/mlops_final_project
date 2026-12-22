@@ -1,6 +1,11 @@
 """Integration tests: real FastAPI app + real (small) trained model, no mocks."""
 
+import json
+
 import pytest
+
+from fraud.constants import HISTORY_FEATURES, INPUT_FEATURES
+from fraud.models.train import train
 
 pytestmark = pytest.mark.integration
 
@@ -67,12 +72,37 @@ def test_explain_returns_top_contributions(client, valid_tx):
     assert magnitudes == sorted(magnitudes, reverse=True)
 
 
+def test_explain_is_refused_when_the_winner_is_not_lightgbm(client, valid_tx, config):
+    from fraud.serving import app as app_module
+    cfg = {**config, "model": {**config["model"], "candidates": ["lr"]}}
+    app_module.state.set_model(train(cfg)[0])
+    r = client.post("/explain", json=valid_tx)
+    assert r.status_code == 501
+    assert "LightGBM" in r.json()["detail"] and "lr" in r.json()["detail"]
+    assert client.post("/predict", json=valid_tx).status_code == 200  # scoring still works
+
+
+def test_full_payload_scores_like_the_offline_pipeline(client, model, frame):
+    """Train/serve skew guard: every input, card history included, survives the JSON round trip."""
+    rows = frame[frame["fe_uid_cnt_prev"] > 0].tail(20)
+    offline = model.predict_proba(rows)
+    records = json.loads(rows[INPUT_FEATURES].to_json(orient="records", double_precision=15))
+    predictions = client.post("/predict/batch", json={"transactions": records}).json()["predictions"]
+    assert [p["fraud_probability"] for p in predictions] == pytest.approx(offline.tolist(), rel=1e-6)
+
+
+def test_history_inputs_are_optional_and_typed(client, valid_tx):
+    history = dict.fromkeys(HISTORY_FEATURES, 1.0)
+    assert client.post("/predict", json={**valid_tx, **history}).status_code == 200
+    assert client.post("/predict", json={**valid_tx, "fe_uid_cnt_prev": "many"}).status_code == 422
+
+
 def test_model_info(client, model):
     info = client.get("/model/info").json()
     assert info["version"] == model.version
     assert info["review_threshold"] <= info["block_threshold"]
     assert "test_champion_pr_auc" in info["metrics"]
-    assert "amt_log" in info["features"]
+    assert "fe_amt_log" in info["features"]
 
 
 def test_feedback_roundtrip_and_metrics(client, valid_tx):
