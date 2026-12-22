@@ -72,7 +72,7 @@ def test_model_info(client, model):
     assert info["version"] == model.version
     assert info["review_threshold"] <= info["block_threshold"]
     assert "test_champion_pr_auc" in info["metrics"]
-    assert "amt_log" in info["features"]
+    assert "fe_amt_log" in info["features"]
 
 
 def test_feedback_roundtrip_and_metrics(client, valid_tx):

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
-from fraud.constants import CATEGORICAL_FEATURES, NUMERIC_FEATURES
+from fraud.constants import CATEGORICAL_FEATURES, HISTORY_FEATURES, NUMERIC_FEATURES
 
 _EXAMPLE = {
     "TransactionID": "tx-000123",
@@ -19,6 +19,10 @@ _EXAMPLE = {
 }
 
 _optional_numeric = {name: (float | None, None) for name in NUMERIC_FEATURES if name != "TransactionAmt"}
+_optional_history = {
+    name: (float | None, Field(default=None, description="Card history up to, but excluding, this transaction"))
+    for name in HISTORY_FEATURES
+}
 _optional_categorical = {name: (str | None, Field(default=None, max_length=64)) for name in CATEGORICAL_FEATURES}
 
 # Fields are generated from the feature lists so the API can never drift from the model inputs.
@@ -30,6 +34,7 @@ Transaction = create_model(
     TransactionAmt=(float, Field(gt=0, le=1_000_000, description="Amount in USD")),
     **_optional_numeric,
     **_optional_categorical,
+    **_optional_history,
 )
 
 

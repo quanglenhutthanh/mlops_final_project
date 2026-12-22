@@ -2,7 +2,7 @@
 data:
   raw_dir: data/raw
   transaction_file: train_transaction.csv
-  identity_file: train_identity.csv   # optional; only DeviceType is used
+  identity_file: train_identity.csv   # optional; without it id_* and Device* are all-null
   sample_rows: null                   # e.g. 100000 for a quick run
 
 split:                                # chronological split, never random (avoids leakage)
