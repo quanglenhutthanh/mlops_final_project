@@ -1,0 +1,19 @@
+[     0s] ==================== seed 42 | quick False | sets ['kaggle263', 'raw431', 'combo4_330'] | models ['lgbm', 'lr', 'rf']
+[     1s] --- kaggle263: 263 cột | train 413,378 (fraud 0.0352) | val 59,053 | test 118,109 | đọc 1s
+[   754s] == kaggle263 / lgbm / seed 42: val PR 0.7275 | test PR 0.5752 ROC 0.9165 F1 0.5518 R@FPR1% 0.4882 | train 693s, dự đoán test 40.8s | TUNED, 2399 cây (dừng sớm 100 vòng theo AUC-PR val, tối đa 5000); ngưỡng 0.04219 (FPR val 0.0063, test 0.0105)
+[   754s] đối chiếu pilot 10: LightGBM test PR 0.5752 vs 0.5752 (lệch -0.0000)
+[   765s] LR input 395 cột (số 226, đếm 16, cờ 68, one-hot 85 từ 21 cột) sau 10s
+[   791s] == kaggle263 / lr / seed 42: val PR 0.5056 | test PR 0.4395 ROC 0.8622 F1 0.4364 R@FPR1% 0.3602 | train 25s, dự đoán test 0.2s | lbfgs C=1, 127 vòng (hội tụ); input 395 cột (số 226, đếm 16, cờ 68, one-hot 85 từ 21 cột); tiền xử lý 10s; ngưỡng 0.2731 (FPR val 0.0084, test 0.0121)
+[   791s] đối chiếu pilot 10: LR test PR 0.4395 vs 0.4393 (lệch +0.0002)
+[  1387s] == kaggle263 / rf / seed 42: val PR 0.6341 | test PR 0.4871 ROC 0.9028 F1 0.4126 R@FPR1% 0.4112 | train 588s, dự đoán test 2.6s | cấu hình cố định KHÔNG tinh chỉnh: 300 cây, min_samples_leaf 5, max_features sqrt, không class_weight; impute median (fit train), -1 coi là thiếu, không cờ thiếu; 11405 nút/cây; tiền xử lý 3s; ngưỡng 0.2184 (FPR val 0.0114, test 0.0319)
+[  1390s] --- raw431: 431 cột | train 413,378 (fraud 0.0352) | val 59,053 | test 118,109 | đọc 3s
+[  1600s] == raw431 / lgbm / seed 42: val PR 0.6822 | test PR 0.5439 ROC 0.9063 F1 0.5270 R@FPR1% 0.4624 | train 187s, dự đoán test 15.3s | TUNED, 724 cây (dừng sớm 100 vòng theo AUC-PR val, tối đa 5000); ngưỡng 0.1367 (FPR val 0.0089, test 0.0128)
+[  1627s] LR input 564 cột (số 389, đếm 16, cờ 54, one-hot 105 từ 26 cột) sau 27s
+[  1684s] == raw431 / lr / seed 42: val PR 0.5091 | test PR 0.4416 ROC 0.8595 F1 0.4392 R@FPR1% 0.3605 | train 56s, dự đoán test 0.4s | lbfgs C=1, 194 vòng (hội tụ); input 564 cột (số 389, đếm 16, cờ 54, one-hot 105 từ 26 cột); tiền xử lý 27s; ngưỡng 0.2715 (FPR val 0.0083, test 0.0118)
+[  2084s] == raw431 / rf / seed 42: val PR 0.5729 | test PR 0.4397 ROC 0.8844 F1 0.3931 R@FPR1% 0.3169 | train 382s, dự đoán test 7.0s | cấu hình cố định KHÔNG tinh chỉnh: 300 cây, min_samples_leaf 5, max_features sqrt, không class_weight; impute median (fit train), không cờ thiếu; 12923 nút/cây; tiền xử lý 7s; ngưỡng 0.2245 (FPR val 0.0087, test 0.0251)
+[  2088s] --- combo4_330: 325 cột | train 413,378 (fraud 0.0352) | val 59,053 | test 118,109 | đọc 3s
+[  2594s] == combo4_330 / lgbm / seed 42: val PR 0.7191 | test PR 0.5706 ROC 0.9095 F1 0.5506 R@FPR1% 0.4845 | train 444s, dự đoán test 41.5s | TUNED, 3331 cây (dừng sớm 100 vòng theo AUC-PR val, tối đa 5000); ngưỡng 0.04369 (FPR val 0.0060, test 0.0102)
+[  2603s] LR input 460 cột (số 283, đếm 16, cờ 56, one-hot 105 từ 26 cột) sau 8s
+[  2625s] == combo4_330 / lr / seed 42: val PR 0.5149 | test PR 0.4448 ROC 0.8609 F1 0.4403 R@FPR1% 0.3642 | train 21s, dự đoán test 0.2s | lbfgs C=1, 164 vòng (hội tụ); input 460 cột (số 283, đếm 16, cờ 56, one-hot 105 từ 26 cột); tiền xử lý 8s; ngưỡng 0.271 (FPR val 0.0103, test 0.0136)
+[  2825s] == combo4_330 / rf / seed 42: val PR 0.5965 | test PR 0.4639 ROC 0.8884 F1 0.4048 R@FPR1% 0.3703 | train 195s, dự đoán test 1.9s | cấu hình cố định KHÔNG tinh chỉnh: 300 cây, min_samples_leaf 5, max_features sqrt, không class_weight; impute median (fit train), không cờ thiếu; 12978 nút/cây; tiền xử lý 3s; ngưỡng 0.219 (FPR val 0.0106, test 0.0283)
+[  2825s] xong
