@@ -1,7 +1,7 @@
 """FraudModel: one serialisable object from raw transaction to decision.
 
-Pipeline:  raw columns -> FeatureBuilder -> [LightGBM, IsolationForest, Autoencoder]
-           -> logistic-regression meta-learner (stacking) -> probability -> decision
+Pipeline:  raw columns -> FeatureBuilder -> LightGBM -> probability -> decision
+IsolationForest and Autoencoder are kept as unsupervised baselines for comparison only.
 """
 
 from __future__ import annotations
@@ -11,19 +11,11 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 from lightgbm import LGBMClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 from fraud.features.builder import FeatureBuilder
 from fraud.models.anomaly import AnomalyScorer
 
-MODES = ("ensemble", "gbm", "iforest", "autoencoder")
-
-
-def _logit(p: np.ndarray) -> np.ndarray:
-    p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
+MODES = ("gbm", "iforest", "autoencoder")
 
 
 @dataclass
@@ -31,7 +23,6 @@ class FraudModel:
     builder: FeatureBuilder
     gbm: LGBMClassifier
     anomaly: AnomalyScorer
-    meta: object | None = None            # stacking meta-learner
     mode: str = "gbm"                     # which candidate is served
     review_threshold: float = 0.5
     block_threshold: float = 0.9
@@ -39,37 +30,17 @@ class FraudModel:
     metadata: dict = field(default_factory=dict)
 
     # ------------------------------------------------------------ scoring
-    def component_scores(self, raw: pd.DataFrame) -> dict[str, np.ndarray]:
-        X = self.builder.transform(raw)
-        scores = {"gbm": self.gbm.predict_proba(X)[:, 1], **self.anomaly.score(X)}
-        if self.meta is not None:
-            scores["ensemble"] = self.meta.predict_proba(self._meta_matrix(scores))[:, 1]
-        return scores
-
-    @staticmethod
-    def _meta_matrix(scores: dict[str, np.ndarray]) -> np.ndarray:
-        return np.column_stack([_logit(scores["gbm"]), scores["iforest_score"], np.log1p(scores["ae_error"])])
-
-    def fit_meta(self, raw: pd.DataFrame, y: np.ndarray) -> FraudModel:
-        scores = self.component_scores(raw)
-        self.meta = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", max_iter=1000))
-        self.meta.fit(self._meta_matrix(scores), y)
-        return self
-
     def candidate_scores(self, raw: pd.DataFrame) -> dict[str, np.ndarray]:
         """Scores of every candidate model, keyed by MODES."""
-        s = self.component_scores(raw)
-        out = {"gbm": s["gbm"], "iforest": s["iforest_score"], "autoencoder": s["ae_error"]}
-        if "ensemble" in s:
-            out["ensemble"] = s["ensemble"]
-        return out
+        X = self.builder.transform(raw)
+        anomaly = self.anomaly.score(X)
+        return {"gbm": self.gbm.predict_proba(X)[:, 1], "iforest": anomaly["iforest_score"],
+                "autoencoder": anomaly["ae_error"]}
 
     def predict_proba(self, raw: pd.DataFrame) -> np.ndarray:
-        if self.mode == "gbm":  # fast path: skip the unsupervised detectors
-            return self.gbm.predict_proba(self.builder.transform(raw))[:, 1]
-        if self.mode != "ensemble":
+        if self.mode != "gbm":
             raise ValueError(f"mode {self.mode!r} does not produce probabilities")
-        return self.component_scores(raw)["ensemble"]
+        return self.gbm.predict_proba(self.builder.transform(raw))[:, 1]
 
     def decide(self, proba: np.ndarray) -> np.ndarray:
         return np.where(proba >= self.block_threshold, "BLOCK",

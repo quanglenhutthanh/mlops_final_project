@@ -64,19 +64,19 @@ def load_raw(raw_dir: str | Path, transaction_file: str, identity_file: str | No
 
 
 def time_split(df: pd.DataFrame, train_frac: float, val_frac: float) -> dict[str, pd.DataFrame]:
-    """Chronological split: train | val_a (meta fit) | val_b (selection, thresholds) | test."""
+    """Chronological split: train | val (early stopping, model selection, thresholds) | test."""
     if not 0 < train_frac < 1 or not 0 < val_frac < 1 or train_frac + val_frac >= 1:
         raise ValueError("train_frac and val_frac must be in (0,1) and sum to < 1")
-    df = df.sort_values(TIME_COL, kind="stable").reset_index(drop=True)
+    if not df[TIME_COL].is_monotonic_increasing:  # already sorted by load_raw: skip a full copy
+        df = df.sort_values(TIME_COL, kind="stable")
+    df = df.reset_index(drop=True)
     n = len(df)
     i_train = int(n * train_frac)
-    i_val_a = int(n * (train_frac + val_frac / 2))
-    i_val_b = int(n * (train_frac + val_frac))
+    i_val = int(n * (train_frac + val_frac))
     return {
         "train": df.iloc[:i_train],
-        "val_a": df.iloc[i_train:i_val_a],
-        "val_b": df.iloc[i_val_a:i_val_b],
-        "test": df.iloc[i_val_b:],
+        "val": df.iloc[i_train:i_val],
+        "test": df.iloc[i_val:],
     }
 
 

@@ -40,7 +40,7 @@ def test_probabilities_are_valid(model, test_part):
 
 def test_all_candidates_return_finite_scores(model, test_part):
     scores = model.candidate_scores(test_part.head(200))
-    assert set(scores) == {"gbm", "iforest", "autoencoder", "ensemble"}
+    assert set(scores) == {"gbm", "iforest", "autoencoder"}
     assert all(np.isfinite(v).all() for v in scores.values())
 
 

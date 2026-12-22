@@ -18,9 +18,9 @@ def test_config_overrides():
 
 
 def test_time_split_is_chronological_and_disjoint(frame):
-    parts = time_split(frame, 0.6, 0.2)
+    parts = time_split(frame, 0.7, 0.1)
     assert sum(len(p) for p in parts.values()) == len(frame)
-    order = ["train", "val_a", "val_b", "test"]
+    order = ["train", "val", "test"]
     for earlier, later in zip(order, order[1:], strict=False):
         assert parts[earlier]["TransactionDT"].max() <= parts[later]["TransactionDT"].min()
     ids = pd.concat([p["TransactionID"] for p in parts.values()])

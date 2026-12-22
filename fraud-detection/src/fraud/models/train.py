@@ -45,11 +45,6 @@ def _git_sha() -> str:
         return "unknown"
 
 
-def _positive_weight(y: pd.Series, strategy: str) -> float:
-    ratio = float((y == 0).sum() / max((y == 1).sum(), 1))
-    return {"none": 1.0, "sqrt": float(np.sqrt(ratio)), "balanced": ratio}[strategy]
-
-
 def measure_latency(model: FraudModel, raw: pd.DataFrame, n: int = 200) -> dict[str, float]:
     """Single-transaction inference latency (the real-time path), in milliseconds."""
     rows = raw.drop(columns=[TARGET], errors="ignore").head(n)
@@ -73,7 +68,7 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
         raise ValueError(f"Data validation failed: {report.errors}")
 
     parts = time_split(df, cfg["split"]["train_frac"], cfg["split"]["val_frac"])
-    train_df, val_a, val_b, test = (parts[k] for k in ("train", "val_a", "val_b", "test"))
+    train_df, val, test = (parts[k] for k in ("train", "val", "test"))
     for name, part in parts.items():
         if part[TARGET].nunique() < 2:
             raise ValueError(f"split '{name}' has a single class; need more data")
@@ -81,16 +76,16 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
 
     # ---- features (fit on the training window only)
     builder = FeatureBuilder().fit(train_df)
-    X_train, X_val_a = builder.transform(train_df), builder.transform(val_a)
+    X_train, X_val = builder.transform(train_df), builder.transform(val)
 
-    # ---- supervised ensemble: gradient boosted trees with class weighting
+    # ---- gradient boosted trees, no class weighting
     g = dict(cfg["model"]["gbm"])
     stop_rounds = g.pop("early_stopping_rounds")
-    imbalance = g.pop("imbalance", "sqrt")
-    gbm = LGBMClassifier(**g, scale_pos_weight=_positive_weight(train_df[TARGET], imbalance),
-                         random_state=seed, n_jobs=-1, verbose=-1)
-    gbm.fit(X_train, train_df[TARGET], eval_set=[(X_val_a, val_a[TARGET])], eval_metric="average_precision",
+    # metric in the constructor (not eval_metric): the default logloss would also trigger early stopping.
+    gbm = LGBMClassifier(**g, metric="average_precision", random_state=seed, verbose=-1)
+    gbm.fit(X_train, train_df[TARGET], eval_set=[(X_val, val[TARGET])],
             callbacks=[early_stopping(stop_rounds, verbose=False), log_evaluation(0)])
+    log.info("lightgbm: %d trees", gbm.best_iteration_)
 
     # ---- unsupervised detectors on legitimate traffic only
     a = cfg["model"]
@@ -98,22 +93,17 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
                             ae_max_iter=a["autoencoder"]["max_iter"], max_rows=a["anomaly_max_rows"], seed=seed)
     anomaly.fit(X_train[train_df[TARGET].to_numpy() == 0])
 
-    # ---- stacking meta-learner on val_a, model selection + thresholds on val_b
-    model = FraudModel(builder=builder, gbm=gbm, anomaly=anomaly).fit_meta(val_a, val_a[TARGET].to_numpy())
-    val_scores = model.candidate_scores(val_b)
+    # ---- evaluation; thresholds on val
+    model = FraudModel(builder=builder, gbm=gbm, anomaly=anomaly)
+    val_scores = model.candidate_scores(val)
     test_scores = model.candidate_scores(test)
     metrics: dict[str, float] = {}
     for name in val_scores:
-        for split, scores, part in (("val", val_scores, val_b), ("test", test_scores, test)):
+        for split, scores, part in (("val", val_scores, val), ("test", test_scores, test)):
             for k, v in ranking_metrics(part[TARGET].to_numpy(), scores[name]).items():
                 metrics[f"{split}_{name}_{k}"] = v
-    # Keep the simpler model unless stacking is clearly better on unseen validation data.
-    gain = metrics["val_ensemble_pr_auc"] - metrics["val_gbm_pr_auc"]
-    model.mode = "ensemble" if gain > 0.002 else "gbm"
-    log.info("champion: %s (ensemble PR-AUC gain on val_b = %+.4f)", model.mode, gain)
-
     dec = cfg["decision"]
-    thresholds = choose_thresholds(val_b[TARGET].to_numpy(), val_scores[model.mode], val_b[AMOUNT_COL].to_numpy(),
+    thresholds = choose_thresholds(val[TARGET].to_numpy(), val_scores[model.mode], val[AMOUNT_COL].to_numpy(),
                                    dec["review_cost"], dec["fn_cost_multiplier"], dec["block_min_precision"],
                                    dec.get("max_flag_rate", 0.5))
     model.review_threshold = thresholds["review_threshold"]
@@ -146,7 +136,7 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
         "data_quality": report.to_dict(),
     }
     # Reference for drift monitoring = most recent labelled window the model did not train on.
-    model.metadata["drift_reference"] = build_reference(val_b, val_scores[model.mode], DRIFT_NUMERIC,
+    model.metadata["drift_reference"] = build_reference(val, val_scores[model.mode], DRIFT_NUMERIC,
                                                         DRIFT_CATEGORICAL)
     return model, cfg
 

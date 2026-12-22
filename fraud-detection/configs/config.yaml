@@ -6,21 +6,21 @@ data:
   sample_rows: null                   # e.g. 100000 for a quick run
 
 split:                                # chronological split, never random (avoids leakage)
-  train_frac: 0.6
-  val_frac: 0.2                       # split again 50/50: meta-learner fit / selection + thresholds
+  train_frac: 0.7
+  val_frac: 0.1                       # shared by early stopping, model selection and thresholds; rest = test
 
 model:
   seed: 42
   gbm:
     n_estimators: 5000                # upper bound; early stopping picks the actual number
     learning_rate: 0.03
-    num_leaves: 127
+    num_leaves: 255
     min_child_samples: 100
     subsample: 0.8
     subsample_freq: 1
-    colsample_bytree: 0.5
+    colsample_bytree: 0.4
     reg_lambda: 1.0
-    early_stopping_rounds: 100
+    early_stopping_rounds: 100        # on validation PR-AUC
   isolation_forest:
     n_estimators: 200
     max_samples: 2048
