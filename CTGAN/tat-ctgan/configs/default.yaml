@@ -1,0 +1,121 @@
+# ============================================================
+# TAT-CTGAN Default Configuration
+# All values taken directly from the paper (Section 5.1.4)
+# ============================================================
+
+seed: 42
+
+# ------------------------------------------------------------------
+# Paths
+# ------------------------------------------------------------------
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  checkpoint_dir: checkpoints
+  results_dir: results
+  figures_dir: results/figures
+
+# ------------------------------------------------------------------
+# Data / Preprocessing
+# ------------------------------------------------------------------
+data:
+  # Temporal split ratios (chronological)
+  train_ratio: 0.70
+  val_ratio:   0.10
+  test_ratio:  0.20
+
+  # Sequence construction
+  min_seq_len: 3          # cards with fewer transactions are dropped
+  max_seq_len: 50         # pad/truncate to this length
+
+  # Temporal bin boundaries (seconds) used for ϕ(Δt)
+  # Boundaries: 1h, 6h, 1d, 3d, 1w, 2w, 1mo, 3mo, 6mo, 1yr
+  time_bins:
+    - 3600          # 1 hour
+    - 21600         # 6 hours
+    - 86400         # 1 day
+    - 259200        # 3 days
+    - 604800        # 1 week
+    - 1209600       # 2 weeks
+    - 2592000       # 1 month
+    - 7776000       # 3 months
+    - 15552000      # 6 months
+    - 31536000      # 1 year
+
+# ------------------------------------------------------------------
+# CTGAN (Stage 1 — Generative Oversampling)
+# ------------------------------------------------------------------
+ctgan:
+  # Architecture
+  generator_dim: [256, 256]       # residual block dimensions
+  discriminator_dim: [256, 256]
+  embedding_dim: 128              # noise vector dimension
+
+  # Training
+  epochs: 300
+  batch_size: 500
+  lr: 2.0e-4
+  beta1: 0.5
+  beta2: 0.9
+  gradient_penalty: 10            # λ in WGAN-GP
+
+  # GMM for mode-specific normalization
+  n_gmm_components: 10
+
+  # Target fraud ratio in the balanced training set
+  target_fraud_ratio: 0.40
+
+# ------------------------------------------------------------------
+# Time-Aware Transformer (Stage 2 — Sequential Classifier)
+# ------------------------------------------------------------------
+model:
+  d_model: 256          # model dimension
+  n_heads: 8            # number of attention heads
+  n_layers: 4           # number of Transformer encoder layers
+  d_ff: 1024            # feed-forward inner dimension
+  dropout: 0.1
+
+# ------------------------------------------------------------------
+# Training (Stage 2)
+# ------------------------------------------------------------------
+train:
+  lr: 1.0e-4
+  batch_size: 32
+  max_epochs: 200
+  patience: 10          # early stopping patience (on val AUC-ROC)
+  weight_decay: 1.0e-5
+
+# ------------------------------------------------------------------
+# Evaluation
+# ------------------------------------------------------------------
+eval:
+  n_seeds: 5            # repeat with different seeds
+  recall_threshold: 0.90  # FPR reported at this recall level
+
+# ------------------------------------------------------------------
+# Baselines
+# ------------------------------------------------------------------
+baselines:
+  rf:
+    n_estimators: 200
+    max_depth: null
+    n_jobs: -1
+  xgb:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    n_jobs: -1
+  lstm:
+    hidden_size: 256
+    num_layers: 2
+    dropout: 0.1
+  gru:
+    hidden_size: 256
+    num_layers: 2
+    dropout: 0.1
+  tcn:
+    num_channels: [64, 128, 256]
+    kernel_size: 3
+    dropout: 0.1

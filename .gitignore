@@ -40,3 +40,10 @@ htmlcov/
 
 # Biến môi trường, secret
 .env
+
+# CTGAN (tái lập bài báo): không đẩy dữ liệu, mẫu giả và trọng số mô hình
+CTGAN/**/*.parquet
+CTGAN/**/*.pt
+CTGAN/replication/pipeline_run/data/raw
+# Bài báo đã có ở refs/
+CTGAN/mathematics-14-01183.pdf

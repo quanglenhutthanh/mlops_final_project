@@ -1,0 +1,60 @@
+2026-12-18 15:29:53,585 ===== k = 5 =====
+2026-12-18 15:29:54,433 CTGAN loaded.
+2026-12-18 15:29:54,434 Generating 251355 synthetic fraud samples …
+2026-12-18 15:30:23,271 Alg1 k=5: 7850 chuỗi, tỷ lệ gian lận 0.1871, dài TB gian lận 4.1 / sạch 5.1
+2026-12-18 15:30:23,772 Alg1 k=5: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 4.3 / sạch 4.9
+2026-12-18 15:30:23,780 Train sequences: 7850  |  Val sequences: 2336
+2026-12-18 15:30:23,888 Class weights — legit: 0.615, fraud: 2.672
+2026-12-18 15:30:25,245 === Stage 2: Training Time-Aware Transformer ===
+2026-12-18 15:30:46,300 Epoch   1/90  loss=0.3273  val_auc=0.7480
+2026-12-18 15:33:33,073 Epoch  10/90  loss=0.0069  val_auc=0.7174
+2026-12-18 15:34:54,987 Early stopping at epoch 14.
+2026-12-18 15:34:55,026 Training complete. Best val AUC-ROC: 0.7662
+2026-12-18 15:34:55,311 Framework saved to /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/artifacts/stage2_alg1/k5
+2026-12-18 15:34:55,312 Done.
+2026-12-18 15:34:56,433 Alg1 k=5: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 4.3 / sạch 4.9
+2026-12-18 15:34:56,916 Alg1 k=5: 3635 chuỗi, tỷ lệ gian lận 0.1469, dài TB gian lận 4.3 / sạch 5.0
+2026-12-18 15:35:01,421 k=5 test [alg1]: auc_roc=0.767, auc_pr=0.464, precision=0.466, recall=0.466, f1=0.466, fpr_at_90pct_recall=0.678
+2026-12-18 15:35:16,263 Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+2026-12-18 15:35:38,806 Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469
+2026-12-18 15:35:43,501 k=5 test [tacgia]: auc_roc=0.814, auc_pr=0.399, precision=0.339, recall=0.745, f1=0.466, fpr_at_90pct_recall=0.419
+2026-12-18 15:35:44,124 ===== k = 10 =====
+2026-12-18 15:35:44,866 CTGAN loaded.
+2026-12-18 15:35:44,867 Generating 251355 synthetic fraud samples …
+2026-12-18 15:36:10,361 Alg1 k=10: 7850 chuỗi, tỷ lệ gian lận 0.1871, dài TB gian lận 6.4 / sạch 7.4
+2026-12-18 15:36:10,897 Alg1 k=10: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 6.2 / sạch 6.5
+2026-12-18 15:36:10,905 Train sequences: 7850  |  Val sequences: 2336
+2026-12-18 15:36:10,993 Class weights — legit: 0.615, fraud: 2.672
+2026-12-18 15:36:11,004 === Stage 2: Training Time-Aware Transformer ===
+2026-12-18 15:36:30,812 Epoch   1/90  loss=0.3621  val_auc=0.7933
+2026-12-18 15:39:25,574 Epoch  10/90  loss=0.0064  val_auc=0.7369
+2026-12-18 15:39:44,808 Early stopping at epoch 11.
+2026-12-18 15:39:44,850 Training complete. Best val AUC-ROC: 0.7933
+2026-12-18 15:39:45,149 Framework saved to /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/artifacts/stage2_alg1/k10
+2026-12-18 15:39:45,150 Done.
+2026-12-18 15:39:46,261 Alg1 k=10: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 6.2 / sạch 6.5
+2026-12-18 15:39:46,717 Alg1 k=10: 3635 chuỗi, tỷ lệ gian lận 0.1469, dài TB gian lận 6.6 / sạch 6.8
+2026-12-18 15:39:51,247 k=10 test [alg1]: auc_roc=0.810, auc_pr=0.511, precision=0.549, recall=0.423, f1=0.478, fpr_at_90pct_recall=0.514
+2026-12-18 15:40:06,422 Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+2026-12-18 15:40:29,416 Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469
+2026-12-18 15:40:34,098 k=10 test [tacgia]: auc_roc=0.819, auc_pr=0.394, precision=0.338, recall=0.794, f1=0.475, fpr_at_90pct_recall=0.388
+2026-12-18 15:40:34,746 ===== k = 20 =====
+2026-12-18 15:40:35,253 CTGAN loaded.
+2026-12-18 15:40:35,254 Generating 251355 synthetic fraud samples …
+2026-12-18 15:41:01,552 Alg1 k=20: 7850 chuỗi, tỷ lệ gian lận 0.1871, dài TB gian lận 10.0 / sạch 9.9
+2026-12-18 15:41:02,053 Alg1 k=20: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 9.0 / sạch 8.1
+2026-12-18 15:41:02,061 Train sequences: 7850  |  Val sequences: 2336
+2026-12-18 15:41:02,126 Class weights — legit: 0.615, fraud: 2.672
+2026-12-18 15:41:02,130 === Stage 2: Training Time-Aware Transformer ===
+2026-12-18 15:41:22,611 Epoch   1/90  loss=0.3817  val_auc=0.7954
+2026-12-18 15:44:17,027 Epoch  10/90  loss=0.0062  val_auc=0.7771
+2026-12-18 15:45:36,971 Early stopping at epoch 14.
+2026-12-18 15:45:37,016 Training complete. Best val AUC-ROC: 0.8088
+2026-12-18 15:45:37,315 Framework saved to /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/artifacts/stage2_alg1/k20
+2026-12-18 15:45:37,315 Done.
+2026-12-18 15:45:38,769 Alg1 k=20: 2336 chuỗi, tỷ lệ gian lận 0.1494, dài TB gian lận 9.0 / sạch 8.1
+2026-12-18 15:45:39,337 Alg1 k=20: 3635 chuỗi, tỷ lệ gian lận 0.1469, dài TB gian lận 9.9 / sạch 8.6
+2026-12-18 15:45:44,583 k=20 test [alg1]: auc_roc=0.833, auc_pr=0.543, precision=0.406, recall=0.642, f1=0.497, fpr_at_90pct_recall=0.474
+2026-12-18 15:46:00,324 Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+2026-12-18 15:46:23,259 Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469
+2026-12-18 15:46:28,093 k=20 test [tacgia]: auc_roc=0.810, auc_pr=0.412, precision=0.378, recall=0.584, f1=0.459, fpr_at_90pct_recall=0.494

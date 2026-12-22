@@ -1,0 +1,15 @@
+2026-12-18 22:12:33,492 CTGAN loaded.
+2026-12-18 22:12:33,495 Generating 251355 synthetic fraud samples …
+2026-12-18 22:16:03,208 Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+2026-12-18 22:16:24,748 Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+2026-12-18 22:16:24,764 Train sequences: 7850  |  Val sequences: 2336
+2026-12-18 22:16:24,847 Class weights — legit: 0.615, fraud: 2.672
+2026-12-18 22:16:26,075 === Stage 2: Training Time-Aware Transformer ===
+2026-12-18 22:16:59,902 Epoch   1/90  loss=0.2159  val_auc=0.7997
+2026-12-18 22:20:58,422 Epoch  10/90  loss=0.0155  val_auc=0.7629
+2026-12-18 22:21:47,678 Early stopping at epoch 12.
+2026-12-18 22:21:47,818 Training complete. Best val AUC-ROC: 0.8323
+2026-12-18 22:21:48,368 Framework saved to /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/artifacts/stage2_ctgan_lib
+2026-12-18 22:21:48,379 Done.
+2026-12-18 22:22:11,008 Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+2026-12-18 22:22:45,567 Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469

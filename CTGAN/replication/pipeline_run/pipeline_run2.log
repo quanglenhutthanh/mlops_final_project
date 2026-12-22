@@ -1,0 +1,36 @@
+[3/5] Stage 2: Training Time-Aware Transformer ...
+INFO CTGAN loaded.
+INFO Generating 251355 synthetic fraud samples …
+INFO Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+INFO Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+INFO Train sequences: 7850  |  Val sequences: 2336
+INFO Class weights — legit: 0.615, fraud: 2.672
+INFO === Stage 2: Training Time-Aware Transformer ===
+INFO Epoch   1/200  loss=0.7092  val_auc=0.6021
+INFO Epoch  10/200  loss=0.3223  val_auc=0.5676
+INFO Early stopping at epoch 11.
+INFO Training complete. Best val AUC-ROC: 0.6021
+INFO Framework saved to checkpoints
+INFO Done.
+
+[4/5] Evaluating all methods (Table 1) ...
+INFO Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+INFO Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469
+INFO 
+============================================================
+Seed 1/5  (seed=42)
+============================================================
+INFO LR + SMOTE …
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 537, in <module>
+    main(args.config)
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 444, in main
+    all_results["LR+SMOTE"].append(run_lr_smote(train_df, val_df, test_df, feature_cols, cfg))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 77, in run_lr_smote
+    model = LogisticRegression(max_iter=500, C=1.0, n_jobs=-1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: LogisticRegression.__init__() got an unexpected keyword argument 'n_jobs'
+EXIT=1

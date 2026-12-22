@@ -1,0 +1,82 @@
+seed: 42
+paths:
+  raw_dir: /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/tat-ctgan/data/raw
+  processed_dir: /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/tat-ctgan/data/processed
+  checkpoint_dir: /Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/artifacts/ctgan_author_e300
+  results_dir: results
+  figures_dir: results/figures
+data:
+  train_ratio: 0.7
+  val_ratio: 0.1
+  test_ratio: 0.2
+  min_seq_len: 3
+  max_seq_len: 50
+  time_bins:
+  - 3600
+  - 21600
+  - 86400
+  - 259200
+  - 604800
+  - 1209600
+  - 2592000
+  - 7776000
+  - 15552000
+  - 31536000
+ctgan:
+  generator_dim:
+  - 256
+  - 256
+  discriminator_dim:
+  - 256
+  - 256
+  embedding_dim: 128
+  epochs: 300
+  batch_size: 500
+  lr: 0.0002
+  beta1: 0.5
+  beta2: 0.9
+  gradient_penalty: 10
+  n_gmm_components: 10
+  target_fraud_ratio: 0.4
+model:
+  d_model: 256
+  n_heads: 8
+  n_layers: 4
+  d_ff: 1024
+  dropout: 0.1
+train:
+  lr: 0.0001
+  batch_size: 32
+  max_epochs: 200
+  patience: 10
+  weight_decay: 1.0e-05
+eval:
+  n_seeds: 5
+  recall_threshold: 0.9
+baselines:
+  rf:
+    n_estimators: 200
+    max_depth: null
+    n_jobs: -1
+  xgb:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    n_jobs: -1
+  lstm:
+    hidden_size: 256
+    num_layers: 2
+    dropout: 0.1
+  gru:
+    hidden_size: 256
+    num_layers: 2
+    dropout: 0.1
+  tcn:
+    num_channels:
+    - 64
+    - 128
+    - 256
+    kernel_size: 3
+    dropout: 0.1
