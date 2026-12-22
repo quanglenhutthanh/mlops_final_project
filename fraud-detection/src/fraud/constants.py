@@ -26,6 +26,9 @@ MODEL_COLUMNS = [
 ]
 # Raw numeric inputs. card*/addr* and some id_* are anonymised codes stored as numbers.
 NUMERIC_FEATURES = [c for c in MODEL_COLUMNS if c not in set(CATEGORICAL_FEATURES)]
+# Numbers that are really codes: categories for the linear model, plain numbers for the others.
+NUMERIC_CODE_FEATURES = ["card1", "card2", "card3", "card5", "addr1", "addr2",
+                         "id_13", "id_17", "id_18", "id_19", "id_20"]
 RAW_FEATURES = [TIME_COL, *MODEL_COLUMNS]
 
 # Past-only aggregates per approximate customer (uid) and per card1, computed at ingestion

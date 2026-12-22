@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import logging
 import os
@@ -21,17 +22,23 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier, early_stopping, log_evaluation
 
 from fraud import __version__
 from fraud.config import load_config
-from fraud.constants import AMOUNT_COL, DRIFT_CATEGORICAL, DRIFT_NUMERIC, TARGET
+from fraud.constants import AMOUNT_COL, DRIFT_CATEGORICAL, DRIFT_NUMERIC, TARGET, TIME_COL
 from fraud.data.ingest import dataset_fingerprint, load_raw, time_split
 from fraud.data.validate import validate_transactions
 from fraud.features.builder import FeatureBuilder
-from fraud.models.anomaly import AnomalyScorer
-from fraud.models.ensemble import FraudModel
-from fraud.models.evaluate import choose_thresholds, ranking_metrics, threshold_metrics
+from fraud.features.history import make_uid
+from fraud.models.classical import LightGBMModel, LogisticModel, ModelTable, RandomForestModel
+from fraud.models.ensemble import SERVABLE, SUPERVISED, FraudModel
+from fraud.models.evaluate import (
+    choose_thresholds,
+    comparison_metrics,
+    max_f1_threshold,
+    ranking_metrics,
+    threshold_metrics,
+)
 from fraud.monitoring.drift import build_reference
 
 log = logging.getLogger("fraud.train")
@@ -56,9 +63,22 @@ def measure_latency(model: FraudModel, raw: pd.DataFrame, n: int = 200) -> dict[
     return {"latency_p50_ms": float(np.percentile(times, 50)), "latency_p95_ms": float(np.percentile(times, 95))}
 
 
-def train(cfg: dict) -> tuple[FraudModel, dict]:
-    seed = cfg["model"]["seed"]
-    d = cfg["data"]
+def build_candidate(name: str, model_cfg: dict):
+    """Untrained supervised model. PyTorch is imported only when a neural model is requested."""
+    seed = model_cfg["seed"]
+    if name in ("mlp", "gru"):
+        from fraud.models.deep import GRUModel, MLPModel
+        return {"mlp": MLPModel, "gru": GRUModel}[name](model_cfg[name], model_cfg["deep_training"], seed)
+    return {"lr": LogisticModel, "random_forest": RandomForestModel,
+            "lightgbm": LightGBMModel}[name](model_cfg[name], seed)
+
+
+def train(cfg: dict) -> tuple[FraudModel, dict[str, np.ndarray]]:
+    """Train every candidate; return the winner and the validation/test scores of all of them."""
+    mc, d, dec = cfg["model"], cfg["data"], cfg["decision"]
+    unknown = set(mc["candidates"]) - set(SUPERVISED)
+    if unknown or not mc["candidates"]:
+        raise ValueError(f"model.candidates must be a non-empty subset of {SUPERVISED}, got {mc['candidates']}")
     df = load_raw(d["raw_dir"], d["transaction_file"], d.get("identity_file"), d.get("sample_rows"))
 
     report = validate_transactions(df)
@@ -68,57 +88,64 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
         raise ValueError(f"Data validation failed: {report.errors}")
 
     parts = time_split(df, cfg["split"]["train_frac"], cfg["split"]["val_frac"])
-    train_df, val, test = (parts[k] for k in ("train", "val", "test"))
     for name, part in parts.items():
         if part[TARGET].nunique() < 2:
             raise ValueError(f"split '{name}' has a single class; need more data")
-    log.info("split sizes: %s", {k: len(v) for k, v in parts.items()})
+    rows = {k: len(v) for k, v in parts.items()}
+    log.info("split sizes: %s", rows)
+    fingerprint, fraud_rate = dataset_fingerprint(df), float(df[TARGET].mean())
 
     # ---- features (fit on the training window only)
-    builder = FeatureBuilder().fit(train_df)
-    X_train, X_val = builder.transform(train_df), builder.transform(val)
+    builder = FeatureBuilder(seed=mc["seed"]).fit(parts["train"])
+    bounds = np.cumsum([0, *rows.values()])
+    table = ModelTable(X=builder.transform(df), y=df[TARGET].to_numpy().astype("int64"), dt=df[TIME_COL].to_numpy(),
+                       uid=make_uid(df).to_numpy(dtype="object"),
+                       splits={k: slice(int(a), int(b)) for k, a, b in zip(rows, bounds, bounds[1:], strict=False)})
+    val, latency_rows = parts["val"].copy(), parts["test"].head(200).copy()
+    del df, parts  # over 1 GB of raw columns that training no longer needs
+    gc.collect()
 
-    # ---- gradient boosted trees, no class weighting
-    g = dict(cfg["model"]["gbm"])
-    stop_rounds = g.pop("early_stopping_rounds")
-    # metric in the constructor (not eval_metric): the default logloss would also trigger early stopping.
-    gbm = LGBMClassifier(**g, metric="average_precision", random_state=seed, verbose=-1)
-    gbm.fit(X_train, train_df[TARGET], eval_set=[(X_val, val[TARGET])],
-            callbacks=[early_stopping(stop_rounds, verbose=False), log_evaluation(0)])
-    log.info("lightgbm: %d trees", gbm.best_iteration_)
+    # ---- supervised candidates, one at a time; only the best so far (validation PR-AUC) stays in memory
+    scores: dict[str, dict[str, np.ndarray]] = {}
+    training_info: dict[str, dict] = {}
+    best_pr_auc, winner, champion = -1.0, None, ""
+    for name in mc["candidates"]:
+        start = time.perf_counter()
+        candidate = build_candidate(name, mc)
+        scores[name] = candidate.fit_score(table)
+        training_info[name] = {**candidate.info, "seconds": round(time.perf_counter() - start, 1)}
+        pr_auc = ranking_metrics(table.target("val"), scores[name]["val"])["pr_auc"]
+        log.info("%s: val PR-AUC %.4f %s", name, pr_auc, training_info[name])
+        if pr_auc > best_pr_auc:
+            best_pr_auc, winner, champion = pr_auc, candidate, name
+        del candidate
+        gc.collect()
 
-    # ---- unsupervised detectors on legitimate traffic only
-    a = cfg["model"]
-    anomaly = AnomalyScorer(iforest_params=a["isolation_forest"], hidden_layers=a["autoencoder"]["hidden_layers"],
-                            ae_max_iter=a["autoencoder"]["max_iter"], max_rows=a["anomaly_max_rows"], seed=seed)
-    anomaly.fit(X_train[train_df[TARGET].to_numpy() == 0])
+    # ---- evaluation: six metrics per model, F1 threshold from validation
+    y = {split: table.target(split) for split in ("val", "test")}
+    comparison, metrics = {}, {}
+    for name, s in scores.items():
+        threshold = max_f1_threshold(y["val"], s["val"])
+        comparison[name] = {"f1_threshold": threshold,
+                            **{split: comparison_metrics(y[split], s[split], threshold) for split in y}}
+        for split in y:
+            metrics |= {f"{split}_{name}_{k}": v for k, v in comparison[name][split].items()}
+    for split in y:
+        metrics[f"{split}_baseline_pr_auc"] = float(y[split].mean())  # PR-AUC of a random scorer
+    metrics |= {f"test_champion_{k}": v for k, v in comparison[champion]["test"].items()}
 
-    # ---- evaluation; thresholds on val
-    model = FraudModel(builder=builder, gbm=gbm, anomaly=anomaly)
-    val_scores = model.candidate_scores(val)
-    test_scores = model.candidate_scores(test)
-    metrics: dict[str, float] = {}
-    for name in val_scores:
-        for split, scores, part in (("val", val_scores, val), ("test", test_scores, test)):
-            for k, v in ranking_metrics(part[TARGET].to_numpy(), scores[name]).items():
-                metrics[f"{split}_{name}_{k}"] = v
-    dec = cfg["decision"]
-    thresholds = choose_thresholds(val[TARGET].to_numpy(), val_scores[model.mode], val[AMOUNT_COL].to_numpy(),
+    # ---- decision thresholds of the winner, chosen by cost on validation
+    model = FraudModel(builder=builder, estimator=winner, mode=champion)
+    thresholds = choose_thresholds(y["val"], scores[champion]["val"], val[AMOUNT_COL].to_numpy(),
                                    dec["review_cost"], dec["fn_cost_multiplier"], dec["block_min_precision"],
                                    dec.get("max_flag_rate", 0.5))
     model.review_threshold = thresholds["review_threshold"]
     model.block_threshold = thresholds["block_threshold"]
+    for name, threshold in (("review", model.review_threshold), ("block", model.block_threshold)):
+        at = threshold_metrics(y["test"], scores[champion]["test"], threshold)
+        metrics |= {f"test_{name}_{k}": float(v) for k, v in at.items()}
+    metrics |= measure_latency(model, latency_rows)
 
-    y_test, s_test = test[TARGET].to_numpy(), test_scores[model.mode]
-    for k, v in threshold_metrics(y_test, s_test, model.review_threshold).items():
-        metrics[f"test_review_{k}"] = float(v)
-    for k, v in threshold_metrics(y_test, s_test, model.block_threshold).items():
-        metrics[f"test_block_{k}"] = float(v)
-    for k in ("pr_auc", "roc_auc", "recall_at_1pct_fpr"):
-        metrics[f"test_champion_{k}"] = metrics[f"test_{model.mode}_{k}"]
-    metrics.update(measure_latency(model, test))
-
-    fingerprint = dataset_fingerprint(df)
     model.version = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{fingerprint[:6]}"
     model.metadata = {
         "version": model.version,
@@ -126,19 +153,20 @@ def train(cfg: dict) -> tuple[FraudModel, dict]:
         "trained_at": datetime.now(UTC).isoformat(),
         "git_sha": _git_sha(),
         "dataset_fingerprint": fingerprint,
-        "rows": {k: len(v) for k, v in parts.items()},
-        "fraud_rate": float(df[TARGET].mean()),
-        "champion": model.mode,
-        "best_iteration": int(gbm.best_iteration_ or g["n_estimators"]),
+        "rows": rows,
+        "fraud_rate": fraud_rate,
+        "champion": champion,
+        "model_comparison": comparison,
+        "training_info": training_info,
         "thresholds": thresholds,
         "metrics": metrics,
         "features": builder.feature_names_,
         "data_quality": report.to_dict(),
+        # Reference for drift monitoring = most recent labelled window the model did not train on.
+        "drift_reference": build_reference(val, scores[champion]["val"], DRIFT_NUMERIC, DRIFT_CATEGORICAL),
     }
-    # Reference for drift monitoring = most recent labelled window the model did not train on.
-    model.metadata["drift_reference"] = build_reference(val, val_scores[model.mode], DRIFT_NUMERIC,
-                                                        DRIFT_CATEGORICAL)
-    return model, cfg
+    flat = {f"{split}_{name}": s[split].astype("float32") for name, s in scores.items() for split in s}
+    return model, {"y_val": y["val"], "y_test": y["test"], **flat}
 
 
 def check_gates(metrics: dict, gates: dict) -> list[str]:
@@ -204,13 +232,15 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     cfg = load_config(args.config, args.set)
-    model, cfg = train(cfg)
+    model, scores = train(cfg)
     m = model.metadata["metrics"]
     failures = check_gates(m, cfg["quality_gates"])
+    if model.mode not in SERVABLE:
+        failures.append(f"the winner {model.mode!r} cannot be served by the API (servable: {SERVABLE})")
     model.metadata["quality_gates"] = {"passed": not failures, "failures": failures}
 
     summary = {k: round(m[k], 4) for k in sorted(m) if k.startswith("test_") and k.endswith(("pr_auc", "roc_auc"))}
-    log.info("test metrics: %s", json.dumps(summary))
+    log.info("champion: %s | test metrics: %s", model.mode, json.dumps(summary))
     log.info("review@%.4f: precision=%.3f recall=%.3f | p95 latency=%.1fms", model.review_threshold,
              m["test_review_precision"], m["test_review_recall"], m["latency_p95_ms"])
 
@@ -219,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     if blocked:
         out_dir = out_dir.parent / "rejected"  # never overwrite the serving model with a failing one
     save_artifacts(model, out_dir)
+    np.savez_compressed(out_dir / "candidate_scores.npz", **scores)  # curves and error analysis without retraining
     if not args.no_mlflow:
         log_to_mlflow(model, cfg, out_dir, failures)
     if failures:

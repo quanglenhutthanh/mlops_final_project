@@ -11,7 +11,15 @@ split:                                # chronological split, never random (avoid
 
 model:
   seed: 42
-  gbm:
+  candidates: [lr, random_forest, lightgbm, mlp, gru]  # best validation PR-AUC is served; mlp/gru need PyTorch
+  lr:
+    C: 1.0
+    max_iter: 2000
+  random_forest:                      # fixed, not tuned
+    n_estimators: 300
+    min_samples_leaf: 5
+    max_features: sqrt
+  lightgbm:                           # the only tuned model
     n_estimators: 5000                # upper bound; early stopping picks the actual number
     learning_rate: 0.03
     num_leaves: 255
@@ -21,13 +29,19 @@ model:
     colsample_bytree: 0.4
     reg_lambda: 1.0
     early_stopping_rounds: 100        # on validation PR-AUC
-  isolation_forest:
-    n_estimators: 200
-    max_samples: 2048
-  autoencoder:
-    hidden_layers: [32, 8, 32]
-    max_iter: 30
-  anomaly_max_rows: 100000            # legit rows used to fit the unsupervised models
+  mlp:
+    hidden_layers: [512, 256]
+    dropout: 0.3
+  gru:
+    sequence_length: 10               # this transaction + up to 9 earlier ones of the same customer (uid)
+    hidden: 128
+  deep_training:                      # shared by mlp and gru
+    device: auto                      # mps, cuda or cpu
+    max_epochs: 100
+    patience: 10                      # epochs without a better validation PR-AUC
+    batch_size: 2048
+    learning_rate: 0.001
+    weight_decay: 0.00001
 
 decision:
   review_cost: 5.0                    # USD per manual review of a flagged transaction

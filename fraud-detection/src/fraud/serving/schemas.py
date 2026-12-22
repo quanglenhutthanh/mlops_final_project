@@ -62,7 +62,7 @@ class BatchResponse(BaseModel):
 
 class Explanation(Prediction):
     top_contributions: list[Contribution]
-    note: str = "Contributions come from the gradient-boosting component of the model."
+    note: str = "TreeSHAP contributions of the LightGBM model."
 
 
 class Feedback(BaseModel):
