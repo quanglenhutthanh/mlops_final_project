@@ -1,0 +1,10 @@
+[     2s] 590,540 dòng | train 413,378 | val 59,053 | test 118,109
+[     2s] TransactionID và split trùng từng dòng với kaggle263_causal.parquet
+[     6s] raw431: 431 cột feature (đúng dự kiến)
+[    14s] ghi raw431.parquet (89 MB) rồi raw431.meta.json; cat_cols 31, fraud {'train': 0.03516878014795175, 'val': 0.03490085177721708, 'test': 0.034408893479751755}
+[    21s] time/amount/past features (590540, 24) sau 7s
+[    22s] TIME_AMT 5 cột, UID_PAST 19 cột
+[    41s] VReducer (fit trên 70% train): giữ 196/339 cột V
+[    45s] !! combo4_330: 325 cột feature, KHÁC số dự kiến 330 (giữ số thực tế, không ép)
+[    50s] ghi combo4_330.parquet (95 MB) rồi combo4_330.meta.json; cat_cols 31, fraud {'train': 0.03516878014795175, 'val': 0.03490085177721708, 'test': 0.034408893479751755}
+[    50s] xong
