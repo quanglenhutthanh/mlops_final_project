@@ -25,7 +25,7 @@ Dataset chính: **IEEE-CIS Fraud Detection** (Kaggle, 590.540 giao dịch huấn
 flowchart LR
     K[(IEEE-CIS CSV)] --> V[Kiểm tra chất lượng dữ liệu]
     V --> F[Feature engineering]
-    F --> T[Huấn luyện: LightGBM + Isolation Forest + Autoencoder + stacking]
+    F --> T[Huấn luyện năm mô hình: LR, Random Forest,<br/>LightGBM, MLP, GRU; giữ mô hình tốt nhất]
     T --> G{Quality gates}
     G -- đạt --> A[(artifacts/model)]
     T --> M[MLflow: tracking + registry]
@@ -97,7 +97,7 @@ curl -X POST http://localhost:8000/predict -H 'Content-Type: application/json' -
  "model_version": "20261213-074216-b6b788", "latency_ms": 31.2}
 ```
 
-Giá trị trong ví dụ chỉ minh họa định dạng. Tài liệu đầy đủ: [docs/05_api.md](docs/05_api.md).
+Giá trị trong ví dụ chỉ minh họa định dạng. Ví dụ gửi ít trường cho gọn; muốn đạt chất lượng như bảng kết quả, bên gọi phải gửi đủ cột IEEE-CIS và 19 trường lịch sử thẻ. Tài liệu đầy đủ: [docs/05_api.md](docs/05_api.md).
 
 ## Cấu trúc thư mục
 
@@ -105,8 +105,10 @@ Giá trị trong ví dụ chỉ minh họa định dạng. Tài liệu đầy đ
 configs/config.yaml          cấu hình trung tâm (split, model, ngưỡng, quality gates)
 src/fraud/
   data/                      ingest.py, validate.py, synthetic.py
-  features/builder.py        feature engineering dùng chung cho train và serve
-  models/                    anomaly.py, ensemble.py, evaluate.py, train.py
+  features/builder.py        feature engineering dùng chung cho train và serve (325 đặc trưng)
+  features/history.py        19 đặc trưng lịch sử thẻ, chỉ nhìn quá khứ, tính lúc đọc dữ liệu
+  models/                    classical.py (LR, Random Forest, LightGBM), deep.py (MLP, GRU),
+                             preprocess.py, ensemble.py (FraudModel), evaluate.py, train.py
   serving/                   app.py (FastAPI), schemas.py
   monitoring/                metrics.py (Prometheus), drift.py (PSI)
   responsible/               fairness.py, report.py (fairness + SHAP)
@@ -115,45 +117,66 @@ docker/                      Dockerfile.api, Dockerfile.train
 monitoring/                  cấu hình Prometheus, alert rules, dashboard Grafana
 tests/                       unit, integration, data_quality, model_validation
 .github/workflows/ci.yml     lint, test, smoke train, build image, publish
+notebooks/                   fraud_detection_combo4_end_to_end.ipynb (bản hiện tại), notebook bản cũ
 docs/                        tài liệu thiết kế và vận hành
 ```
 
 ## Kết quả
 
-Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261213-083558-70c978`. Tập test là 20% cuối theo thời gian (118.108 giao dịch, 4.064 ca gian lận). Mọi con số nằm trong `artifacts/model/metadata.json`.
+Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261222-170205-ece4f2`. Chia theo thời gian 70/10/20; tập test là 20% cuối (118.109 giao dịch, 4.064 ca gian lận). Mọi con số nằm trong `artifacts/model/metadata.json` và được trình bày lại trong [notebook end-to-end](notebooks/fraud_detection_combo4_end_to_end.ipynb).
 
-| Mô hình (tập test theo thời gian) | PR-AUC | ROC-AUC | Recall @ FPR 1% |
+| Mô hình (tập test) | PR-AUC | ROC-AUC | Precision | Recall | F1 | Recall @ FPR 1% |
+|---|---|---|---|---|---|---|
+| Ngẫu nhiên (tỷ lệ gian lận) | 0,0344 | 0,5 | | | | 0,01 |
+| Logistic Regression | 0,4448 | 0,8609 | 0,5059 | 0,3898 | 0,4403 | 0,3642 |
+| Random Forest | 0,4639 | 0,8884 | 0,3646 | 0,4550 | 0,4048 | 0,3703 |
+| **LightGBM (được chọn)** | **0,5706** | **0,9095** | **0,6305** | **0,4887** | **0,5506** | **0,4845** |
+| MLP | 0,4687 | 0,8625 | 0,5455 | 0,4205 | 0,4749 | 0,3959 |
+| GRU | 0,4377 | 0,8578 | 0,5121 | 0,4277 | 0,4661 | 0,3772 |
+
+Precision, Recall và F1 tính tại ngưỡng cho F1 cao nhất trên validation, riêng cho từng mô hình. Mô hình được chọn theo PR-AUC trên validation, không theo test.
+
+**So với bản trước** (54 đặc trưng, số lấy từ README bản đó): Stacking đạt PR-AUC 0,483 và LightGBM 0,479, cùng ROC-AUC 0,892. Bản đó còn có hai mô hình không giám sát với PR-AUC 0,036 và 0,030; chúng đã được thay bằng năm mô hình có giám sát.
+
+**Độ lặp lại.** LR, Random Forest và LightGBM cho điểm giống hệt nhau khi train lại trên cùng máy. MLP và GRU thì không. PR-AUC test qua ba lần train:
+
+| Mô hình | Thí nghiệm pilot | Lần train thứ nhất ở repo này | Lần train sạch (bảng trên) |
 |---|---|---|---|
-| Ngẫu nhiên (baseline = tỷ lệ gian lận) | 0,034 | 0,500 | 0,010 |
-| Isolation Forest | 0,036 | 0,510 | 0,010 |
-| Autoencoder | 0,030 | 0,443 | 0,010 |
-| LightGBM | 0,479 | 0,892 | 0,397 |
-| **Stacking ensemble (được chọn)** | **0,483** | **0,892** | **0,406** |
+| MLP | 0,4615 | 0,4625 | 0,4687 |
+| GRU | 0,3784 | 0,3866 | 0,4377 |
 
-| Chỉ số vận hành của model được chọn (test) | Giá trị |
+Nguyên nhân nghi ngờ là backend GPU của Apple (MPS) không cho kết quả lặp lại; điều này **chưa được kiểm chứng**. GRU đứng cuối ở cả ba lần nên không ảnh hưởng mô hình được chọn.
+
+| Chỉ số vận hành của LightGBM (test) | Giá trị |
 |---|---|
-| Ngưỡng REVIEW 0,460 | precision 16,6%, recall 75,4%, gắn cờ 15,6% giao dịch |
-| Ngưỡng BLOCK 0,994 | precision 85,7%, recall 19,6%, chặn 0,8% giao dịch |
-| Chi phí kỳ vọng so với không có model | 246.486 USD so với 609.934 USD (giảm 59,6%) |
-| Độ trễ suy luận p50 / p95 (máy 2 CPU) | 47,9 ms / 87,9 ms |
+| Ngưỡng REVIEW 0,0006 | precision 18,9%, recall 80,3%, gắn cờ 14,6% giao dịch |
+| Ngưỡng BLOCK 0,3003 | precision 81,2%, recall 37,2%, chặn 1,6% giao dịch |
+| Chi phí kỳ vọng so với không có model | 208.220 USD so với 609.934 USD (giảm 65,9%) |
+| Độ trễ suy luận p50 / p95 (Apple M3, trong tiến trình) | 4,8 ms / 5,1 ms |
 | Quality gates (PR-AUC ≥ 0,40, ROC-AUC ≥ 0,85, p95 ≤ 100 ms) | Đạt |
 
-Bốn điều các con số này nói lên:
+Năm điều các con số này nói lên:
 
-1. **Hai mô hình không giám sát gần như không phân biệt được gian lận** trên bộ đặc trưng này (ROC-AUC 0,51 và 0,44; autoencoder còn dưới mức ngẫu nhiên, tức gian lận trông "bình thường" hơn giao dịch hợp lệ theo sai số tái tạo). Stacking chỉ thêm 0,004 PR-AUC so với riêng LightGBM, đổi lại độ trễ cao hơn. Đây là kết quả âm tính có giá trị báo cáo, không phải lỗi cài đặt.
-2. **Có concept drift thật.** Cùng model, PR-AUC giảm từ 0,574 trên validation xuống 0,483 trên test (ROC-AUC 0,921 xuống 0,892) chỉ sau vài tuần dữ liệu. Precision của BLOCK chọn ở mức 90% trên validation chỉ còn 85,7% trên test.
-3. **Ngưỡng REVIEW bị chặn bởi năng lực kiểm tra.** Tối ưu chi phí thuần túy sẽ gắn cờ khoảng 25% giao dịch; cấu hình `decision.max_flag_rate: 0.15` giới hạn ở 15% với chi phí trên validation tăng khoảng 2–3%. Ở mức này vẫn có 5 trong 6 giao dịch bị gắn cờ là hợp lệ.
-4. **Độ trễ p95 sát ngưỡng 100 ms** trên máy 2 CPU. Nếu máy demo chậm hơn, quality gate độ trễ có thể trượt; phương án là phục vụ riêng LightGBM (bỏ qua hai mô hình bất thường) hoặc nới `quality_gates.max_p95_latency_ms`.
+1. **LightGBM dẫn đầu cả sáu metric**, hơn mô hình thứ hai khoảng 0,10 PR-AUC. Tuy vậy chỉ LightGBM được tinh chỉnh siêu tham số, nên bảng này có lợi cho nó. MLP và Random Forest quá sát nhau để kết luận mô hình nào hơn.
+2. **Chất lượng giảm rõ từ validation sang test:** PR-AUC từ 0,7191 xuống 0,5706. Một phần do concept drift, một phần do validation đã dùng cho dừng sớm và chọn mô hình nên lạc quan; chưa tách được hai phần. Precision của BLOCK chọn ở mức 90% trên validation chỉ còn 81,2% trên test, tức 350 giao dịch hợp lệ bị chặn.
+3. **Ngưỡng REVIEW 0,0006 là mốc xếp hạng, không phải xác suất.** Đây là điểm chi phí thấp nhất trên validation (gắn cờ 12,3%), nên giới hạn `decision.max_flag_rate: 0.15` không ràng buộc. Trên test, khoảng 4 trong 5 giao dịch bị gắn cờ là hợp lệ.
+4. **Thiếu lịch sử thẻ làm giảm chất lượng mà API không báo.** Khi không gửi 19 trường lịch sử, PR-AUC test giảm từ 0,5706 xuống 0,5072.
+5. **Độ trễ thấp hơn nhiều mục tiêu 100 ms** trên máy đã đo. Chưa đo lại trên máy 2 CPU của bản trước (87,9 ms), nên hai con số không so sánh trực tiếp được.
 
 Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](docs/03_responsible_ai.md).
 
 ## Giới hạn đã biết
 
-1. **Đặc trưng C\*, D\* của IEEE-CIS là số liệu tổng hợp do Vesta tính sẵn.** API giả định bên gọi gửi kèm các giá trị này. Hệ thống thật cần feature store trực tuyến để tính chúng theo thời gian thực; đồ án không xây phần đó.
-2. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
-3. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
-4. **Điểm số chưa được hiệu chỉnh xác suất** (do dùng trọng số lớp). Ngưỡng quyết định được chọn trên tập validation, không nên đọc điểm 0,3 là "30% khả năng gian lận".
-5. **Autoencoder là MLP bottleneck của scikit-learn**, không phải mạng sâu PyTorch, để image phục vụ nhỏ và suy luận nhanh trên CPU.
-6. **Fairness chỉ phân tích trên thuộc tính đại diện** vì dataset không có thuộc tính nhân khẩu học.
-7. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
-8. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.
+1. **Đặc trưng C\*, D\*, V\* của IEEE-CIS là số liệu tổng hợp do Vesta tính sẵn**, và 19 đặc trưng lịch sử thẻ được tính lúc đọc dữ liệu. API giả định bên gọi gửi kèm các giá trị này và không cảnh báo khi thiếu. Hệ thống thật cần feature store trực tuyến; đồ án không xây phần đó.
+2. **Drift của nhóm lịch sử thẻ chưa được giám sát.** `fe_card1_days_since_first` có PSI 5,46 giữa train và test, trong khi nó thuộc nhóm đặc trưng quan trọng nhất. `DriftMonitor` chỉ theo dõi bảy đặc trưng khác và điểm số.
+3. **Chênh lệch công bằng:** cả sáu thuộc tính đại diện vượt quy ước của đồ án. Dataset không có thuộc tính nhân khẩu học nên không kết luận được gì hơn.
+4. **Chỉ LightGBM được tinh chỉnh**; một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng.
+5. **API chỉ phục vụ LR, Random Forest hoặc LightGBM.** Image API không có PyTorch và GRU cần kho lịch sử giao dịch. Nếu MLP hoặc GRU thắng, lệnh train báo lỗi và lưu model vào `artifacts/rejected`. `/explain` chỉ hoạt động với LightGBM, mô hình khác trả 501.
+6. **Điểm số chưa được hiệu chỉnh xác suất**, không nên đọc điểm 0,3 là "30% khả năng gian lận".
+7. **Chưa kiểm tra trên phiên bản thư viện ghim.** Kết quả chạy bằng Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0 và PyTorch 2.4.1; các file `requirements*.txt` ghim bản mới hơn. Docker image của bản này cũng chưa được build thử.
+8. **Workflow CI mẫu sẽ trượt bước lint**: `ruff check .` báo lỗi có sẵn trong notebook cũ `fraud_detection_end_to_end.ipynb`; `src`, `tests`, `scripts` và notebook mới thì sạch. Độ phủ kiểm thử của bản này chưa được đo.
+9. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
+10. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
+11. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
+12. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
+13. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.

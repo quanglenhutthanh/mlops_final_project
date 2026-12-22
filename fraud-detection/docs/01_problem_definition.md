@@ -17,7 +17,7 @@ Dữ liệu IEEE-CIS (do Vesta cung cấp) có khoảng 3,5% giao dịch gian l�
 
 | Thách thức | Cách hệ thống xử lý |
 |---|---|
-| Mất cân bằng lớp cực đoan | Trọng số lớp trong LightGBM, đánh giá bằng PR-AUC và recall tại FPR cố định, ngưỡng chọn theo chi phí; thêm mô hình không giám sát học trên giao dịch hợp lệ |
+| Mất cân bằng lớp cực đoan | Không dùng trọng số lớp hay lấy mẫu lại; đánh giá và dừng sớm theo PR-AUC, thêm recall tại FPR cố định, ngưỡng quyết định chọn theo chi phí |
 | Xử lý thời gian thực | REST API đồng bộ, một đối tượng model duy nhất từ dữ liệu thô đến quyết định, đo độ trễ p95 trong quality gate và trên Prometheus |
 | Concept drift | Chia dữ liệu theo thời gian, giám sát PSI của đầu vào và điểm số, theo dõi precision/recall trực tuyến qua nhãn phản hồi, cảnh báo tự động |
 
@@ -69,33 +69,33 @@ Dữ liệu IEEE-CIS (do Vesta cung cấp) có khoảng 3,5% giao dịch gian l�
 
 | Mục tiêu | Kết quả | Đạt? |
 |---|---|---|
-| Giảm chi phí ít nhất 30% | Giảm 59,6% | Đạt |
-| Tỷ lệ gắn cờ dưới 20% | 15,6% | Đạt (nhờ ràng buộc `max_flag_rate`) |
-| Precision BLOCK từ 90% | 90% trên validation, 85,7% trên test | **Không đạt trên test** do drift |
-| p95 dưới 100 ms | 87,9 ms trên máy 2 CPU | Đạt, sát ngưỡng |
-| PR-AUC từ 0,40 | 0,483 | Đạt |
-| ROC-AUC từ 0,85 | 0,892 | Đạt |
+| Giảm chi phí ít nhất 30% | Giảm 65,9% | Đạt |
+| Tỷ lệ gắn cờ dưới 20% | 14,6% | Đạt |
+| Precision BLOCK từ 90% | 90,0% trên validation, 81,2% trên test | **Không đạt trên test** |
+| p95 dưới 100 ms | 5,1 ms trên Apple M3, đo trong tiến trình | Đạt trên máy này; chưa đo trên máy yếu hơn |
+| PR-AUC từ 0,40 | 0,5706 | Đạt |
+| ROC-AUC từ 0,85 | 0,9095 | Đạt |
 
-Các ngưỡng PR-AUC 0,40 và ROC-AUC 0,85 được đặt trước khi có kết quả thật và model vượt chúng với biên vừa phải, nên được giữ nguyên. Mục tiêu precision BLOCK không giữ được ngoài tập validation; cách xử lý là chọn ngưỡng BLOCK với biên an toàn (ví dụ yêu cầu 95% trên validation) hoặc chọn lại ngưỡng định kỳ trên dữ liệu mới nhất.
+Các ngưỡng PR-AUC 0,40 và ROC-AUC 0,85 được đặt từ bản đầu của đồ án và giữ nguyên khi đổi bộ đặc trưng. Mục tiêu precision BLOCK không giữ được ngoài tập validation; cách xử lý là chọn ngưỡng BLOCK với biên an toàn (ví dụ yêu cầu 95% trên validation) hoặc chọn lại ngưỡng định kỳ trên dữ liệu mới nhất.
 
-Các giả định chi phí (5 USD cho một lần kiểm tra thủ công, gian lận lọt mất đúng giá trị giao dịch) là giả định của nhóm, đặt trong `configs/config.yaml` mục `decision`. Ngưỡng REVIEW phụ thuộc trực tiếp vào hai con số này. Với hai giả định đó, tối ưu chi phí thuần túy sẽ gắn cờ khoảng một phần tư số giao dịch, vượt năng lực kiểm tra thủ công thực tế; vì vậy có thêm ràng buộc `max_flag_rate: 0.15`. Đường chi phí gần như phẳng trong khoảng 15–25% nên ràng buộc này làm chi phí trên validation chỉ tăng khoảng 2–3%.
+Các giả định chi phí (5 USD cho một lần kiểm tra thủ công, gian lận lọt mất đúng giá trị giao dịch) là giả định của nhóm, đặt trong `configs/config.yaml` mục `decision`. Ngưỡng REVIEW phụ thuộc trực tiếp vào hai con số này. Với hai giả định đó, chi phí trên validation thấp nhất khi gắn cờ 12,3% giao dịch (73.746 USD so với 356.582 USD khi không có model). Ràng buộc năng lực kiểm tra `max_flag_rate: 0.15` vẫn được giữ nhưng hiện không ràng buộc.
 
 ## 5. Phạm vi và ràng buộc
 
 **Trong phạm vi**
 
-- Giao dịch thẻ trực tuyến theo schema IEEE-CIS; dùng 45 cột thô (số tiền, mã thẻ, địa chỉ, email, C1 đến C14, bảy cột D, M1 đến M9, loại thiết bị).
+- Giao dịch thẻ trực tuyến theo schema IEEE-CIS; đọc 431 cột (giao dịch, C, D, M, V và identity), giữ 288 cột thô và thêm 37 đặc trưng tự tạo, tổng cộng 325 đặc trưng.
 - Huấn luyện theo lô, phục vụ trực tuyến, giám sát, cảnh báo, phân tích Responsible AI.
 
 **Ngoài phạm vi**
 
-- Tính đặc trưng tổng hợp theo thời gian thực (feature store), streaming bằng Kafka.
+- Tính đặc trưng tổng hợp và lịch sử thẻ theo thời gian thực (feature store), streaming bằng Kafka. Bên gọi phải gửi kèm các giá trị này.
 - Tự động huấn luyện lại khi có cảnh báo drift (hiện là quy trình thủ công trong hướng dẫn vận hành).
-- 339 cột V của Vesta: bỏ để payload API ở mức hợp lý; đánh đổi là mất một phần độ chính xác.
+- Phục vụ MLP hoặc GRU qua API: hai mô hình này chỉ dùng để so sánh.
 - Quản lý hàng đợi kiểm tra thủ công, giao diện cho chuyên viên.
 
 **Ràng buộc**
 
 - Dữ liệu đã ẩn danh, không có thuộc tính nhân khẩu học, nên phân tích công bằng chỉ làm được trên thuộc tính đại diện.
 - Nhãn gian lận ngoài đời đến trễ (chargeback), nên chỉ số trực tuyến luôn chậm hơn thực tế.
-- Chạy trên máy cá nhân, CPU, không GPU.
+- Chạy trên máy cá nhân. API phục vụ bằng CPU; MLP và GRU dùng GPU khi có (kết quả hiện tại dùng MPS của Apple M3), không có thì train bằng CPU.
