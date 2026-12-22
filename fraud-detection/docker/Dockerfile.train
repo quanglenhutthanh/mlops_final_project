@@ -1,0 +1,18 @@
+# Training / tooling image: also used for the MLflow server and the stream simulator,
+# so the MLflow client and server versions always match.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src MPLCONFIGDIR=/tmp/matplotlib
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 git curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt requirements-train.txt ./
+RUN pip install --no-cache-dir -r requirements-train.txt
+
+COPY src ./src
+COPY configs ./configs
+COPY scripts ./scripts
+
+CMD ["python", "-m", "fraud.models.train"]

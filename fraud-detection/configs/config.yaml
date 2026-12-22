@@ -1,0 +1,54 @@
+# Central configuration. Every value can be overridden with --set key.sub=value in train.py
+data:
+  raw_dir: data/raw
+  transaction_file: train_transaction.csv
+  identity_file: train_identity.csv   # optional; only DeviceType is used
+  sample_rows: null                   # e.g. 100000 for a quick run
+
+split:                                # chronological split, never random (avoids leakage)
+  train_frac: 0.6
+  val_frac: 0.2                       # split again 50/50: meta-learner fit / selection + thresholds
+
+model:
+  seed: 42
+  gbm:
+    n_estimators: 5000                # upper bound; early stopping picks the actual number
+    learning_rate: 0.03
+    num_leaves: 127
+    min_child_samples: 100
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.5
+    reg_lambda: 1.0
+    early_stopping_rounds: 100
+  isolation_forest:
+    n_estimators: 200
+    max_samples: 2048
+  autoencoder:
+    hidden_layers: [32, 8, 32]
+    max_iter: 30
+  anomaly_max_rows: 100000            # legit rows used to fit the unsupervised models
+
+decision:
+  review_cost: 5.0                    # USD per manual review of a flagged transaction
+  fn_cost_multiplier: 1.0             # missed fraud costs amount * multiplier (chargeback)
+  block_min_precision: 0.90           # auto-block only when precision >= this on validation
+  max_flag_rate: 0.15                 # review-team capacity: at most this share of traffic may be flagged
+
+quality_gates:                        # training fails (exit 1) when the champion is below these
+  min_pr_auc: 0.40
+  min_roc_auc: 0.85
+  max_p95_latency_ms: 100
+
+monitoring:
+  drift_window: 1000
+  drift_min_samples: 200
+  drift_update_every: 100
+
+artifacts:
+  model_dir: artifacts/model
+  report_dir: reports
+
+mlflow:
+  experiment: fraud-detection
+  registered_model: fraud-detector
