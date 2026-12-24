@@ -1,0 +1,80 @@
+ổ trống MB trước: 2966
+2026-12-22 23:40:55,141 INFO fraud.data.ingest: Loaded 590540 rows, 453 columns from data/raw/train_transaction.csv
+2026-12-22 23:40:56,158 WARNING fraud.train: data quality: columns with > 95% missing: ['id_07', 'id_08', 'id_21', 'id_22', 'id_23', 'id_24', 'id_25', 'id_26', 'id_27']
+2026-12-22 23:40:56,886 INFO fraud.train: split sizes: {'train': 413378, 'val': 59053, 'test': 118109}
+2026-12-22 23:41:56,988 INFO fraud.train: lr: val PR-AUC 0.5149 {'device': 'cpu', 'inputs': 460, 'iterations': 164, 'converged': True, 'seconds': 38.1}
+2026-12-22 23:45:46,784 INFO fraud.train: random_forest: val PR-AUC 0.5965 {'device': 'cpu', 'trees': 300, 'seconds': 229.7}
+2026-12-22 23:54:30,452 INFO fraud.train: lightgbm: val PR-AUC 0.7191 {'device': 'cpu', 'trees': 3331, 'seconds': 523.6}
+2026-12-22 23:54:52,939 INFO fraud.train: MLPModel epoch 1: val PR-AUC 0.5324
+2026-12-22 23:54:57,575 INFO fraud.train: MLPModel epoch 2: val PR-AUC 0.5537
+2026-12-22 23:55:01,505 INFO fraud.train: MLPModel epoch 3: val PR-AUC 0.5597
+2026-12-22 23:55:05,574 INFO fraud.train: MLPModel epoch 4: val PR-AUC 0.5604
+2026-12-22 23:55:09,968 INFO fraud.train: MLPModel epoch 5: val PR-AUC 0.5668
+2026-12-22 23:55:14,039 INFO fraud.train: MLPModel epoch 6: val PR-AUC 0.5736
+2026-12-22 23:55:17,795 INFO fraud.train: MLPModel epoch 7: val PR-AUC 0.5810
+2026-12-22 23:55:21,555 INFO fraud.train: MLPModel epoch 8: val PR-AUC 0.5794
+2026-12-22 23:55:25,288 INFO fraud.train: MLPModel epoch 9: val PR-AUC 0.5665
+2026-12-22 23:55:29,021 INFO fraud.train: MLPModel epoch 10: val PR-AUC 0.5740
+2026-12-22 23:55:32,740 INFO fraud.train: MLPModel epoch 11: val PR-AUC 0.5725
+2026-12-22 23:55:36,463 INFO fraud.train: MLPModel epoch 12: val PR-AUC 0.5916
+2026-12-22 23:55:40,145 INFO fraud.train: MLPModel epoch 13: val PR-AUC 0.5744
+2026-12-22 23:55:43,829 INFO fraud.train: MLPModel epoch 14: val PR-AUC 0.5770
+2026-12-22 23:55:47,483 INFO fraud.train: MLPModel epoch 15: val PR-AUC 0.5685
+2026-12-22 23:55:51,171 INFO fraud.train: MLPModel epoch 16: val PR-AUC 0.5838
+2026-12-22 23:55:54,775 INFO fraud.train: MLPModel epoch 17: val PR-AUC 0.5776
+2026-12-22 23:55:58,350 INFO fraud.train: MLPModel epoch 18: val PR-AUC 0.5751
+2026-12-22 23:56:01,997 INFO fraud.train: MLPModel epoch 19: val PR-AUC 0.5755
+2026-12-22 23:56:05,633 INFO fraud.train: MLPModel epoch 20: val PR-AUC 0.5795
+2026-12-22 23:56:09,271 INFO fraud.train: MLPModel epoch 21: val PR-AUC 0.5738
+2026-12-22 23:56:13,009 INFO fraud.train: MLPModel epoch 22: val PR-AUC 0.5785
+2026-12-22 23:56:13,981 INFO fraud.train: mlp: val PR-AUC 0.5916 {'device': 'mps', 'best_epoch': 12, 'epochs': 22, 'parameters': 422001, 'seconds': 103.4}
+2026-12-22 23:56:55,866 INFO fraud.train: GRUModel epoch 1: val PR-AUC 0.5208
+2026-12-22 23:57:24,736 INFO fraud.train: GRUModel epoch 2: val PR-AUC 0.5399
+2026-12-22 23:57:54,104 INFO fraud.train: GRUModel epoch 3: val PR-AUC 0.5643
+2026-12-22 23:58:20,519 INFO fraud.train: GRUModel epoch 4: val PR-AUC 0.5427
+2026-12-22 23:58:45,791 INFO fraud.train: GRUModel epoch 5: val PR-AUC 0.5478
+2026-12-22 23:59:10,716 INFO fraud.train: GRUModel epoch 6: val PR-AUC 0.5417
+2026-12-22 23:59:39,387 INFO fraud.train: GRUModel epoch 7: val PR-AUC 0.5558
+2026-12-23 00:00:03,745 INFO fraud.train: GRUModel epoch 8: val PR-AUC 0.5487
+2026-12-23 00:00:26,256 INFO fraud.train: GRUModel epoch 9: val PR-AUC 0.5492
+2026-12-23 00:00:52,782 INFO fraud.train: GRUModel epoch 10: val PR-AUC 0.5496
+2026-12-23 00:01:15,850 INFO fraud.train: GRUModel epoch 11: val PR-AUC 0.5529
+2026-12-23 00:01:37,453 INFO fraud.train: GRUModel epoch 12: val PR-AUC 0.5469
+2026-12-23 00:01:59,358 INFO fraud.train: GRUModel epoch 13: val PR-AUC 0.5508
+2026-12-23 00:02:04,111 INFO fraud.train: gru: val PR-AUC 0.5643 {'device': 'mps', 'best_epoch': 3, 'epochs': 13, 'parameters': 184817, 'seconds': 350.0}
+2026-12-23 00:02:05,910 INFO fraud.train: champion: lightgbm | test metrics: {"test_baseline_pr_auc": 0.0344, "test_champion_pr_auc": 0.5706, "test_champion_roc_auc": 0.9095, "test_gru_pr_auc": 0.4377, "test_gru_roc_auc": 0.8578, "test_lightgbm_pr_auc": 0.5706, "test_lightgbm_roc_auc": 0.9095, "test_lr_pr_auc": 0.4448, "test_lr_roc_auc": 0.8609, "test_mlp_pr_auc": 0.4687, "test_mlp_roc_auc": 0.8625, "test_random_forest_pr_auc": 0.4639, "test_random_forest_roc_auc": 0.8884}
+2026-12-23 00:02:05,910 INFO fraud.train: review@0.0006: precision=0.189 recall=0.803 | p95 latency=5.1ms
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in PromptModelConfig has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_api" in Guidelines has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_api" in ExpectationsGuidelines has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+2026/12/23 00:02:10 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /Users/quang/Documents/1. Work/4. MLOps/.venv/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+2026-12-23 00:02:11,518 INFO fraud.train: registered fraud-detector v2 with alias 'champion'
+2026-12-23 00:02:11,523 INFO fraud.train: model 20261222-170205-ece4f2 saved to artifacts/model
+     1306.34 real      3616.97 user       380.69 sys
+          4710006784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5025885  page reclaims
+                5364  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  37  messages received
+                   0  signals received
+                5742  voluntary context switches
+            62291345  involuntary context switches
+      12095017855733  instructions retired
+       7634884742715  cycles elapsed
+         10139849472  peak memory footprint
+exit=0 ổ trống thấp nhất MB: 2885
