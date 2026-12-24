@@ -66,10 +66,24 @@
 % Đầu trang: tên mục bên trái, tên bài bên phải, một đường kẻ mảnh
 \newcommand{\tenmuc}{}
 \newcounter{mucso}
-\newcommand{\muc}[1]{%
+% \muc{tên mục}{mô tả}: mở mục mới và sinh một slide chuyển tiếp
+\newcommand{\muc}[2]{%
   \section{#1}%
   \stepcounter{mucso}%
-  \xdef\tenmuc{\arabic{mucso}.\ \unexpanded{#1}}}
+  \xdef\tenmuc{\arabic{mucso}.\ \unexpanded{#1}}%
+  \begin{frame}[plain]
+    \vfill
+    \hspace*{0.6cm}\begin{minipage}{0.85\textwidth}
+      {\color{mo}\Large Phần \arabic{mucso}\par}
+      \vspace{0.25cm}
+      {\huge\bfseries #1\par}
+      \vspace{0.35cm}
+      {\color{ke}\hrule height 0.4pt}
+      \vspace{0.35cm}
+      {\normalsize\color{mo} #2\par}
+    \end{minipage}
+    \vfill
+  \end{frame}}
 \setbeamertemplate{headline}{%
   \leavevmode\vbox{%
     \vskip 0.30cm
@@ -99,8 +113,8 @@
   \vspace{0.5cm}
   {\small\itshape\color{mo} Báo cáo thực nghiệm\par}
   \vspace{0.25cm}
-  {\LARGE\bfseries\color{chinh} Phát hiện gian lận thẻ trên bộ dữ liệu IEEE-CIS:\\[2pt]
-   mô hình final và tái lập TAT-CTGAN\par}
+  {\LARGE\bfseries\color{chinh} Phát hiện gian lận giao dịch thẻ trên bộ dữ liệu IEEE-CIS --\\[2pt]
+   tái lập TAT-CTGAN\par}
   \vspace{0.45cm}
   {\normalsize\bfseries Nguyễn Xuân Trường, Lê Nhựt Thanh Quang, Bùi Đặng Minh Quân, Đỗ Hoàng Tỷ Phú\par}
   \vspace{0.1cm}
@@ -109,7 +123,7 @@
   \vspace{0.3cm}
   {\color{ke}\rule{\linewidth}{0.3pt}\par}
   \vspace{0.2cm}
-  {\small\textbf{Tóm tắt:} Trình bày các thực nghiệm phát hiện giao dịch gian lận trên bộ dữ liệu IEEE-CIS (590.540 giao dịch, 3,50\% gian lận). Mô hình final là LightGBM trên 325 feature (37 feature tự tạo về thời gian, số tiền, tần suất và lịch sử thẻ), được chọn trong năm mô hình có giám sát theo PR-AUC trên validation: PR-AUC 0,571 và ROC-AUC 0,910 trên test, chấm từng giao dịch. Code phụ lục của bài báo TAT-CTGAN chạy nguyên trạng cho ROC-AUC 0,658; sau các điều chỉnh đạt 0,846--0,899, so với 0,982 bài ghi. Mọi kết quả mới chạy một seed.\par}
+  {\small\textbf{Tóm tắt:} Trên bộ dữ liệu IEEE-CIS (590.540 giao dịch, 3,50\% gian lận), LightGBM với 325 feature đạt PR-AUC 0,571 và ROC-AUC 0,910 trên test, cao nhất trong năm mô hình có giám sát. Code của bài báo TAT-CTGAN chạy nguyên trạng cho ROC-AUC 0,658, sau điều chỉnh đạt 0,846--0,899, so với 0,982 bài ghi.\par}
   \vspace{0.2cm}
   {\small\textbf{Từ khóa:} phát hiện gian lận; IEEE-CIS; LightGBM; feature engineering; lịch sử thẻ; CTGAN; Transformer; tái lập thực nghiệm\par}
 \end{frame}
@@ -120,18 +134,17 @@
   {\small
   \begin{tabular}{rp{4.6cm}p{7.6cm}}
     \textbf{1.} & \textbf{Dữ liệu và mất cân bằng lớp} & IEEE-CIS, 3,50\% gian lận, vì sao chọn PR-AUC \\[4pt]
-    \textbf{2.} & \textbf{Thuật toán} & Năm mô hình có giám sát của mô hình final; mô hình thắng trên validation được phục vụ \\[4pt]
-    \textbf{3.} & \textbf{Feature engineering} & Từ 431 cột thô đến 325 feature, 37 feature tự tạo; chỉ học trên train, lịch sử chỉ nhìn quá khứ \\[4pt]
-    \textbf{4.} & \textbf{Setup và kết quả mô hình final} & Cách chia 70/10/20; so sánh năm mô hình; hai ngưỡng quyết định, chi phí, drift \\[4pt]
-    \textbf{5.} & \textbf{Tái lập TAT-CTGAN} & Kiến trúc TAT-CTGAN và cách dựng chuỗi; chạy full pipeline của tác giả \\[4pt]
-    \textbf{6.} & \textbf{Pipeline MLOps} & Từ dữ liệu đến API: cổng kiểm định, MLflow, FastAPI, giám sát, kiểm thử \\[4pt]
-    \textbf{7.} & \textbf{Kết luận} & Kết luận, giới hạn, tài liệu tham khảo \\[4pt]
+    \textbf{2.} & \textbf{Feature engineering} & Từ 431 cột thô đến 325 feature, 37 feature tự tạo; chỉ học trên train, lịch sử chỉ nhìn quá khứ \\[4pt]
+    \textbf{3.} & \textbf{Thực nghiệm mô hình final} & Năm mô hình và cấu hình; cách chia 70/10/20; kết quả trên test; trước và sau feature engineering \\[4pt]
+    \textbf{4.} & \textbf{Tái lập TAT-CTGAN} & Kiến trúc TAT-CTGAN và cách dựng chuỗi; chạy full pipeline của tác giả \\[4pt]
+    \textbf{5.} & \textbf{Pipeline MLOps} & Từ dữ liệu đến API: cổng kiểm định, MLflow, FastAPI, giám sát, kiểm thử \\[4pt]
+    \textbf{6.} & \textbf{Kết luận} & Kết luận, giới hạn, tài liệu tham khảo \\[4pt]
      & \textit{Phụ lục} & Các điều chỉnh sau full pipeline; Stage 1 của bản tái lập; hai phép chẩn đoán T1, T2a \\
   \end{tabular}}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Dữ liệu và mất cân bằng lớp}
+\muc{Dữ liệu và mất cân bằng lớp}{Bộ IEEE-CIS, tỉ lệ gian lận 3,50\%, và vì sao metric chính là PR-AUC}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{IEEE-CIS: 590.540 giao dịch trong 182 ngày, thiếu trung bình 45\% số ô}
   \begin{columns}[T]
@@ -183,33 +196,7 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Thuật toán}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Mô hình final: năm mô hình có giám sát, mô hình thắng trên validation được phục vụ}
-  \begin{table}
-    \caption{Năm mô hình của mô hình final (notebook mô hình final, mục 6).}
-    {\footnotesize
-    \begin{tabular}{p{2.3cm}p{4.6cm}p{6.0cm}}
-      \toprule
-      Mô hình & Cách học & Đầu vào và setup \\
-      \midrule
-      LR & Hồi quy logistic: tổ hợp tuyến tính của đầu vào & One-hot cho cột ít giá trị, số lần xuất hiện cho cột nhiều giá trị, cột số chuẩn hóa kèm cờ thiếu (460 đầu vào); C = 1 \\
-      \addlinespace
-      Random Forest & Trung bình của nhiều cây quyết định train độc lập & 325 feature, điền trung vị; 300 cây, mỗi lá ít nhất 5 mẫu \\
-      \addlinespace
-      LightGBM [3] & Gradient boosting: mỗi cây mới sửa phần sai của các cây trước & 325 feature, giữ nguyên ô thiếu; mô hình duy nhất được tinh chỉnh; dừng sớm ở 3.331 cây \\
-      \addlinespace
-      MLP & Mạng nơ-ron truyền thẳng, hai lớp ẩn 512 và 256 & Cột số chuẩn hóa kèm cờ thiếu, embedding cho cột phân loại; dropout 0,3 \\
-      \addlinespace
-      GRU [8] & Mạng hồi quy đọc chuỗi giao dịch của cùng một khách & Như MLP, trên chuỗi tối đa 10 giao dịch gần nhất của cùng \code{uid}; 128 đơn vị ẩn \\
-      \bottomrule
-    \end{tabular}}
-    \ghichu{Không mô hình nào cân bằng lại lớp khi train. Mô hình có PR-AUC cao nhất trên validation là LightGBM; chỉ mô hình này được phục vụ qua API.}
-  \end{table}
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Feature engineering}
+\muc{Feature engineering}{Từ 431 cột thô đến 325 feature: lọc cột V, 37 feature tự tạo, cách tránh rò rỉ dữ liệu}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Từ 431 cột thô đến 325 feature; ô thiếu được giữ lại như một tín hiệu}
   \begin{columns}[T]
@@ -245,6 +232,39 @@
   \end{columns}
   \vspace{0.15cm}
   \nhanxet{Vì sao giữ ô thiếu.}{Nhóm giao dịch không có thông tin thiết bị gian lận 2,1\%; desktop 6,5\%; mobile 10,2\%. Việc thiếu dữ liệu tự nó mang thông tin.}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Vì sao bỏ bớt cột V: nhiều cột gần như trùng nhau, 1.369 cặp có $|r| > 0{,}9$}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{figure}
+        \includegraphics[height=5.6cm]{figures/tuong-quan-cot-v.png}
+        \caption{Trị tuyệt đối tương quan giữa 339 cột \code{V} (\code{00_eda.ipynb}, mục 6).}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \vspace{0.1cm}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item 339 cột \code{V} chiếm 79\% trong 431 cột; ý nghĩa từng cột bị ẩn danh.
+        \item Các khối đậm màu là những nhóm cột mang gần như cùng một thông tin: 1.369 trên 51.637 cặp có $|r| > 0{,}9$.
+        \item Cách lọc: duyệt từ \code{V1} đến \code{V339}, bỏ cột có $|r| > 0{,}9$ với một cột đã giữ.
+        \item Mô hình final giữ 196 cột, bỏ 143 cột; tương quan chỉ tính trên train.
+      \end{itemize}}
+      \begin{table}
+        {\footnotesize
+        \begin{tabular}{lrrrr}
+          \toprule
+          Ngưỡng $|r|$ & 0,99 & 0,95 & 0,90 & 0,75 \\
+          \midrule
+          Số cột \code{V} còn lại & 298 & 228 & 179 & 98 \\
+          \bottomrule
+        \end{tabular}}
+        \ghichu{Bảng và hình: EDA, mẫu 100.000 dòng trên toàn bộ dữ liệu, nên ngưỡng 0,90 cho 179 cột. Mô hình final lấy mẫu chỉ trong train nên giữ 196 cột.}
+      \end{table}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %------------------------------------------------------------------------
@@ -327,15 +347,33 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Setup và kết quả mô hình final}
+\muc{Thực nghiệm mô hình final}{Năm mô hình và cấu hình, cách chia 70/10/20, kết quả trên test, trước và sau feature engineering}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Năm mô hình có giám sát, chỉ LightGBM được tinh chỉnh}
+  \begin{table}
+    \caption{Năm mô hình của mô hình final (\code{config.yaml}, lần train final).}
+    {\footnotesize
+    \begin{tabular}{p{1.9cm}p{2.4cm}p{3.4cm}p{4.9cm}}
+      \toprule
+      Mô hình & Cách học & Đầu vào & Cấu hình và điểm dừng \\
+      \midrule
+      LR & Hồi quy logistic & One-hot, cột số chuẩn hóa kèm cờ thiếu & C = 1; hội tụ sau 164 vòng \\
+      Random Forest & Nhiều cây độc lập & Ô thiếu điền trung vị & 300 cây; mỗi lá ít nhất 5 mẫu \\
+      LightGBM [3] & Gradient boosting & Giữ nguyên ô thiếu & \code{learning_rate} 0,03; 255 lá; \code{min_child_samples} 100; \code{colsample_bytree} 0,4; \code{subsample} 0,8; \code{reg_lambda} 1,0; dừng ở 3.331 cây \\
+      MLP & Mạng truyền thẳng & Chuẩn hóa kèm cờ thiếu, embedding cột phân loại & Lớp ẩn 512 và 256; dropout 0,3; tốt nhất ở epoch 12, dừng ở 22 \\
+      GRU [8] & Mạng hồi quy trên chuỗi & Như MLP, chuỗi 10 giao dịch của cùng \code{uid} & 128 đơn vị ẩn; tốt nhất ở epoch 3, dừng ở 13 \\
+      \bottomrule
+    \end{tabular}}
+    \ghichu{MLP, GRU: AdamW, learning rate 0,001, batch 2.048. Dừng sớm theo PR-AUC validation; seed 42. LightGBM có PR-AUC validation cao nhất nên được phục vụ qua API.}
+  \end{table}
+\end{frame}
+
+%------------------------------------------------------------------------
 \begin{frame}{Setup: chia 70/10/20 theo thời gian, một tập validation dùng chung, test chỉ để báo cáo}
-  \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
       \begin{table}
         \caption{Cách chia dữ liệu (notebook mô hình final, mục 4).}
         {\footnotesize
-        \begin{tabular}{lrrp{3.3cm}}
+        \begin{tabular}{lrrp{6.2cm}}
           \toprule
           Phần & Số giao dịch & Gian lận & Dùng để \\
           \midrule
@@ -349,30 +387,8 @@
       \begin{itemize}\setlength{\itemsep}{3pt}
         \item Chia theo thời gian, không xáo trộn: tỉ lệ gian lận theo tuần trôi từ 1,85\% đến 5,06\%. Seed 42.
         \item Validation dùng chung cho ba việc để dành thêm dữ liệu cho train; đổi lại số trên validation lạc quan.
-        \item Mô hình chỉ tới API khi qua cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85; độ trễ p95 $\leq$ 100 ms.
+        \item Mô hình chỉ tới API khi qua cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85.
       \end{itemize}}
-    \end{column}
-    \begin{column}{0.38\textwidth}
-      \begin{table}
-        \caption{Cấu hình LightGBM (\code{config.yaml}).}
-        {\small
-        \begin{tabular}{lr}
-          \toprule
-          Tham số & Giá trị \\
-          \midrule
-          \code{learning_rate} & 0,03 \\
-          Số lá & 255 \\
-          \code{min_child_samples} & 100 \\
-          \code{colsample_bytree} & 0,4 \\
-          \code{subsample} & 0,8 \\
-          \code{reg_lambda} & 1,0 \\
-          Số cây tối đa & 5.000 \\
-          \bottomrule
-        \end{tabular}}
-        \ghichu{Dừng sớm sau 100 vòng theo PR-AUC validation, dừng ở 3.331 cây.}
-      \end{table}
-    \end{column}
-  \end{columns}
 \end{frame}
 
 %------------------------------------------------------------------------
@@ -472,7 +488,7 @@
 % \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Tái lập TAT-CTGAN}
+\muc{Tái lập TAT-CTGAN}{Kiến trúc TAT-CTGAN, cách chấm theo thẻ, kết quả chạy full pipeline của tác giả}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{TAT-CTGAN: CTGAN sinh gian lận giả, Transformer đọc chuỗi giao dịch của thẻ}
   \begin{columns}[T]
@@ -623,8 +639,34 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}[fragile]{Log full pipeline, seed 42: TAT-CTGAN dừng sớm ở epoch 11, val AUC tốt nhất 0,640}
+\begin{scriptsize}
+\begin{verbatim}
+INFO MLP + SMOTE ...
+INFO CTGAN + MLP ...
+INFO Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+INFO Built 7647 sequences (5598 skipped, min_seq_len=3). Fraud rate: 0.1656
+INFO LSTM ...
+INFO GRU ...
+INFO Vanilla Transformer ...
+INFO TAT-CTGAN ...
+INFO === Stage 2: Training Time-Aware Transformer ===
+INFO Epoch   1/200  loss=0.6448  val_auc=0.6397
+INFO Epoch  10/200  loss=0.3580  val_auc=0.6099
+INFO Early stopping at epoch 11.
+INFO Training complete. Best val AUC-ROC: 0.6397
+INFO Seed 42 done: {'LR+SMOTE': 0.7849, 'RF+SMOTE': 0.8727, 'XGB+SMOTE': 0.88,
+     'MLP+SMOTE': 0.8279, 'CTGAN+MLP': 0.8386, 'LSTM': 0.8702, 'GRU': 0.8754,
+     'Transformer': 0.7521, 'TAT-CTGAN': 0.6582}
+\end{verbatim}
+\end{scriptsize}
+\ghichu{Trích \code{logs/pipeline_run4_evaluate.log}; dòng cuối được ngắt cho vừa trang.
+  7.850 chuỗi: train đã trộn 251.355 mẫu giả của CTGAN, dùng cho Transformer và TAT-CTGAN.
+  7.647 chuỗi: train thật, dùng cho LSTM và GRU. Số ở dòng cuối là ROC-AUC trên test.}
+\end{frame}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Pipeline MLOps}
+\muc{Pipeline MLOps}{Từ dữ liệu đến API: cổng kiểm định, MLflow, FastAPI, giám sát, kiểm thử}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Pipeline: từ CSV đến API, mô hình chỉ được phục vụ khi qua cổng kiểm định}
   \begin{figure}
@@ -657,7 +699,7 @@
   {\small
   \begin{itemize}\setlength{\itemsep}{3pt}
     \item Một lệnh chạy hết hàng trên. Mô hình có PR-AUC validation cao nhất (LightGBM) được đóng gói cùng \code{FeatureBuilder} đã fit thành một file, nên train và API dùng chung một code feature.
-    \item Cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85; độ trễ p95 $\leq$ 100 ms. Trượt thì lệnh train báo lỗi và mô hình vào \code{artifacts/rejected}, không ghi đè mô hình đang phục vụ.
+    \item Cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85. Trượt thì lệnh train báo lỗi và mô hình vào \code{artifacts/rejected}, không ghi đè mô hình đang phục vụ.
     \item API trả về xác suất và một trong ba quyết định APPROVE, REVIEW, BLOCK theo hai ngưỡng chọn trên validation.
   \end{itemize}}
 \end{frame}
@@ -688,7 +730,7 @@
       {\small
       \textbf{Đã đo}
       \begin{itemize}\setlength{\itemsep}{2pt}
-        \item Mô hình đang lưu qua cả ba cổng: PR-AUC 0,571; ROC-AUC 0,910; p95 5,1 ms.
+        \item Mô hình đang lưu qua cổng kiểm định: PR-AUC 0,571; ROC-AUC 0,910.
         \item \code{/feedback} nhận nhãn xác nhận, từ đó tính recall khi đang chạy.
       \end{itemize}
       \vspace{3pt}
@@ -703,7 +745,7 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Kết luận}
+\muc{Kết luận}{Kết luận, giới hạn, tài liệu tham khảo}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Kết luận}
   \vspace{0.2cm}
