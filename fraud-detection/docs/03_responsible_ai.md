@@ -1,6 +1,6 @@
 # E. Responsible AI
 
-Phần này mô tả phương pháp, kết quả trên IEEE-CIS (model `20261222-170205-ece4f2`, tập test 118.109 giao dịch) và cách đọc chúng. Bảng đầy đủ nằm trong `reports/responsible_ai_report.md`, sinh lại bằng `python -m fraud.responsible.report`.
+Phần này mô tả phương pháp, kết quả trên IEEE-CIS (model `20261222-170205-ece4f2`, tập test 118.109 giao dịch) và cách đọc chúng. Bảng đầy đủ nằm trong `reports/responsible_ai_report.md`, sinh lại bằng `python -m fraud.responsible.report`. Với model này lệnh đó **chưa chạy trọn vẹn lần nào**: phần công bằng ghi xong sau khoảng 3 phút, còn phần SHAP trên 5.000 giao dịch chưa xong sau hơn 18 phút nên đã được dừng. Số SHAP dưới đây tính trên 1.000 giao dịch.
 
 ## 1. Phân tích công bằng và phát hiện thiên lệch
 
@@ -77,9 +77,11 @@ Hệ thống dùng **TreeSHAP** do LightGBM tính trực tiếp (`pred_contrib=T
 | Toàn cục | `reports/shap_importance.png` và `.csv`: trung bình trị tuyệt đối SHAP trên mẫu test | Kỹ sư ML, bộ phận tuân thủ: model dựa vào đâu, có dựa quá nhiều vào thuộc tính đại diện không |
 | Cục bộ | `POST /explain`: top-k đặc trưng đóng góp cho một giao dịch | Chuyên viên điều tra: vì sao giao dịch này bị gắn cờ |
 
-**Hai đoạn dưới còn là số của bản 54 đặc trưng, sẽ được cập nhật.** Kết quả toàn cục trên IEEE-CIS (trung bình trị tuyệt đối SHAP, mẫu 5.000 giao dịch test): `C13` (0,39), `freq_card1` (0,26), `TransactionAmt` (0,23), `C1` (0,22), `M4` (0,20), `C5`, `D4`, `D1`, `card1`, `amt_cents`. Model dựa chủ yếu vào các bộ đếm hành vi (C\*), khoảng thời gian (D\*), danh tính thẻ và số tiền. Các thuộc tính đại diện dùng trong phân tích công bằng (`ProductCD`, `card6`, `DeviceType`) không nằm trong 12 đặc trưng mạnh nhất, nên chênh lệch FPR giữa các nhóm nhiều khả năng đến gián tiếp qua các đặc trưng hành vi tương quan với nhóm, chứ không chỉ từ chính cột đó. Hệ quả: bỏ các cột đại diện khỏi model chưa chắc giảm được chênh lệch.
+Kết quả toàn cục trên IEEE-CIS (trung bình trị tuyệt đối SHAP, mẫu 1.000 giao dịch test): `C13` (0,48), `fe_card1_days_since_first` (0,32), `C1` (0,27), `C14` (0,22), `C5` (0,19), `fe_card1_amt_mean_prev` (0,17), `TransactionAmt` (0,17), `card1` (0,16), `C2` (0,16), `V70` (0,14). Model dựa chủ yếu vào các bộ đếm hành vi (C\*), lịch sử thẻ và số tiền; 19 đặc trưng lịch sử thẻ chiếm 17% tổng |SHAP|.
 
-Ví dụ cục bộ: giao dịch có điểm cao nhất tập test (0,99995, là gian lận thật) được giải thích chủ yếu bởi `C1 = 103`, tức bộ đếm gắn với thẻ cao bất thường.
+Trong các thuộc tính dùng để phân tích công bằng, `card6` đứng thứ 11 và `ProductCD` thứ 29, còn `card4` (90) và `DeviceType` (142) gần như không đóng góp. Dù vậy `card4` lại có tỷ số FPR lớn nhất, nên chênh lệch nhiều khả năng đến gián tiếp qua các đặc trưng tương quan với nhóm. Hệ quả: bỏ các cột đại diện khỏi model chưa chắc giảm được chênh lệch.
+
+Ví dụ cục bộ: giao dịch có điểm cao nhất tập test (là gian lận thật) được giải thích chủ yếu bởi `C1 = 86`, đóng góp 2,95 log-odds.
 
 Giới hạn của phần giải thích:
 

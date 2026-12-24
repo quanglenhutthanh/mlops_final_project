@@ -175,8 +175,9 @@ Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](d
 6. **Điểm số chưa được hiệu chỉnh xác suất**, không nên đọc điểm 0,3 là "30% khả năng gian lận".
 7. **Chưa kiểm tra trên phiên bản thư viện ghim.** Kết quả chạy bằng Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0 và PyTorch 2.4.1; các file `requirements*.txt` ghim bản mới hơn. Docker image của bản này cũng chưa được build thử.
 8. **Workflow CI mẫu sẽ trượt bước lint**: `ruff check .` báo lỗi có sẵn trong notebook cũ `fraud_detection_end_to_end.ipynb`; `src`, `tests`, `scripts` và notebook mới thì sạch. Độ phủ kiểm thử của bản này chưa được đo.
-9. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
-10. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
-11. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
-12. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
-13. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.
+9. **`python -m fraud.responsible.report` rất chậm với model hiện tại** (3.331 cây): trên Apple M3, phần SHAP với 5.000 giao dịch chưa xong sau hơn 18 phút. Phần công bằng xong sau khoảng 3 phút.
+10. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
+11. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
+12. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
+13. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
+14. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.
