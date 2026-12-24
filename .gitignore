@@ -3,6 +3,8 @@ ieee-fraud-detection/
 *.zip
 *.csv
 !results/results.csv
+# File kết quả của ba thực nghiệm trên slide
+!experiments/**/*.csv
 
 # Cache sinh ra khi chạy notebook
 cache/

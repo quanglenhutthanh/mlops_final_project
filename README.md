@@ -14,6 +14,7 @@
 - [Quy trình làm việc](#quy-trình-làm-việc)
 - [Quy ước bắt buộc](#quy-ước-bắt-buộc)
 - [Bảng kết quả](#bảng-kết-quả)
+- [Số liệu trên slide lấy từ đâu](#số-liệu-trên-slide-lấy-từ-đâu)
 
 ## Dữ liệu
 
@@ -45,6 +46,14 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 ├── 04_smote.ipynb           # hướng 4: resampling
 ├── results/results.csv      # bảng kết quả chung của cả nhóm
 ├── requirements.txt
+├── slide_draft.pdf          # slide thuyết trình
+│
+├── fraud-detection/         # mô hình final và pipeline MLOps (325 feature, năm mô hình)
+├── experiments/             # thực nghiệm làm nguồn cho số liệu trên slide
+│   ├── 1-ma-tran-mo-hinh/               # ma trận ba bộ feature × năm mô hình
+│   ├── 2-full-pipeline/                 # chạy full pipeline của tác giả TAT-CTGAN
+│   └── 3-dieu-chinh-sau-full-pipeline/  # các điều chỉnh sau full pipeline, hai phép chẩn đoán
+├── slides/                  # file nguồn LaTeX của slide và hình
 │
 ├── ieee-fraud-detection/    # (không có trong repo) dữ liệu Kaggle giải nén vào đây
 ├── cache/                   # (không có trong repo) tự sinh khi chạy notebook
@@ -255,3 +264,31 @@ Về git:
 | `author`, `notes`, `timestamp` | Người chạy, ghi chú, thời điểm |
 
 Tiêu chí chọn phương pháp cuối: PR-AUC cao nhất, với điều kiện ổn định qua các fold và chi phí chấp nhận được. Khi hai phương pháp chênh nhau ít hơn độ lệch giữa các fold, chọn phương pháp đơn giản hơn.
+
+## Số liệu trên slide lấy từ đâu
+
+Mỗi số trên slide đọc được trong output đã lưu của notebook hoặc file kết quả dưới đây. Mọi lượt chạy dùng seed 42. File nguồn của slide là `slides/slides-thuc-nghiem.tex`.
+
+"Notebook final" là `fraud-detection/notebooks/fraud_detection_combo4_end_to_end.ipynb`. Các notebook `01`–`03h` nằm trong `experiments/3-dieu-chinh-sau-full-pipeline/notebooks/`.
+
+| Slide | Notebook hoặc script | File kết quả |
+|---|---|---|
+| Tổng quan dữ liệu, tỉ lệ gian lận | `00_eda.ipynb` | |
+| Mô hình final: năm mô hình, feature, cách chia, SHAP | Notebook final, mục 3 đến 6 và 9.2 | Output lưu trong notebook |
+| Năm mô hình trên test, sáu metric | Notebook final, mục 7.1 | Output lưu trong notebook |
+| Trước và sau feature engineering, cột 431 cột gốc | `experiments/1-ma-tran-mo-hinh/notebooks/13_matrix_cpu.ipynb` (LR, Random Forest, LightGBM), `13_matrix_dl.ipynb` (MLP, GRU) | `experiments/1-ma-tran-mo-hinh/ket-qua/results_13_cpu.csv`, `results_13_dl.csv`, `results_13_dl_rerun.csv`, dòng `raw431` |
+| Trước và sau feature engineering, cột 325 feature | Notebook final, mục 7.1; MLP và GRU thêm hai lượt của `13_matrix_dl.ipynb` | Cùng các file trên, dòng `combo4_330` |
+| Kiến trúc TAT-CTGAN | Không có notebook | `experiments/2-full-pipeline/code-da-va/configs/default.yaml` |
+| Chấm theo thẻ: số chuỗi, 2.047 cấu hình đã thử | `01_data_check.ipynb`, `01b_truy_nguon_89432.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/reports/` |
+| Full pipeline của tác giả, chín mô hình | Không có notebook; code ở `experiments/2-full-pipeline/code-da-va/` | `experiments/2-full-pipeline/ket-qua/per_seed_results_seed42.json`, log ở `experiments/2-full-pipeline/logs/` |
+| Pipeline MLOps, chi phí, drift, công bằng | Notebook final, mục 7.2 đến 10; code trong `fraud-detection/` | |
+| Phụ lục: điều chỉnh sau full pipeline | `03a_stage2_thu.ipynb`, `03c_stage2_chuan_hoa.ipynb`, `03h_stage2_ctgan_thu_vien.ipynb`, `03g_stage2_khong_ctgan.ipynb`, `03b_xgb_chan_doan.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/ket-qua/` |
+| Phụ lục: chất lượng mẫu giả của CTGAN | `02b_ctgan_can_bang.ipynb`, `02c_ctgan_thu_vien.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/ket-qua/ctgan_lib_e300/quality.csv` |
+| Phụ lục: hai phép chẩn đoán T1, T2a | Không có notebook; `experiments/3-dieu-chinh-sau-full-pipeline/diagnostics/t1_inject_test.py`, `t2a_sliding_split.py` | `t1_results.csv`, `t2a_results.csv` cùng thư mục |
+
+Ghi chú:
+
+- Số mô hình final đến từ một lần train, phiên bản `20261222-170205-ece4f2`. `fraud-detection/artifacts/` và `reports/` không nằm trong repo (theo `.gitignore` của thư mục đó); notebook đã lưu sẵn output.
+- MLP và GRU train trên MPS nên không lặp lại từng bit. Slide so sánh feature ghi khoảng giữa các lần train: hai lần với 431 cột gốc, bốn lần với 325 feature.
+- Các notebook trong `experiments/` được chạy ở thư mục làm việc khác (`pilot/` và `CTGAN/replication/`), nên đọc được output đã lưu nhưng không chạy lại được tại chỗ.
+- `fraud-detection/notebooks/fraud_detection_end_to_end.ipynb` là notebook của bản 54 feature cũ, giữ để tham khảo, không chạy lại được với code hiện tại.
