@@ -1,0 +1,6 @@
+,auc_roc,auc_pr,precision,recall,f1,fpr_at_90pct_recall
+"bài báo (TAT-CTGAN, Bảng 1)",0.982,0.911,0.891,0.876,0.883,0.038
+03c: CTGANFraud của tác giả,0.846,0.579,0.512,0.609,0.556,0.469
+03g: không CTGAN,0.899,0.751,0.644,0.691,0.667,0.36
+"03b: XGBoost trên chuỗi, không CTGAN",0.912,0.731,0.613,0.713,0.659,0.267
+03h: thư viện ctgan,0.85,0.641,0.638,0.601,0.619,0.508

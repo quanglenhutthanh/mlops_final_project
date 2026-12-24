@@ -2,7 +2,13 @@
 
 Đồ án cuối môn DDM501: hệ thống phát hiện giao dịch gian lận trên bộ dữ liệu [IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection).
 
-**Giai đoạn hiện tại:** khám phá dữ liệu và xử lý mất cân bằng lớp. Fraud chỉ chiếm 3,5% số giao dịch (tỉ lệ 1:28). Nhóm so sánh 4 hướng xử lý trên cùng một quy trình đánh giá, rồi chọn cách tốt nhất cho mô hình cuối. Các phần còn lại của đồ án (API, Docker, monitoring, CI/CD) sẽ làm sau.
+Repo gồm ba phần:
+
+- **Mô hình final và pipeline MLOps** trong `fraud-detection/`: 325 feature, năm mô hình (Logistic Regression, Random Forest, LightGBM, MLP, GRU), cổng kiểm định, API FastAPI, MLflow, Prometheus và Grafana, Docker. File GitHub Actions CI có sẵn nhưng chưa kích hoạt (`fraud-detection/_can_kich_hoat/`). Xem `fraud-detection/README.md`.
+- **Thực nghiệm làm nguồn cho số liệu trên slide** trong `experiments/`, kèm báo cáo `experiments/BAO-CAO.md`.
+- **Giai đoạn khám phá ban đầu** ở gốc repo: notebook EDA, baseline và khung so sánh bốn hướng xử lý mất cân bằng lớp (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
+
+Slide thuyết trình là `slide_draft.pdf`, file nguồn ở `slides/`.
 
 ## Mục lục
 
@@ -14,6 +20,7 @@
 - [Quy trình làm việc](#quy-trình-làm-việc)
 - [Quy ước bắt buộc](#quy-ước-bắt-buộc)
 - [Bảng kết quả](#bảng-kết-quả)
+- [Số liệu trên slide lấy từ đâu](#số-liệu-trên-slide-lấy-từ-đâu)
 
 ## Dữ liệu
 
@@ -45,6 +52,16 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 ├── 04_smote.ipynb           # hướng 4: resampling
 ├── results/results.csv      # bảng kết quả chung của cả nhóm
 ├── requirements.txt
+├── slide_draft.pdf          # slide thuyết trình
+│
+├── fraud-detection/         # mô hình final và pipeline MLOps (325 feature, năm mô hình)
+├── experiments/             # thực nghiệm làm nguồn cho số liệu trên slide
+│   ├── 1-ma-tran-mo-hinh/               # ma trận ba bộ feature × năm mô hình
+│   ├── 2-full-pipeline/                 # chạy full pipeline của tác giả TAT-CTGAN
+│   ├── 3-dieu-chinh-sau-full-pipeline/  # các điều chỉnh sau full pipeline, hai phép chẩn đoán
+│   ├── 4-mo-hinh-final/                 # metadata và log của lần train final, notebook chọn cấu hình LightGBM
+│   └── BAO-CAO.md                       # báo cáo thực nghiệm mà slide trích
+├── slides/                  # file nguồn LaTeX của slide và hình
 │
 ├── ieee-fraud-detection/    # (không có trong repo) dữ liệu Kaggle giải nén vào đây
 ├── cache/                   # (không có trong repo) tự sinh khi chạy notebook
@@ -96,16 +113,16 @@ Mở và chạy hết `00_baseline.ipynb`. Lần đầu mất vài phút vì ph�
 
 ## Các notebook
 
-Tên file bắt đầu bằng `00` là phần dùng chung, cả nhóm cùng đọc. `01`–`04` mỗi notebook do một thành viên phụ trách.
+Tên file bắt đầu bằng `00` là phần dùng chung, cả nhóm cùng đọc. `01`–`04` là khung của bốn hướng xử lý mất cân bằng; các notebook này chưa được thực hiện và không có số nào của chúng trên slide. Mô hình final đi theo hướng khác, xem `fraud-detection/`.
 
 | Notebook | Mục đích | Trạng thái |
 |---|---|---|
 | `00_eda.ipynb` | Hiểu dữ liệu trước khi làm thí nghiệm | Đã chạy, có kết luận |
 | `00_baseline.ipynb` | Mốc so sánh cho mọi hướng | Đã chạy |
-| `01_supervised.ipynb` | Hướng 1: phạt nặng lỗi bỏ sót fraud | Khung, chờ thành viên làm |
-| `02_reconstruction.ipynb` | Hướng 2: autoencoder | Khung, chờ thành viên làm |
-| `03_one_class.ipynb` | Hướng 3: phát hiện bất thường | Khung, chờ thành viên làm |
-| `04_smote.ipynb` | Hướng 4: resampling | Khung, chờ thành viên làm |
+| `01_supervised.ipynb` | Hướng 1: phạt nặng lỗi bỏ sót fraud | Khung, chưa thực hiện |
+| `02_reconstruction.ipynb` | Hướng 2: autoencoder | Khung, chưa thực hiện |
+| `03_one_class.ipynb` | Hướng 3: phát hiện bất thường | Khung, chưa thực hiện |
+| `04_smote.ipynb` | Hướng 4: resampling | Khung, chưa thực hiện |
 
 ### `00_eda.ipynb` — Khám phá dữ liệu
 
@@ -255,3 +272,41 @@ Về git:
 | `author`, `notes`, `timestamp` | Người chạy, ghi chú, thời điểm |
 
 Tiêu chí chọn phương pháp cuối: PR-AUC cao nhất, với điều kiện ổn định qua các fold và chi phí chấp nhận được. Khi hai phương pháp chênh nhau ít hơn độ lệch giữa các fold, chọn phương pháp đơn giản hơn.
+
+## Số liệu trên slide lấy từ đâu
+
+Mỗi số trên slide đọc được trong output đã lưu của notebook hoặc file kết quả dưới đây. Mọi lượt chạy dùng seed 42. File nguồn của slide là `slides/slides-thuc-nghiem.tex`.
+
+"Notebook final" là `fraud-detection/notebooks/fraud_detection_combo4_end_to_end.ipynb`. Các notebook `01`–`03h` nằm trong `experiments/3-dieu-chinh-sau-full-pipeline/notebooks/`.
+
+| Slide | Notebook hoặc script | File kết quả |
+|---|---|---|
+| Tổng quan dữ liệu, tỉ lệ gian lận | `00_eda.ipynb` | |
+| Mô hình final: năm mô hình, feature, cách chia, SHAP | Notebook final, mục 3 đến 6 và 9.2 | Output lưu trong notebook |
+| Năm mô hình trên test, sáu metric | Notebook final, mục 7.1 | Output lưu trong notebook |
+| Trước và sau feature engineering, cột 431 cột gốc | `experiments/1-ma-tran-mo-hinh/notebooks/13_matrix_cpu.ipynb` (LR, Random Forest, LightGBM), `13_matrix_dl.ipynb` (MLP, GRU) | `experiments/1-ma-tran-mo-hinh/ket-qua/results_13_cpu.csv`, `results_13_dl.csv`, `results_13_dl_rerun.csv`, dòng `raw431` |
+| Trước và sau feature engineering, cột 325 feature | Notebook final, mục 7.1; MLP và GRU thêm hai lượt của `13_matrix_dl.ipynb` | Cùng các file trên, dòng `combo4_330` |
+| Kiến trúc TAT-CTGAN | Không có notebook | `experiments/2-full-pipeline/code-da-va/configs/default.yaml` |
+| Chấm theo thẻ: số chuỗi, 2.047 cấu hình đã thử | `01_data_check.ipynb`, `01b_truy_nguon_89432.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/reports/` |
+| Full pipeline của tác giả, chín mô hình | Không có notebook; code ở `experiments/2-full-pipeline/code-da-va/` | `experiments/2-full-pipeline/ket-qua/per_seed_results_seed42.json`, log ở `experiments/2-full-pipeline/logs/` |
+| Pipeline MLOps, chi phí, drift, công bằng | Notebook final, mục 7.2 đến 10; code trong `fraud-detection/` | p95 5,1 ms: `experiments/4-mo-hinh-final/metadata.json`, khóa `latency_p95_ms` |
+| Phụ lục: điều chỉnh sau full pipeline | `03a_stage2_thu.ipynb`, `03c_stage2_chuan_hoa.ipynb`, `03h_stage2_ctgan_thu_vien.ipynb`, `03g_stage2_khong_ctgan.ipynb`, `03b_xgb_chan_doan.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/ket-qua/` |
+| Phụ lục: chất lượng mẫu giả của CTGAN | `02b_ctgan_can_bang.ipynb`, `02c_ctgan_thu_vien.ipynb` | `experiments/3-dieu-chinh-sau-full-pipeline/ket-qua/ctgan_lib_e300/quality.csv` |
+| Phụ lục: hai phép chẩn đoán T1, T2a | Không có notebook; `experiments/3-dieu-chinh-sau-full-pipeline/diagnostics/t1_inject_test.py`, `t2a_sliding_split.py` | `t1_results.csv`, `t2a_results.csv` cùng thư mục |
+
+Ba file trong `experiments/4-mo-hinh-final/` bổ sung cho notebook final, vốn chỉ nạp mô hình đã train chứ không train lại:
+
+| File | Nội dung |
+|---|---|
+| `metadata.json` | Metadata của lần train final `20261222-170205-ece4f2`: metric của năm mô hình, ngưỡng, cổng kiểm định, thông tin train |
+| `buoc6_train.log` | Log của lần train đó, có PR-AUC validation theo từng epoch của MLP và GRU |
+| `06_tuning.ipynb` | Notebook chọn cấu hình LightGBM: so ba cấu hình viết tay trên 431 cột gốc với cách chia 80/20, không phải tìm kiếm có hệ thống. Cấu hình thắng được dùng lại cho mô hình final |
+
+Các số "mục … của báo cáo" trên slide trỏ tới `experiments/BAO-CAO.md`.
+
+Ghi chú:
+
+- Số mô hình final đến từ một lần train, phiên bản `20261222-170205-ece4f2`, seed 42. `fraud-detection/artifacts/` và `reports/` không nằm trong repo (theo `.gitignore` của thư mục đó); notebook đã lưu sẵn output, còn metadata và log train được chép sang `experiments/4-mo-hinh-final/`.
+- MLP và GRU train trên MPS nên không lặp lại từng bit. Slide so sánh feature ghi khoảng giữa các lần train: hai lần với 431 cột gốc, bốn lần với 325 feature.
+- Các notebook trong `experiments/` được chạy ở thư mục làm việc khác (`pilot/` và `CTGAN/replication/`), nên đọc được output đã lưu nhưng không chạy lại được tại chỗ.
+- `fraud-detection/notebooks/fraud_detection_end_to_end.ipynb` là notebook của bản 54 feature cũ, giữ để tham khảo, không chạy lại được với code hiện tại.

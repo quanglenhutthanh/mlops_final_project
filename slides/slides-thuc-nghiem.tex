@@ -1,0 +1,892 @@
+%  Slide thuyết trình phần thực nghiệm: phát hiện gian lận trên IEEE-CIS (đồ án DDM501).
+%  BẢN DRAFT, trình bày theo kiểu bài báo khoa học (font Palatino, bảng đánh số).
+%
+%  Biên dịch được bằng pdfLaTeX hoặc XeLaTeX (file tự nhận compiler).
+%
+%  Số liệu tái lập lấy từ submission/BAO-CAO.md; mô hình final (bộ feature combo_4, năm mô hình): metadata.json và
+%  notebook fraud_detection_combo4_end_to_end.ipynb của fraud-detection, nhánh feature/combo4-five-models;
+%  Tìm chữ TODO để điền tên thành viên, giảng viên.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Font: Palatino (TeX Gyre Pagella), có đủ dấu tiếng Việt ---
+% Chạy được với cả pdfLaTeX lẫn XeLaTeX/LuaLaTeX.
+\usefonttheme{professionalfonts}
+\usefonttheme{serif}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{vietnam}
+  \usepackage{mathpazo}
+  \usepackage{tgpagella}
+  % Hai ký tự trong tên tác giả không có trong mã T5
+  \newcommand{\chuL}{{\fontencoding{T1}\selectfont\L}}
+  \newcommand{\chue}{{\fontencoding{T1}\selectfont\"e}}
+\else
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella}[
+    Extension=.otf,
+    UprightFont=*-regular,
+    BoldFont=*-bold,
+    ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic]
+  \setmathfont{texgyrepagella-math.otf}
+  \newcommand{\chuL}{Ł}
+  \newcommand{\chue}{ë}
+\fi
+
+% --- Bảng và hình ---
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\tabcolsep}{5pt}
+\AtBeginDocument{\def\tablename{Bảng}\def\figurename{Hình}}
+
+% --- Màu: đen trắng, một màu đậm cho tiêu đề ---
+\definecolor{chinh}{HTML}{1B2A41}   % xanh đen: tiêu đề
+\definecolor{mo}{HTML}{555555}      % xám: đầu trang, chân trang, ghi chú
+\definecolor{ke}{HTML}{999999}      % đường kẻ đầu trang
+
+% --- Giao diện ---
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=chinh}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{itemize items}{\footnotesize$\bullet$}
+\setbeamersize{text margin left=0.9cm,text margin right=0.9cm}
+
+% Chú thích bảng, hình: "Bảng 1. ..." như bài báo
+\setbeamertemplate{caption}{%
+  \centering\small{\bfseries\insertcaptionname\ \insertcaptionnumber.}\ \insertcaption\par}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{4pt}
+
+% Đầu trang: tên mục bên trái, tên bài bên phải, một đường kẻ mảnh
+\newcommand{\tenmuc}{}
+\newcounter{mucso}
+% \muc{tên mục}{mô tả}: mở mục mới và sinh một slide chuyển tiếp
+\newcommand{\muc}[2]{%
+  \section{#1}%
+  \stepcounter{mucso}%
+  \xdef\tenmuc{\arabic{mucso}.\ \unexpanded{#1}}%
+  \begin{frame}[plain]
+    \vfill
+    \hspace*{0.6cm}\begin{minipage}{0.85\textwidth}
+      {\color{mo}\Large Phần \arabic{mucso}\par}
+      \vspace{0.25cm}
+      {\huge\bfseries #1\par}
+      \vspace{0.35cm}
+      {\color{ke}\hrule height 0.4pt}
+      \vspace{0.35cm}
+      {\normalsize\color{mo} #2\par}
+    \end{minipage}
+    \vfill
+  \end{frame}}
+\setbeamertemplate{headline}{%
+  \leavevmode\vbox{%
+    \vskip 0.30cm
+    \hbox to \paperwidth{\hskip 0.9cm{\scriptsize\color{mo}\tenmuc}\hfill
+      {\scriptsize\color{mo}\itshape Phát hiện gian lận trên IEEE-CIS}\hskip 0.9cm}%
+    \vskip 0.10cm
+    \hbox to \paperwidth{\hskip 0.9cm{\color{ke}\vrule width \dimexpr\paperwidth-1.8cm\relax height 0.3pt}\hskip 0.9cm}}}
+\setbeamertemplate{footline}{%
+  \hfill{\color{mo}\scriptsize\insertframenumber}\hspace{0.9cm}\vspace{0.30cm}}
+
+% --- Lệnh tiện dụng ---
+% Tên cột, tên file: chỉ dùng ký tự ASCII bên trong \code{...}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+% Ô chưa có số
+\newcommand{\dangchay}{\textit{đang chạy}}
+% Ghi chú dưới bảng
+\newcommand{\ghichu}[1]{{\par\vspace{2pt}\scriptsize\color{mo}#1\par}}
+% Đoạn nhận xét, như "Remark" trong bài báo
+\newcommand{\nhanxet}[2]{{\small\textbf{#1}\ #2\par}}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Trang đầu, dựng như trang đầu bài báo
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}[plain]
+  \vspace{0.5cm}
+  {\small\itshape\color{mo} Báo cáo thực nghiệm\par}
+  \vspace{0.25cm}
+  {\LARGE\bfseries\color{chinh} Phát hiện gian lận giao dịch thẻ trên bộ dữ liệu IEEE-CIS --\\[2pt]
+   tái lập TAT-CTGAN\par}
+  \vspace{0.45cm}
+  {\normalsize\bfseries Nguyễn Xuân Trường, Lê Nhựt Thanh Quang, Bùi Đặng Minh Quân, Đỗ Hoàng Tỷ Phú\par}
+  \vspace{0.1cm}
+  % TODO: tên trường, giảng viên
+  {\small Đồ án môn DDM501, tháng 12/2026\par}
+  \vspace{0.3cm}
+  {\color{ke}\rule{\linewidth}{0.3pt}\par}
+  \vspace{0.2cm}
+  {\small\textbf{Tóm tắt:} Trên bộ dữ liệu IEEE-CIS (590.540 giao dịch, 3,50\% gian lận), LightGBM với 325 feature đạt PR-AUC 0,571 và ROC-AUC 0,910 trên test, cao nhất trong năm mô hình có giám sát. Code của bài báo TAT-CTGAN chạy nguyên trạng cho ROC-AUC 0,658, sau điều chỉnh đạt 0,846--0,899, so với 0,982 bài ghi.\par}
+  \vspace{0.2cm}
+  {\small\textbf{Từ khóa:} phát hiện gian lận; IEEE-CIS; LightGBM; feature engineering; lịch sử thẻ; CTGAN; Transformer; tái lập thực nghiệm\par}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Nội dung}
+  \vspace{0.2cm}
+  {\small
+  \begin{tabular}{rp{4.6cm}p{7.6cm}}
+    \textbf{1.} & \textbf{Dữ liệu và mất cân bằng lớp} & IEEE-CIS, 3,50\% gian lận, vì sao chọn PR-AUC \\[4pt]
+    \textbf{2.} & \textbf{Feature engineering} & Từ 431 cột thô đến 325 feature, 37 feature tự tạo; chỉ học trên train, lịch sử chỉ nhìn quá khứ \\[4pt]
+    \textbf{3.} & \textbf{Thực nghiệm mô hình final} & Năm mô hình và cấu hình; cách chia 70/10/20; kết quả trên test; trước và sau feature engineering \\[4pt]
+    \textbf{4.} & \textbf{Tái lập TAT-CTGAN} & Kiến trúc TAT-CTGAN và cách dựng chuỗi; chạy full pipeline của tác giả \\[4pt]
+    \textbf{5.} & \textbf{Pipeline MLOps} & Từ dữ liệu đến API: cổng kiểm định, MLflow, FastAPI, giám sát, kiểm thử \\[4pt]
+    \textbf{6.} & \textbf{Kết luận} & Kết luận, giới hạn, tài liệu tham khảo \\[4pt]
+     & \textit{Phụ lục} & Các điều chỉnh sau full pipeline; Stage 1 của bản tái lập; hai phép chẩn đoán T1, T2a \\
+  \end{tabular}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Dữ liệu và mất cân bằng lớp}{Bộ IEEE-CIS, tỉ lệ gian lận 3,50\%, và vì sao metric chính là PR-AUC}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{IEEE-CIS: 590.540 giao dịch trong 182 ngày, thiếu trung bình 45\% số ô}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{table}
+        \caption{Tổng quan bộ dữ liệu (mục 1.2 của báo cáo).}
+        {\small
+        \begin{tabular}{lr}
+          \toprule
+          Thuộc tính & Giá trị \\
+          \midrule
+          Số giao dịch có nhãn & 590.540 \\
+          Số giao dịch gian lận & 20.663 \\
+          Tỉ lệ gian lận & 3,50\% \\
+          Khoảng thời gian & 182 ngày \\
+          Số cột feature & 431 \\
+          \quad cột số & 400 \\
+          \quad cột phân loại & 31 \\
+          Tỉ lệ ô thiếu trung bình & 45\% \\
+          Giao dịch có identity & 24,4\% \\
+          \bottomrule
+        \end{tabular}}
+      \end{table}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \vspace{0.3cm}
+      \begin{itemize}\setlength{\itemsep}{7pt}
+        \item Bộ dữ liệu của cuộc thi IEEE-CIS Fraud Detection (Kaggle, 2019) [1]; chỉ dùng phần train vì có nhãn.
+        \item Hai bảng: \code{train_transaction} nối trái với \code{train_identity} theo \code{TransactionID}.
+        \item Tên cột bị ẩn nghĩa: \code{card1}--\code{card6}, \code{C1}--\code{C14}, các nhóm cột \code{D}, \code{V}, \code{id}.
+        \item Không có mã thẻ: muốn theo dõi một thẻ phải tự ghép khóa từ các cột \code{card}, \code{addr}, \code{D1}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Chỉ 3,50\% giao dịch là gian lận, nên metric chính là PR-AUC}
+  \vspace{0.4cm}
+  \begin{center}
+    {\Large\bfseries\color{chinh} 20.663 gian lận / 590.540 giao dịch = 3,50\%}
+  \end{center}
+  \vspace{0.5cm}
+  \begin{itemize}\setlength{\itemsep}{8pt}
+    \item Accuracy vô nghĩa: đoán mọi giao dịch là hợp lệ đã đúng với 100\% $-$ 3,50\% = 96,50\% số giao dịch.
+    \item PR-AUC đo trực tiếp chất lượng trên lớp gian lận: diện tích dưới đường precision--recall của lớp gian lận.
+    \item ROC-AUC báo kèm để đối chiếu với bài báo TAT-CTGAN, vốn lấy ROC-AUC làm metric chính.
+  \end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Feature engineering}{Từ 431 cột thô đến 325 feature: lọc cột V, 37 feature tự tạo, cách tránh rò rỉ dữ liệu}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Từ 431 cột thô đến 325 feature; ô thiếu được giữ lại như một tín hiệu}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{table}
+        \caption{Thành phần 325 feature của bộ \code{combo_4}.}
+        {\small
+        \begin{tabular}{p{2.0cm}rp{3.3cm}}
+          \toprule
+          Nhóm & Số cột & Ghi chú \\
+          \midrule
+          Cột thô ngoài nhóm \code{V} & 92 & giao dịch, \code{C}, \code{D}, \code{M}, identity; giữ đủ \\
+          \addlinespace
+          Cột \code{V} giữ lại & 196 & trong 339 cột; bỏ 143 cột trùng thông tin \\
+          \addlinespace
+          Feature tự tạo & 37 & thời gian 2, số tiền 3, tần suất 13, lịch sử 19 \\
+          \midrule
+          Tổng & 325 & \\
+          \bottomrule
+        \end{tabular}}
+      \end{table}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \vspace{0.2cm}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{6pt}
+        \item Đọc đủ 431 cột thô của hai bảng giao dịch và identity; 252 cột thiếu quá 20\%, 12 cột thiếu quá 90\%.
+        \item Lọc cột \code{V}: duyệt theo thứ tự, bỏ cột có $|r| > 0{,}9$ với một cột \code{V} đã giữ; tương quan tính trên 100.000 dòng train.
+        \item Không xóa dòng, không điền ô thiếu, không cắt ngoại lai khi đọc dữ liệu.
+        \item LightGBM tự xử lý ô thiếu; LR, MLP, GRU điền trung vị kèm cờ báo thiếu, Random Forest chỉ điền trung vị.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  \nhanxet{Vì sao giữ ô thiếu.}{Nhóm giao dịch không có thông tin thiết bị gian lận 2,1\%; desktop 6,5\%; mobile 10,2\%. Việc thiếu dữ liệu tự nó mang thông tin.}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Vì sao bỏ bớt cột V: nhiều cột gần như trùng nhau, 1.369 cặp có $|r| > 0{,}9$}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{figure}
+        \includegraphics[height=5.6cm]{figures/tuong-quan-cot-v.png}
+        \caption{Trị tuyệt đối tương quan giữa 339 cột \code{V} (\code{00_eda.ipynb}, mục 6).}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \vspace{0.1cm}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item 339 cột \code{V} chiếm 79\% trong 431 cột; ý nghĩa từng cột bị ẩn danh.
+        \item Các khối đậm màu là những nhóm cột mang gần như cùng một thông tin: 1.369 trên 51.637 cặp có $|r| > 0{,}9$.
+        \item Cách lọc: duyệt từ \code{V1} đến \code{V339}, bỏ cột có $|r| > 0{,}9$ với một cột đã giữ.
+        \item Mô hình final giữ 196 cột, bỏ 143 cột; tương quan chỉ tính trên train.
+      \end{itemize}}
+      \begin{table}
+        {\footnotesize
+        \begin{tabular}{lrrrr}
+          \toprule
+          Ngưỡng $|r|$ & 0,99 & 0,95 & 0,90 & 0,75 \\
+          \midrule
+          Số cột \code{V} còn lại & 298 & 228 & 179 & 98 \\
+          \bottomrule
+        \end{tabular}}
+        \ghichu{Bảng và hình: EDA, mẫu 100.000 dòng trên toàn bộ dữ liệu, nên ngưỡng 0,90 cho 179 cột. Mô hình final lấy mẫu chỉ trong train nên giữ 196 cột.}
+      \end{table}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{37 feature tự tạo trong bốn nhóm, mỗi nhóm xuất phát từ một quan sát trong EDA}
+  \begin{table}
+    \caption{Feature tự tạo của bộ \code{combo_4} (\code{builder.py}, \code{history.py}; notebook mô hình final, mục 3 và 5).}
+    {\footnotesize
+    \begin{tabular}{p{1.2cm}p{2.6cm}p{5.2cm}p{3.4cm}}
+      \toprule
+      Nhóm & Feature & Cách tính & Lý do \\
+      \midrule
+      Thời gian (2) & \code{fe_hour} \newline \code{fe_dow} &
+        giờ trong ngày \newline thứ trong tuần, tính từ \code{TransactionDT} &
+        Tỉ lệ gian lận theo giờ dao động từ 2,3\% đến 10,6\% \\
+      \addlinespace
+      Số tiền (3) & \code{fe_amt_log} \newline \code{fe_amt_cents} \newline \code{fe_amt_decimals} &
+        log(1 + số tiền) \newline phần lẻ sau dấu phẩy của số tiền \newline số chữ số thập phân (0 đến 3) &
+        Trung vị số tiền hai lớp gần nhau (68,5 và 75,0 USD); rủi ro cao ở hai đầu \\
+      \addlinespace
+      Tần suất (13) & \code{fe_freq_*} &
+        tỉ lệ dòng train mang giá trị đó, cho \code{card1}, \code{card2}, \code{card3}, \code{card5}, \code{addr1}, \code{addr2}, \code{dist1}, hai tên miền email, \code{DeviceInfo}, \code{id_30}, \code{id_31}, \code{id_33} &
+        Cho mô hình biết thẻ, địa chỉ, email, thiết bị này quen hay lạ \\
+      \addlinespace
+      Lịch sử (19) & \code{fe_uid_*} (9) \newline \code{fe_card1_*} (10) &
+        chỉ từ các giao dịch trước của cùng khóa: số giao dịch, số giờ từ giao dịch trước, trung bình số tiền, số tiền chia trung bình đó, số ngày từ lần đầu, số giá trị khác nhau đã thấy &
+        Tỉ lệ gian lận tăng từ 2,6\% ở lần đầu lên 6,4\% khi đã có trên 10 giao dịch \\
+      \bottomrule
+    \end{tabular}}
+  \end{table}
+  \vspace{0.05cm}
+  \nhanxet{Khóa \code{uid}.}{\code{card1} + \code{addr1} + (ngày giao dịch $-$ \code{D1}): xấp xỉ một khách hàng, chỉ dùng để gom nhóm, không đưa vào mô hình.}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Thống kê chỉ học trên train, lịch sử chỉ nhìn quá khứ; hai feature lịch sử vào top 10}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \begin{table}
+        \caption{Mười feature đóng góp nhiều nhất, xếp theo trung bình $|$SHAP$|$ [9] trên 1.000 giao dịch test.}
+        {\footnotesize
+        \begin{tabular}{rl}
+          \toprule
+          Hạng & Feature \\
+          \midrule
+          1 & \code{C13} \\
+          2 & \code{fe_card1_days_since_first} $\star$ \\
+          3 & \code{C1} \\
+          4 & \code{C14} \\
+          5 & \code{C5} \\
+          6 & \code{fe_card1_amt_mean_prev} $\star$ \\
+          7 & \code{TransactionAmt} \\
+          8 & \code{card1} \\
+          9 & \code{C2} \\
+          10 & \code{V70} \\
+          \bottomrule
+        \end{tabular}}
+        \ghichu{$\star$: feature tự tạo. Thứ hạng đọc từ biểu đồ ở mục 9.2 của notebook, mô hình LightGBM.}
+      \end{table}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      {\footnotesize
+      \textbf{Không nhìn tương lai, không dùng nhãn}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \code{FeatureBuilder} học danh sách cột \code{V}, bảng mã và bảng tần suất chỉ trên 70\% train, rồi áp cho validation và test.
+        \item Feature lịch sử: mỗi giao dịch chỉ thấy các giao dịch xảy ra trước nó; giao dịch cùng thời điểm không thấy nhau.
+      \end{itemize}
+      \vspace{3pt}
+      \textbf{Không lệch giữa huấn luyện và phục vụ}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \code{FeatureBuilder} đã fit được đóng gói cùng mô hình; đã kiểm tra: chấm một dòng đơn lẻ cho feature bằng với chấm dòng đó trong một lô.
+      \end{itemize}
+      \vspace{3pt}
+      \textbf{Feature nào có ích}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Tỉ trọng $|$SHAP$|$: cột thô ngoài \code{V} 49\%, cột \code{V} 21\%, lịch sử 17\%, tần suất 8\%, thời gian và số tiền 4\%.
+        \item 19 feature lịch sử là 6\% số cột nhưng góp 17\%. SHAP mô tả mô hình, không mô tả quan hệ nhân quả.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Thực nghiệm mô hình final}{Năm mô hình và cấu hình, cách chia 70/10/20, kết quả trên test, trước và sau feature engineering}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Năm mô hình có giám sát, chỉ LightGBM được tinh chỉnh}
+  \begin{table}
+    \caption{Năm mô hình của mô hình final (\code{config.yaml}, lần train final).}
+    {\footnotesize
+    \begin{tabular}{p{1.9cm}p{2.4cm}p{3.4cm}p{4.9cm}}
+      \toprule
+      Mô hình & Cách học & Đầu vào & Cấu hình và điểm dừng \\
+      \midrule
+      LR & Hồi quy logistic & One-hot, cột số chuẩn hóa kèm cờ thiếu & C = 1; hội tụ sau 164 vòng \\
+      Random Forest & Nhiều cây độc lập & Ô thiếu điền trung vị & 300 cây; mỗi lá ít nhất 5 mẫu \\
+      LightGBM [3] & Gradient boosting & Giữ nguyên ô thiếu & \code{learning_rate} 0,03; 255 lá; \code{min_child_samples} 100; \code{colsample_bytree} 0,4; \code{subsample} 0,8; \code{reg_lambda} 1,0; dừng ở 3.331 cây \\
+      MLP & Mạng truyền thẳng & Chuẩn hóa kèm cờ thiếu, embedding cột phân loại & Lớp ẩn 512 và 256; dropout 0,3; tốt nhất ở epoch 12, dừng ở 22 \\
+      GRU [8] & Mạng hồi quy trên chuỗi & Như MLP, chuỗi 10 giao dịch của cùng \code{uid} & 128 đơn vị ẩn; tốt nhất ở epoch 3, dừng ở 13 \\
+      \bottomrule
+    \end{tabular}}
+    \ghichu{MLP, GRU: AdamW, learning rate 0,001, batch 2.048. Dừng sớm theo PR-AUC validation; seed 42. LightGBM có PR-AUC validation cao nhất nên được phục vụ qua API.}
+  \end{table}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Setup: chia 70/10/20 theo thời gian, một tập validation dùng chung, test chỉ để báo cáo}
+      \begin{table}
+        \caption{Cách chia dữ liệu (notebook mô hình final, mục 4).}
+        {\footnotesize
+        \begin{tabular}{lrrp{6.2cm}}
+          \toprule
+          Phần & Số giao dịch & Gian lận & Dùng để \\
+          \midrule
+          Train (70\%) & 413.378 & 3,52\% & Học trạng thái feature; train năm mô hình \\
+          Validation (10\%) & 59.053 & 3,49\% & Dừng sớm, chọn mô hình, chọn hai ngưỡng \\
+          Test (20\%) & 118.109 & 3,44\% & Chỉ báo cáo kết quả cuối \\
+          \bottomrule
+        \end{tabular}}
+      \end{table}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Chia theo thời gian, không xáo trộn: tỉ lệ gian lận theo tuần trôi từ 1,85\% đến 5,06\%. Seed 42.
+        \item Validation dùng chung cho ba việc để dành thêm dữ liệu cho train; đổi lại số trên validation lạc quan.
+        \item Mô hình chỉ tới API khi qua cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85.
+      \end{itemize}}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{LightGBM dẫn đầu cả sáu metric trên test: PR-AUC 0,571, ROC-AUC 0,910}
+  \begin{table}
+    \caption{Năm mô hình trên test, chấm từng giao dịch, 118.109 giao dịch (notebook mô hình final, mục 7.1).}
+    {\small
+    \begin{tabular}{lcccccc}
+      \toprule
+      Mô hình & PR-AUC & ROC-AUC & Precision & Recall & F1 & Recall @ FPR 1\% \\
+      \midrule
+      LR & 0,445 & 0,861 & 0,506 & 0,390 & 0,440 & 0,364 \\
+      Random Forest & 0,464 & 0,888 & 0,365 & 0,455 & 0,405 & 0,370 \\
+      LightGBM (được chọn) & \textbf{0,571} & \textbf{0,910} & \textbf{0,630} & \textbf{0,489} & \textbf{0,551} & \textbf{0,484} \\
+      MLP & 0,469 & 0,863 & 0,545 & 0,421 & 0,475 & 0,396 \\
+      GRU & 0,438 & 0,858 & 0,512 & 0,428 & 0,466 & 0,377 \\
+      \midrule
+      Mức ngẫu nhiên & 0,034 & 0,500 & -- & -- & -- & 0,010 \\
+      \bottomrule
+    \end{tabular}}
+    \ghichu{Seed 42, một lần train. Precision, Recall, F1 tính tại ngưỡng cho F1 cao nhất trên validation, riêng từng mô hình. Mức ngẫu nhiên của PR-AUC bằng tỉ lệ gian lận trên test (3,44\%).}
+  \end{table}
+  \begin{itemize}\setlength{\itemsep}{4pt}
+    \item LightGBM hơn mô hình thứ hai (MLP) khoảng 0,10 PR-AUC. Chỉ LightGBM được tinh chỉnh, bốn mô hình kia dùng cấu hình cố định, nên khoảng cách này không chứng minh các thuật toán kia kém hơn chừng đó.
+    \item So với bản trước: LightGBM trên 54 feature đạt PR-AUC 0,479 (theo README của bản đó); phần tăng đến từ cả feature, cách chia và cấu hình mới, chưa tách riêng.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Feature engineering thêm 0,027 PR-AUC cho LightGBM, 0,024 cho Random Forest; ba mô hình còn lại chưa thấy rõ}
+  \begin{table}
+    \caption{PR-AUC trên test của cùng năm mô hình, cùng cách chia, trước và sau feature engineering (thực nghiệm ma trận mô hình).}
+    {\small
+    \begin{tabular}{lccc}
+      \toprule
+      Mô hình & 431 cột gốc & 325 feature & Chênh lệch \\
+      \midrule
+      LR & 0,442 & 0,445 & $+$0,003 \\
+      Random Forest & 0,440 & 0,464 & $+$0,024 \\
+      LightGBM & \textbf{0,544} & \textbf{0,571} & $+$0,027 \\
+      MLP & 0,453--0,461 & 0,461--0,469 & trong mức dao động \\
+      GRU & 0,432--0,435 & 0,378--0,438 & trong mức dao động \\
+      \bottomrule
+    \end{tabular}}
+    \ghichu{Seed 42. 431 cột gốc: không thêm feature, cột chuỗi mã hóa thành số nguyên; tiền xử lý riêng của từng mô hình giữ nguyên ở cả hai cột. LR, Random Forest, LightGBM lặp lại được nên ghi một số. MLP, GRU train trên MPS, ghi khoảng giữa các lần train: hai lần với 431 cột gốc, bốn lần với 325 feature.}
+  \end{table}
+  {\small
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item Hai mô hình cây hưởng lợi rõ nhất. LightGBM dùng cùng một cấu hình đã tinh chỉnh ở cả hai cột, nên 0,027 không đến từ việc tinh chỉnh.
+    \item LR gần như không đổi ($+$0,003). Với MLP và GRU, khoảng dao động giữa các lần train lớn hơn chênh lệch giữa hai bộ feature, nên chưa kết luận được.
+    \item Ngay trên 431 cột gốc LightGBM đã đứng đầu (0,544): thứ hạng mô hình không phụ thuộc vào feature engineering.
+  \end{itemize}}
+\end{frame}
+
+%------------------------------------------------------------------------
+% TẠM ẨN: slide hai ngưỡng quyết định, chi phí, drift. Bỏ dấu % ở đầu các dòng dưới để hiện lại.
+% \begin{frame}{Hai ngưỡng quyết định giảm 65,9\% chi phí; PR-AUC giảm từ 0,719 (validation) xuống 0,571 (test)}
+%   \begin{columns}[T]
+%     \begin{column}{0.56\textwidth}
+%       \begin{table}
+%         \caption{Hai ngưỡng của LightGBM trên test (notebook, mục 7.2).}
+%         {\footnotesize
+%         \begin{tabular}{lrrrr}
+%           \toprule
+%           Ngưỡng & Precision & Recall & FPR & Gắn cờ \\
+%           \midrule
+%           REVIEW (0,0006) & 0,189 & 0,803 & 0,123 & 14,6\% \\
+%           BLOCK (0,300) & 0,812 & 0,372 & 0,003 & 1,6\% \\
+%           \bottomrule
+%         \end{tabular}}
+%       \end{table}
+%     \end{column}
+%     \begin{column}{0.40\textwidth}
+%       \begin{table}
+%         \caption{Cùng mô hình, hai giai đoạn (mục 8).}
+%         {\footnotesize
+%         \begin{tabular}{lrr}
+%           \toprule
+%           Metric & Validation & Test \\
+%           \midrule
+%           PR-AUC & 0,719 & 0,571 \\
+%           ROC-AUC & 0,942 & 0,910 \\
+%           Recall @ FPR 1\% & 0,643 & 0,484 \\
+%           \bottomrule
+%         \end{tabular}}
+%       \end{table}
+%     \end{column}
+%   \end{columns}
+%   \vspace{0.1cm}
+%   {\small
+%   \begin{itemize}\setlength{\itemsep}{3pt}
+%     \item Chi phí kỳ vọng trên test: 208.220 USD so với 609.934 USD khi không dùng mô hình, với giả định 5 USD mỗi lần kiểm tra thủ công.
+%     \item Ngưỡng BLOCK chọn ở precision 90\% trên validation, sang test chỉ còn 81,2\%: 350 giao dịch hợp lệ bị chặn.
+%     \item PSI của bảy đầu vào được giám sát và của điểm số đều dưới 0,1 trong khi PR-AUC giảm gần 0,15: PSI của đầu vào không báo được suy giảm. Nhóm lịch sử thẻ thì trôi mạnh (\code{fe_card1_days_since_first}: PSI 5,46) nhưng chưa được giám sát.
+%     \item Độ trễ chấm một giao dịch: p50 4,8 ms, p95 5,1 ms, đo trong tiến trình, chưa gồm HTTP và tra cứu lịch sử thẻ.
+%   \end{itemize}}
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Tái lập TAT-CTGAN}{Kiến trúc TAT-CTGAN, cách chấm theo thẻ, kết quả chạy full pipeline của tác giả}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{TAT-CTGAN: CTGAN sinh gian lận giả, Transformer đọc chuỗi giao dịch của thẻ}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=\linewidth]{figures/tat-ctgan-figure1.jpg}
+        \caption{Kiến trúc TAT-CTGAN. Nguồn: Hình 1 của bài báo [2], giấy phép CC BY.}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \vspace{0.2cm}
+      {\footnotesize\textbf{Stage 1: CTGAN} [5]
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item GAN cho dữ liệu dạng bảng, học phân phối của giao dịch gian lận.
+        \item Generator và discriminator 256--256, train kiểu WGAN-GP, 300 epoch.
+        \item Sinh gian lận giả, nâng tỉ lệ gian lận trong train từ 3,50\% lên 40\%.
+      \end{itemize}
+      \vspace{4pt}
+      \textbf{Stage 2: Time-Aware Transformer} [6]
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Encoder 4 lớp, 8 head, \code{d_model} 256; mỗi thẻ là một chuỗi.
+        \item Thêm embedding cho khoảng thời gian giữa hai giao dịch, chia ngưỡng từ 1 giờ đến 1 năm.
+        \item Đầu ra: xác suất chuỗi có gian lận.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+% TẠM ẨN: slide so sánh hai cách chấm. Bỏ dấu % ở đầu các dòng dưới để hiện lại.
+% \begin{frame}{Bài báo chấm theo chuỗi, mô hình final chấm từng giao dịch: hai bài toán khác nhau}
+%   \begin{table}
+%     \caption{Hai cách dựng mẫu và chấm. Cột phải theo code phụ lục của bài báo (\code{data/dataset.py}).}
+%     {\small
+%     \begin{tabular}{p{2.3cm}p{4.6cm}p{5.6cm}}
+%       \toprule
+%        & Chấm từng giao dịch (mô hình final, mục 4 của slide) & Chấm theo chuỗi (code tác giả, mục 5 của slide) \\
+%       \midrule
+%       Một mẫu là & Một giao dịch & Một thẻ: chuỗi tối đa 50 giao dịch cuối của thẻ; thẻ dưới 3 giao dịch bị loại \\
+%       Mẫu dương & Giao dịch gian lận & Thẻ có ít nhất một giao dịch gian lận \\
+%       Mẫu âm & Mọi giao dịch hợp lệ, của mọi thẻ & Thẻ không có giao dịch gian lận nào \\
+%       Tập test & 118.109 giao dịch, 3,44\% dương & 3.635 chuỗi, 534 dương (14,7\%) \\
+%       Giống chạy thật & Có: giao dịch nào đến cũng phải chấm & Không: mỗi thẻ chỉ có một điểm, tính sau khi đã có cả chuỗi \\
+%       \bottomrule
+%     \end{tabular}}
+%   \end{table}
+%   \vspace{0.1cm}
+%   \nhanxet{Ví dụ.}{Thẻ A có 5 giao dịch, cái thứ tư là gian lận. Chấm từng giao dịch: 5 mẫu (4 âm, 1 dương). Chấm theo chuỗi: cả thẻ là 1 mẫu dương; bốn giao dịch hợp lệ của thẻ A không được chấm riêng.}
+% \end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Bài báo chấm theo thẻ: mỗi thẻ là một chuỗi, một nhãn}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}[x=0.5cm, y=0.58cm,
+        gd/.style={draw=black, line width=0.4pt, minimum size=0.36cm, inner sep=0pt},
+        gl/.style={gd, fill=red!75!black},
+        ten/.style={anchor=east, font=\footnotesize},
+        kq/.style={anchor=west, font=\footnotesize},
+        mui/.style={-{Stealth[length=2mm]}, line width=0.6pt}]
+      \node[ten] at (-0.6,0) {Thẻ A};
+      \foreach \i in {0,1,2,4} \node[gd] at (\i,0) {};
+      \node[gl] at (3,0) {};
+      \draw[mui] (8.6,0) -- (10.4,0);
+      \node[kq] at (10.7,0) {1 chuỗi, nhãn 1: có ít nhất một giao dịch gian lận};
+      \node[ten] at (-0.6,-1) {Thẻ B};
+      \foreach \i in {0,...,7} \node[gd] at (\i,-1) {};
+      \draw[mui] (8.6,-1) -- (10.4,-1);
+      \node[kq] at (10.7,-1) {1 chuỗi, nhãn 0: không có giao dịch gian lận nào};
+      \node[ten] at (-0.6,-2) {Thẻ C};
+      \foreach \i in {0,1} \node[gd] at (\i,-2) {};
+      \draw[mui] (8.6,-2) -- (10.4,-2);
+      \node[kq] at (10.7,-2) {bị loại: dưới 3 giao dịch};
+    \end{tikzpicture}
+    \caption{Ba thẻ ví dụ, giao dịch xếp theo thời gian từ trái sang phải. Ô đỏ: giao dịch gian lận.}
+  \end{figure}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      {\small\textbf{Bốn bước dựng chuỗi} (code phụ lục, \code{data/dataset.py})
+      \begin{enumerate}\setlength{\itemsep}{2pt}
+        \item Khóa thẻ: ghép \code{card1} đến \code{card6}.
+        \item Chia giao dịch 70/10/20 theo thời gian, rồi dựng chuỗi riêng trong từng phần.
+        \item Mỗi thẻ một chuỗi, giữ 50 giao dịch cuối; bỏ thẻ dưới 3 giao dịch.
+        \item Nhãn chuỗi là 1 nếu chuỗi có ít nhất một giao dịch gian lận.
+      \end{enumerate}}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{table}
+        {\footnotesize
+        \begin{tabular}{lrrr}
+          \toprule
+           & Train & Validation & Test \\
+          \midrule
+          Giao dịch & 413.378 & 59.053 & 118.109 \\
+          Chuỗi & 7.647 & 2.336 & 3.635 \\
+          Tỉ lệ dương, giao dịch & & & 3,44\% \\
+          Tỉ lệ dương, chuỗi & & & 14,7\% \\
+          \bottomrule
+        \end{tabular}}
+        \ghichu{Bốn giao dịch hợp lệ của thẻ A không được chấm riêng. Mỗi thẻ chỉ có một điểm, tính sau khi đã có cả chuỗi, nên cách chấm này không giống chạy thật.}
+      \end{table}
+    \end{column}
+  \end{columns}
+  \ghichu{Bài báo ghi 89.432 chuỗi, 10\% dương. Code phụ lục sinh 13.618 chuỗi; trong 2.047 cấu hình đã thử, không cách dựng nào khớp đủ bộ số của bài. Các slide sau đo trên 3.635 chuỗi test này.}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Chạy full pipeline của tác giả: TAT-CTGAN 0,658, thấp nhất trong 9 mô hình}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{table}
+        \caption{Seed 42, đo trên test (mục 2.5 của báo cáo). SMOTE: [7]; GRU: [8].}
+        {\footnotesize
+        \begin{tabular}{lrrrr}
+          \toprule
+           & \multicolumn{2}{c}{ROC-AUC} & \multicolumn{2}{c}{PR-AUC} \\
+          \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+          Mô hình & đo & bài & đo & bài \\
+          \midrule
+          \multicolumn{5}{l}{\itshape Chấm từng giao dịch (118.109 giao dịch, 3,44\%)} \\
+          LR + SMOTE & 0,785 & 0,857 & 0,126 & 0,612 \\
+          RF + SMOTE & 0,873 & 0,891 & 0,462 & 0,697 \\
+          XGBoost + SMOTE & 0,880 & 0,912 & 0,482 & 0,741 \\
+          MLP + SMOTE & 0,828 & 0,874 & 0,349 & 0,671 \\
+          CTGAN + MLP & 0,839 & 0,903 & 0,341 & 0,728 \\
+          \midrule
+          \multicolumn{5}{l}{\itshape Chấm theo chuỗi (3.635 chuỗi, 14,7\%)} \\
+          LSTM & 0,870 & 0,931 & 0,604 & 0,789 \\
+          GRU & 0,875 & 0,928 & 0,619 & 0,783 \\
+          Transformer & 0,752 & 0,956 & 0,338 & 0,834 \\
+          TAT-CTGAN & \textbf{0,658} & 0,982 & 0,346 & 0,911 \\
+          \bottomrule
+        \end{tabular}}
+      \end{table}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \vspace{0.3cm}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item Chạy nguyên script của tác giả, không tinh chỉnh.
+        \item Code không chạy được nguyên trạng: phải vá 6 lỗi (mục 2.4 của báo cáo).
+        \item Thứ hạng ngược với bài: GRU và LSTM cao nhất trong nhóm chuỗi.
+        \item Hai nhóm chấm trên hai tập khác nhau, không so với nhau được.
+        \item Mới xong 1 trên 5 seed; LR chưa hội tụ nên số của LR không đáng tin.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Log full pipeline, seed 42: TAT-CTGAN dừng sớm ở epoch 11, val AUC tốt nhất 0,640}
+\begin{scriptsize}
+\begin{verbatim}
+INFO MLP + SMOTE ...
+INFO CTGAN + MLP ...
+INFO Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+INFO Built 7647 sequences (5598 skipped, min_seq_len=3). Fraud rate: 0.1656
+INFO LSTM ...
+INFO GRU ...
+INFO Vanilla Transformer ...
+INFO TAT-CTGAN ...
+INFO === Stage 2: Training Time-Aware Transformer ===
+INFO Epoch   1/200  loss=0.6448  val_auc=0.6397
+INFO Epoch  10/200  loss=0.3580  val_auc=0.6099
+INFO Early stopping at epoch 11.
+INFO Training complete. Best val AUC-ROC: 0.6397
+INFO Seed 42 done: {'LR+SMOTE': 0.7849, 'RF+SMOTE': 0.8727, 'XGB+SMOTE': 0.88,
+     'MLP+SMOTE': 0.8279, 'CTGAN+MLP': 0.8386, 'LSTM': 0.8702, 'GRU': 0.8754,
+     'Transformer': 0.7521, 'TAT-CTGAN': 0.6582}
+\end{verbatim}
+\end{scriptsize}
+\ghichu{Trích \code{logs/pipeline_run4_evaluate.log}; dòng cuối được ngắt cho vừa trang.
+  7.850 chuỗi: train đã trộn 251.355 mẫu giả của CTGAN, dùng cho Transformer và TAT-CTGAN.
+  7.647 chuỗi: train thật, dùng cho LSTM và GRU. Số ở dòng cuối là ROC-AUC trên test.}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Pipeline MLOps}{Từ dữ liệu đến API: cổng kiểm định, MLflow, FastAPI, giám sát, kiểm thử}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Pipeline: từ CSV đến API, mô hình chỉ được phục vụ khi qua cổng kiểm định}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.45cm,
+        khoi/.style={draw=black, line width=0.5pt, align=center,
+                     minimum height=1.15cm, text width=2.2cm, font=\footnotesize},
+        mui/.style={-{Stealth[length=2mm]}, line width=0.6pt}]
+      \node[khoi] (a) {CSV IEEE-CIS\\590.540 giao dịch};
+      \node[khoi, right=of a] (b) {Kiểm tra chất lượng dữ liệu};
+      \node[khoi, right=of b] (c) {\code{FeatureBuilder}\\325 feature};
+      \node[khoi, right=of c] (d) {Train năm mô hình, ghi vào MLflow};
+      \node[khoi, right=of d] (e) {\textbf{Cổng kiểm định}};
+      \node[khoi, below=0.75cm of e] (f) {\textbf{FastAPI}\\\code{/predict}};
+      \node[khoi, below=0.75cm of d] (g) {Prometheus\\\code{/metrics}};
+      \node[khoi, below=0.75cm of c] (h) {Grafana\\10 luật cảnh báo};
+      \node[khoi, below=0.75cm of a] (k) {Giao dịch mới\\(client, simulator)};
+      \draw[mui] (a) -- (b);
+      \draw[mui] (b) -- (c);
+      \draw[mui] (c) -- (d);
+      \draw[mui] (d) -- (e);
+      \draw[mui] (e) -- node[right, font=\scriptsize] {đạt} (f);
+      \draw[mui] (f) -- (g);
+      \draw[mui] (g) -- (h);
+      \draw[mui] (k.south) -- ++(0,-0.3) -| (f.south);
+    \end{tikzpicture}
+    \caption{Hàng trên: huấn luyện (\code{python -m fraud.models.train}). Hàng dưới: phục vụ và giám sát.}
+  \end{figure}
+  {\small
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item Một lệnh chạy hết hàng trên. Mô hình có PR-AUC validation cao nhất (LightGBM) được đóng gói cùng \code{FeatureBuilder} đã fit thành một file, nên train và API dùng chung một code feature.
+    \item Cổng kiểm định: PR-AUC $\geq$ 0,40; ROC-AUC $\geq$ 0,85. Trượt thì lệnh train báo lỗi và mô hình vào \code{artifacts/rejected}, không ghi đè mô hình đang phục vụ.
+    \item API trả về xác suất và một trong ba quyết định APPROVE, REVIEW, BLOCK theo hai ngưỡng chọn trên validation.
+  \end{itemize}}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Thành phần MLOps: MLflow, FastAPI, Prometheus và Grafana, Docker Compose, bốn nhóm test}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{table}
+        \caption{Thành phần của pipeline (thư mục \code{fraud-detection}).}
+        {\footnotesize
+        \begin{tabular}{p{2.1cm}p{5.6cm}}
+          \toprule
+          Việc & Cách làm \\
+          \midrule
+          Theo dõi thí nghiệm & MLflow: tham số, metric, dấu vân tay dữ liệu; mô hình qua cổng được đăng ký với nhãn \code{champion} \\
+          Phục vụ & FastAPI: \code{/predict}, \code{/predict/batch}, \code{/explain}, \code{/feedback}, \code{/model/reload} \\
+          Giám sát & Prometheus và Grafana: độ trễ, tỉ lệ lỗi, phân phối điểm, PSI trên cửa sổ 1.000 giao dịch \\
+          Triển khai & Docker Compose: API, MLflow, Prometheus, Grafana \\
+          Kiểm thử, CI & pytest bốn nhóm (unit, integration, chất lượng dữ liệu, kiểm định mô hình); GitHub Actions: lint, test, train thử, build image \\
+          Responsible AI & Chênh lệch FPR, TPR theo sáu thuộc tính đại diện; SHAP \\
+          \bottomrule
+        \end{tabular}}
+      \end{table}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \vspace{0.3cm}
+      {\small
+      \textbf{Đã đo}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Mô hình đang lưu qua cổng kiểm định: PR-AUC 0,571; ROC-AUC 0,910.
+        \item \code{/feedback} nhận nhãn xác nhận, từ đó tính recall khi đang chạy.
+      \end{itemize}
+      \vspace{3pt}
+      \textbf{Chưa kiểm chứng}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Docker image chưa build thử; workflow CI chưa kích hoạt.
+        \item API cần bên gọi gửi 19 trường lịch sử thẻ; thiếu thì PR-AUC test còn 0,507 và API không báo.
+        \item Chưa có feature store, chưa tự train lại.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\muc{Kết luận}{Kết luận, giới hạn, tài liệu tham khảo}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Kết luận}
+  \vspace{0.2cm}
+  \begin{itemize}\setlength{\itemsep}{8pt}
+    \item Mô hình final là LightGBM trên 325 feature của bộ \code{combo_4}: PR-AUC 0,571 và ROC-AUC 0,910 trên test, dẫn đầu cả sáu metric trong năm mô hình có giám sát (LR, Random Forest, LightGBM, MLP, GRU).
+    \item Trong 37 feature tự tạo, nhóm lịch sử thẻ có ích nhất: 19 feature góp 17\% tổng $|$SHAP$|$, \code{fe_card1_days_since_first} đứng thứ hai. Mọi thống kê chỉ học trên train; lịch sử chỉ nhìn quá khứ và không dùng nhãn.
+    \item Hai ngưỡng REVIEW và BLOCK giảm 65,9\% chi phí kỳ vọng so với không dùng mô hình; REVIEW bắt 80,3\% ca gian lận khi gắn cờ 14,6\% giao dịch. Mô hình qua cả ba cổng kiểm định.
+    \item Không tái lập được số của TAT-CTGAN: code nguyên trạng cho 0,658, sau điều chỉnh đạt 0,846--0,899, so với 0,982 bài ghi. Mọi cách đánh giá sạch đã thử không vượt ROC-AUC 0,912.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Giới hạn}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{Mô hình final}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Chỉ LightGBM được tinh chỉnh; bốn mô hình còn lại dùng cấu hình cố định, nên bảng so sánh có lợi cho LightGBM.
+        \item MLP và GRU dao động giữa các lần train: PR-AUC test của GRU từ 0,378 đến 0,438. Nguyên nhân nghi là GPU không tất định, chưa kiểm chứng.
+        \item Một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng, nên PR-AUC 0,719 trên validation là lạc quan; precision của BLOCK giảm từ 90\% xuống 81,2\% trên test.
+        \item API chưa tự tính lịch sử thẻ: thiếu 19 trường này thì PR-AUC test còn 0,507. Drift của nhóm feature này chưa được giám sát dù trôi mạnh nhất.
+        \item Công bằng: cả sáu thuộc tính đại diện vượt ngưỡng quy ước; tỉ số FPR giữa các nhóm từ 2,1 đến 3,2 tại ngưỡng REVIEW.
+      \end{itemize}}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \textbf{Chung và phần tái lập}
+      {\small
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Mô hình final và các lượt tái lập đều mới chạy 1 seed.
+        \item Con số giảm chi phí phụ thuộc giả định 5 USD mỗi lần kiểm tra, chưa tính thiệt hại khi chặn oan khách.
+        \item Mức 0,95--0,99 chỉ xuất hiện khi test chia sẻ thông tin với train. Đây là cơ chế khả dĩ, chưa phải bằng chứng về quy trình tác giả đã dùng.
+        \item Số chấm theo chuỗi và số chấm từng giao dịch không so trực tiếp được.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Tài liệu tham khảo}
+  \vspace{0pt}
+  {\scriptsize
+  \begin{enumerate}\setlength{\itemsep}{1pt}
+    \item[{[1]}] IEEE Computational Intelligence Society; Vesta Corporation. IEEE-CIS Fraud Detection. Kaggle, 2019.
+    \item[{[2]}] Chen, J.; Liang, Y.; Liu, J.; Zhou, M. Temporal Transformer with Conditional Tabular GAN for Credit Card Fraud Detection: A Sequential Deep Learning Approach. \emph{Mathematics} \textbf{2026}, \emph{14}, 1183.
+    \item[{[3]}] Ke, G.; Meng, Q.; Finley, T.; Wang, T.; Chen, W.; Ma, W.; Ye, Q.; Liu, T.-Y. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In \emph{Advances in Neural Information Processing Systems 30}; 2017; pp. 3146--3154.
+    \item[{[4]}] Chen, T.; Guestrin, C. XGBoost: A Scalable Tree Boosting System. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2016; pp. 785--794.
+    \item[{[5]}] Xu, L.; Skoularidou, M.; Cuesta-Infante, A.; Veeramachaneni, K. Modeling Tabular Data Using Conditional GAN. In \emph{Advances in Neural Information Processing Systems 32}; 2019.
+    \item[{[6]}] Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.N.; Kaiser, \chuL.; Polosukhin, I. Attention Is All You Need. In \emph{Advances in Neural Information Processing Systems 30}; 2017; pp. 5998--6008.
+    \item[{[7]}] Chawla, N.V.; Bowyer, K.W.; Hall, L.O.; Kegelmeyer, W.P. SMOTE: Synthetic Minority Over-sampling Technique. \emph{J. Artif. Intell. Res.} \textbf{2002}, \emph{16}, 321--357.
+    \item[{[8]}] Cho, K.; van Merri\chue nboer, B.; Gulcehre, C.; Bahdanau, D.; Bougares, F.; Schwenk, H.; Bengio, Y. Learning Phrase Representations Using RNN Encoder--Decoder for Statistical Machine Translation. In Proceedings of EMNLP 2014; pp. 1724--1734.
+    \item[{[9]}] Lundberg, S.M.; Lee, S.-I. A Unified Approach to Interpreting Model Predictions. In \emph{Advances in Neural Information Processing Systems 30}; 2017; pp. 4765--4774.
+  \end{enumerate}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  PHỤ LỤC (dùng khi hỏi đáp)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\renewcommand{\tenmuc}{Phụ lục}
+\begin{frame}{Phụ lục: điều chỉnh sau full pipeline, ROC-AUC từ 0,679 lên 0,846--0,899, vẫn dưới 0,982 bài ghi}
+  \begin{table}
+    \caption{Chấm theo chuỗi trên 3.635 chuỗi test, 534 chuỗi gian lận (mục 3.2--3.5 của báo cáo).}
+    {\footnotesize
+    \begin{tabular}{llrrrr}
+      \toprule
+      Lượt & Điều chỉnh & ROC-AUC & PR-AUC & F1 & FPR tại recall 90\% \\
+      \midrule
+      \code{03a} & Code tác giả nguyên trạng (điểm xuất phát) & 0,679 & 0,347 & 0,425 & 0,909 \\
+      \code{03c} & Bỏ khóa thẻ khỏi đầu vào, chuẩn hóa z-score & 0,846 & 0,579 & 0,556 & 0,469 \\
+      \code{03h} & Như \code{03c}, thay CTGAN tác giả bằng thư viện \code{ctgan} & 0,850 & 0,641 & 0,619 & 0,508 \\
+      \code{03g} & Như \code{03c}, không trộn mẫu CTGAN & \textbf{0,899} & \textbf{0,751} & \textbf{0,667} & \textbf{0,360} \\
+      \midrule
+      \code{03b} & Đối chứng: XGBoost [4] trên cùng chuỗi, không CTGAN & 0,912 & 0,731 & 0,659 & 0,267 \\
+      Bài báo & TAT-CTGAN, Bảng 1 của bài & 0,982 & 0,911 & 0,883 & 0,038 \\
+      \bottomrule
+    \end{tabular}}
+    \ghichu{426 feature, còn 425 sau khi bỏ khóa thẻ; 7.647 / 2.336 / 3.635 chuỗi train / validation / test; mọi lượt 1 seed. Cùng cấu hình nguyên trạng, full pipeline cho 0,658 và notebook \code{03a} cho 0,679; chênh lệch này chưa giải thích được.}
+  \end{table}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item Bỏ khóa thẻ và chuẩn hóa đầu vào là bước tăng lớn nhất (0,679 $\rightarrow$ 0,846); hai thay đổi làm cùng lúc nên chưa tách được đóng góp riêng.
+    \item Bỏ hẳn mẫu CTGAN cho kết quả tốt nhất (0,899), ngược kết luận của bài: mẫu giả bị phân biệt với mẫu thật ở độ chính xác 1,000, bài ghi 0,547 (phụ lục).
+    \item Sau mọi điều chỉnh, Transformer vẫn cách số bài ghi 0,083 và không hơn XGBoost trên cùng chuỗi (0,912).
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Phụ lục: Stage 1 của bản tái lập, mẫu giả của CTGAN bị phân biệt gần như tuyệt đối}
+  \begin{table}
+    \caption{Chất lượng mẫu giả của Stage 1 (mục 3.5 của báo cáo).}
+    {\small
+    \begin{tabular}{p{6.6cm}rrr}
+      \toprule
+      Chỉ số & Bài ghi & Code tác giả & Thư viện \code{ctgan} \\
+      \midrule
+      Độ chính xác khi phân biệt giả với thật (gần 0,5 là tốt) & 0,547 & 1,000 & 0,977--1,000 \\
+      Độ phủ tổ hợp phân loại & 0,892 & 0,000 & 0,090 \\
+      Dòng giả có giá trị âm ở cột không bao giờ âm & -- & 100\% & 100\% \\
+      \bottomrule
+    \end{tabular}}
+  \end{table}
+  \vspace{0.1cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\textbf{Setup tái lập} (mục 3.2--3.4 của báo cáo)
+      \begin{itemize}
+        \item Code phụ lục của bài báo, config \code{default.yaml}.
+        \item 426 feature; khóa thẻ ghép \code{card1}--\code{card6}.
+        \item Apple M3 (\code{mps}), 1 seed; bài báo: A100, 5 seed.
+      \end{itemize}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\textbf{Số lượng dữ liệu} (mục 3.3 của báo cáo)
+      \begin{itemize}
+        \item Chia 70/10/20 rồi dựng chuỗi: 7.647 / 2.336 / 3.635 chuỗi.
+        \item Stage 1 sinh 251.355 giao dịch gian lận giả.
+        \item Bài ghi 89.432 chuỗi, code sinh 13.618; 2.047 cấu hình đã thử đều không khớp.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{Phụ lục: mức điểm của bài chỉ xuất hiện khi test chia sẻ thông tin với train}
+  \begin{table}
+    \caption{Hai phép chẩn đoán với cách đánh giá sai có chủ đích (mục 3.5 của báo cáo).}
+    {\small
+    \begin{tabular}{lp{8.2cm}r}
+      \toprule
+      Phép thử & Cách làm & ROC-AUC \\
+      \midrule
+      T1 & Chèn mẫu CTGAN vào cả validation và test, tỉ lệ 40\% & 0,989--0,999 \\
+      T2a, cách 1 & Chuỗi cửa sổ trượt chồng lấn, chia ngẫu nhiên theo chuỗi & 0,954 \\
+      \midrule
+      T2a, cách 4 & Cùng chuỗi, chia theo thời gian trước rồi mới dựng chuỗi (sạch) & 0,890 \\
+      T2a, cách 3 & Cùng chuỗi, chia theo thẻ, không chung thẻ (sạch) & 0,811 \\
+      \bottomrule
+    \end{tabular}}
+  \end{table}
+  \vspace{0.2cm}
+  \nhanxet{Lưu ý.}{Hai phép thử này không phải kết quả tái lập. Chúng cố tình đánh giá sai để tìm xem quy trình nào sinh ra được mức điểm của bài. Kết luận dừng ở mức cơ chế khả dĩ, không khẳng định tác giả đã làm như vậy.}
+\end{frame}
+
+\end{document}

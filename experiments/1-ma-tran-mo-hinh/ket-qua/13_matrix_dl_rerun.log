@@ -1,0 +1,156 @@
+
+===== chạy lúc 2026-12-21T23:15:24 =====
+[     0s] device mps | seed 42 | quick False | sets ['kaggle263', 'raw431', 'combo4_330'] | models ['mlp', 'gru'] | K 10
+[     0s] --- kaggle263: 590,540 dòng, 263 feature (226 số, 37 phân loại), ô thiếu = -1, đọc 0s | train 413,378 fraud 0.0352 | val 59,053 fraud 0.0349 | test 118,109 fraud 0.0344
+[    12s] kaggle263: khối số 286 cột (226 + 60 cờ; log1p 139 cột) + 37 embedding (số mã: tổng 34,259, lớn nhất [(15616, 'card1_addr1_P_emaildomain'), (10651, 'card1_addr1'), (5505, 'card1'), (697, 'DeviceInfo'), (501, 'card2')]) | prep 12s
+[    12s] kaggle263 MLP: 989,519 tham số
+[    24s]   kaggle263 mlp ep   1 loss 0.1133 val PR 0.6064 lr 1.0e-03 (11s)
+[    32s]   kaggle263 mlp ep   2 loss 0.0612 val PR 0.6091 lr 1.0e-03 (19s)
+[    41s]   kaggle263 mlp ep   3 loss 0.0516 val PR 0.6067 lr 1.0e-03 (28s)
+[    49s]   kaggle263 mlp ep   4 loss 0.0459 val PR 0.6163 lr 1.0e-03 (36s)
+[    58s]   kaggle263 mlp ep   5 loss 0.0420 val PR 0.6072 lr 1.0e-03 (45s)
+[    66s]   kaggle263 mlp ep   6 loss 0.0384 val PR 0.6274 lr 1.0e-03 (53s)
+[    74s]   kaggle263 mlp ep   7 loss 0.0359 val PR 0.6162 lr 1.0e-03 (61s)
+[    83s]   kaggle263 mlp ep   8 loss 0.0331 val PR 0.6078 lr 1.0e-03 (69s)
+[    91s]   kaggle263 mlp ep   9 loss 0.0310 val PR 0.6263 lr 5.0e-04 (78s)
+[   100s]   kaggle263 mlp ep  10 loss 0.0257 val PR 0.6281 lr 5.0e-04 (87s)
+[   109s]   kaggle263 mlp ep  11 loss 0.0236 val PR 0.6147 lr 5.0e-04 (95s)
+[   117s]   kaggle263 mlp ep  12 loss 0.0224 val PR 0.6198 lr 5.0e-04 (104s)
+[   126s]   kaggle263 mlp ep  13 loss 0.0208 val PR 0.6170 lr 2.5e-04 (112s)
+[   134s]   kaggle263 mlp ep  14 loss 0.0184 val PR 0.6137 lr 2.5e-04 (120s)
+[   142s]   kaggle263 mlp ep  15 loss 0.0174 val PR 0.6002 lr 2.5e-04 (128s)
+[   149s]   kaggle263 mlp ep  16 loss 0.0164 val PR 0.6083 lr 1.3e-04 (136s)
+[   157s]   kaggle263 mlp ep  17 loss 0.0147 val PR 0.6104 lr 1.3e-04 (144s)
+[   166s]   kaggle263 mlp ep  18 loss 0.0143 val PR 0.6153 lr 1.3e-04 (153s)
+[   174s]   kaggle263 mlp ep  19 loss 0.0140 val PR 0.6085 lr 6.3e-05 (161s)
+[   182s]   kaggle263 mlp ep  20 loss 0.0133 val PR 0.6113 lr 6.3e-05 (169s)
+[   183s] == kaggle263 mlp s42: val PR 0.6281 | test PR 0.4857 ROC 0.8436 F1 0.4963 R@FPR1% 0.4245 | train 169s | epoch tốt nhất 10/20; input 286 số + 37 embedding; val PR theo epoch [0.6064, 0.6091, 0.6067, 0.6163, 0.6072, 0.6274, 0.6162, 0.6078, 0.6263, 0.6281, 0.6147, 0.6198, 0.617, 0.6137, 0.6002, 0.6083, 0.6104, 0.6153, 0.6085, 0.6113]
+[   184s] kaggle263 GRU K=10 độ dài chuỗi train: tỉ lệ dài 1 = 0.3983, trung bình 3.46, phân bố {1: 0.3983, 2: 0.1654, 3: 0.0988, 4: 0.0675, 5: 0.0483, 6: 0.0363, 7: 0.0279, 8: 0.022, 9: 0.0177, 10: 0.1179}
+[   184s] kaggle263 GRU K=10 độ dài chuỗi val: tỉ lệ dài 1 = 0.3012, trung bình 4.48, phân bố {1: 0.3012, 2: 0.1354, 3: 0.0894, 4: 0.0685, 5: 0.0588, 6: 0.0457, 7: 0.0386, 8: 0.0331, 9: 0.0269, 10: 0.2025}
+[   184s] kaggle263 GRU K=10 độ dài chuỗi test: tỉ lệ dài 1 = 0.2990, trung bình 4.57, phân bố {1: 0.299, 2: 0.1376, 3: 0.0886, 4: 0.0652, 5: 0.0524, 6: 0.0439, 7: 0.0353, 8: 0.0295, 9: 0.0257, 10: 0.2229}
+[   184s] kaggle263 GRU K=10: 723,535 tham số, bước 288 số + 37 embedding | dựng chuỗi 1s
+[   216s]   kaggle263 gru K10 ep   1 loss 0.1157 val PR 0.5756 lr 1.0e-03 (32s)
+[   247s]   kaggle263 gru K10 ep   2 loss 0.0595 val PR 0.6038 lr 1.0e-03 (63s)
+[   278s]   kaggle263 gru K10 ep   3 loss 0.0495 val PR 0.5924 lr 1.0e-03 (94s)
+[   308s]   kaggle263 gru K10 ep   4 loss 0.0441 val PR 0.6006 lr 1.0e-03 (124s)
+[   339s]   kaggle263 gru K10 ep   5 loss 0.0400 val PR 0.5827 lr 5.0e-04 (155s)
+[   370s]   kaggle263 gru K10 ep   6 loss 0.0346 val PR 0.5887 lr 5.0e-04 (186s)
+[   400s]   kaggle263 gru K10 ep   7 loss 0.0324 val PR 0.5773 lr 5.0e-04 (216s)
+[   431s]   kaggle263 gru K10 ep   8 loss 0.0308 val PR 0.5728 lr 2.5e-04 (247s)
+[   463s]   kaggle263 gru K10 ep   9 loss 0.0279 val PR 0.5827 lr 2.5e-04 (279s)
+[   496s]   kaggle263 gru K10 ep  10 loss 0.0266 val PR 0.5794 lr 2.5e-04 (312s)
+[   534s]   kaggle263 gru K10 ep  11 loss 0.0257 val PR 0.5853 lr 1.3e-04 (350s)
+[   567s]   kaggle263 gru K10 ep  12 loss 0.0241 val PR 0.5813 lr 1.3e-04 (383s)
+[   573s] == kaggle263 gru s42: val PR 0.6038 | test PR 0.4614 ROC 0.8537 F1 0.4833 R@FPR1% 0.4067 | train 383s | K=10; epoch tốt nhất 2/12; bước 288 số + 37 embedding; tỉ lệ chuỗi dài 1 train/val/test 0.398/0.301/0.299; val PR theo epoch [0.5756, 0.6038, 0.5924, 0.6006, 0.5827, 0.5887, 0.5773, 0.5728, 0.5827, 0.5794, 0.5853, 0.5813]
+[   573s] ### kaggle263 mlp xong; kaggle263 gru xong (K=10)
+[   574s] --- raw431: 590,540 dòng, 431 feature (400 số, 31 phân loại), ô thiếu = NaN, đọc 1s | train 413,378 fraud 0.0352 | val 59,053 fraud 0.0349 | test 118,109 fraud 0.0344
+[   596s] raw431: khối số 449 cột (400 + 49 cờ; log1p 252 cột) + 31 embedding (số mã: tổng 1,182, lớn nhất [(697, 'DeviceInfo'), (95, 'id_31'), (86, 'id_33'), (71, 'id_30'), (62, 'R_emaildomain')]) | prep 22s
+[   596s] raw431 MLP: 472,177 tham số
+[   605s]   raw431 mlp ep   1 loss 0.1326 val PR 0.5204 lr 1.0e-03 (9s)
+[   613s]   raw431 mlp ep   2 loss 0.0899 val PR 0.5457 lr 1.0e-03 (17s)
+[   620s]   raw431 mlp ep   3 loss 0.0846 val PR 0.5422 lr 1.0e-03 (24s)
+[   628s]   raw431 mlp ep   4 loss 0.0803 val PR 0.5519 lr 1.0e-03 (32s)
+[   635s]   raw431 mlp ep   5 loss 0.0781 val PR 0.5522 lr 1.0e-03 (39s)
+[   643s]   raw431 mlp ep   6 loss 0.0749 val PR 0.5602 lr 1.0e-03 (47s)
+[   651s]   raw431 mlp ep   7 loss 0.0728 val PR 0.5698 lr 1.0e-03 (54s)
+[   658s]   raw431 mlp ep   8 loss 0.0702 val PR 0.5645 lr 1.0e-03 (62s)
+[   665s]   raw431 mlp ep   9 loss 0.0686 val PR 0.5646 lr 1.0e-03 (69s)
+[   672s]   raw431 mlp ep  10 loss 0.0666 val PR 0.5664 lr 5.0e-04 (76s)
+[   680s]   raw431 mlp ep  11 loss 0.0623 val PR 0.5606 lr 5.0e-04 (83s)
+[   687s]   raw431 mlp ep  12 loss 0.0605 val PR 0.5687 lr 5.0e-04 (90s)
+[   694s]   raw431 mlp ep  13 loss 0.0589 val PR 0.5710 lr 5.0e-04 (98s)
+[   705s]   raw431 mlp ep  14 loss 0.0579 val PR 0.5685 lr 5.0e-04 (109s)
+[   716s]   raw431 mlp ep  15 loss 0.0569 val PR 0.5706 lr 5.0e-04 (119s)
+[   726s]   raw431 mlp ep  16 loss 0.0563 val PR 0.5757 lr 5.0e-04 (130s)
+[   737s]   raw431 mlp ep  17 loss 0.0549 val PR 0.5650 lr 5.0e-04 (141s)
+[   750s]   raw431 mlp ep  18 loss 0.0542 val PR 0.5723 lr 5.0e-04 (153s)
+[   757s]   raw431 mlp ep  19 loss 0.0535 val PR 0.5685 lr 2.5e-04 (161s)
+[   763s]   raw431 mlp ep  20 loss 0.0507 val PR 0.5696 lr 2.5e-04 (166s)
+[   772s]   raw431 mlp ep  21 loss 0.0497 val PR 0.5738 lr 2.5e-04 (175s)
+[   786s]   raw431 mlp ep  22 loss 0.0487 val PR 0.5706 lr 1.3e-04 (189s)
+[   796s]   raw431 mlp ep  23 loss 0.0473 val PR 0.5738 lr 1.3e-04 (199s)
+[   812s]   raw431 mlp ep  24 loss 0.0466 val PR 0.5734 lr 1.3e-04 (216s)
+[   826s]   raw431 mlp ep  25 loss 0.0460 val PR 0.5718 lr 6.3e-05 (229s)
+[   838s]   raw431 mlp ep  26 loss 0.0458 val PR 0.5724 lr 6.3e-05 (242s)
+[   839s] == raw431 mlp s42: val PR 0.5757 | test PR 0.4609 ROC 0.8445 F1 0.4734 R@FPR1% 0.3949 | train 242s | epoch tốt nhất 16/26; input 449 số + 31 embedding; val PR theo epoch [0.5204, 0.5457, 0.5422, 0.5519, 0.5522, 0.5602, 0.5698, 0.5645, 0.5646, 0.5664, 0.5606, 0.5687, 0.571, 0.5685, 0.5706, 0.5757, 0.565, 0.5723, 0.5685, 0.5696, 0.5738, 0.5706, 0.5738, 0.5734, 0.5718, 0.5724]
+[   841s] raw431 GRU K=10 độ dài chuỗi train: tỉ lệ dài 1 = 0.3983, trung bình 3.46, phân bố {1: 0.3983, 2: 0.1654, 3: 0.0988, 4: 0.0675, 5: 0.0483, 6: 0.0363, 7: 0.0279, 8: 0.022, 9: 0.0177, 10: 0.1179}
+[   841s] raw431 GRU K=10 độ dài chuỗi val: tỉ lệ dài 1 = 0.3012, trung bình 4.48, phân bố {1: 0.3012, 2: 0.1354, 3: 0.0894, 4: 0.0685, 5: 0.0588, 6: 0.0457, 7: 0.0386, 8: 0.0331, 9: 0.0269, 10: 0.2025}
+[   841s] raw431 GRU K=10 độ dài chuỗi test: tỉ lệ dài 1 = 0.2990, trung bình 4.57, phân bố {1: 0.299, 2: 0.1376, 3: 0.0886, 4: 0.0652, 5: 0.0524, 6: 0.0439, 7: 0.0353, 8: 0.0295, 9: 0.0257, 10: 0.2229}
+[   841s] raw431 GRU K=10: 197,361 tham số, bước 451 số + 31 embedding | dựng chuỗi 1s
+[   876s]   raw431 gru K10 ep   1 loss 0.1219 val PR 0.5060 lr 1.0e-03 (35s)
+[   912s]   raw431 gru K10 ep   2 loss 0.0873 val PR 0.5397 lr 1.0e-03 (71s)
+[   948s]   raw431 gru K10 ep   3 loss 0.0797 val PR 0.5514 lr 1.0e-03 (107s)
+[   983s]   raw431 gru K10 ep   4 loss 0.0740 val PR 0.5316 lr 1.0e-03 (143s)
+[  1019s]   raw431 gru K10 ep   5 loss 0.0694 val PR 0.5164 lr 1.0e-03 (179s)
+[  1055s]   raw431 gru K10 ep   6 loss 0.0651 val PR 0.5302 lr 5.0e-04 (214s)
+[  1089s]   raw431 gru K10 ep   7 loss 0.0589 val PR 0.5147 lr 5.0e-04 (249s)
+[  1126s]   raw431 gru K10 ep   8 loss 0.0567 val PR 0.5149 lr 5.0e-04 (285s)
+[  1162s]   raw431 gru K10 ep   9 loss 0.0551 val PR 0.5139 lr 2.5e-04 (321s)
+[  1197s]   raw431 gru K10 ep  10 loss 0.0517 val PR 0.5098 lr 2.5e-04 (357s)
+[  1233s]   raw431 gru K10 ep  11 loss 0.0503 val PR 0.5262 lr 2.5e-04 (393s)
+[  1268s]   raw431 gru K10 ep  12 loss 0.0491 val PR 0.5135 lr 1.3e-04 (428s)
+[  1304s]   raw431 gru K10 ep  13 loss 0.0473 val PR 0.5261 lr 1.3e-04 (464s)
+[  1310s] == raw431 gru s42: val PR 0.5514 | test PR 0.4351 ROC 0.8490 F1 0.4553 R@FPR1% 0.3789 | train 464s | K=10; epoch tốt nhất 3/13; bước 451 số + 31 embedding; tỉ lệ chuỗi dài 1 train/val/test 0.398/0.301/0.299; val PR theo epoch [0.506, 0.5397, 0.5514, 0.5316, 0.5164, 0.5302, 0.5147, 0.5149, 0.5139, 0.5098, 0.5262, 0.5135, 0.5261]
+[  1311s] ### raw431 mlp xong; raw431 gru xong (K=10)
+[  1312s] --- combo4_330: 590,540 dòng, 325 feature (294 số, 31 phân loại), ô thiếu = NaN, đọc 1s | train 413,378 fraud 0.0352 | val 59,053 fraud 0.0349 | test 118,109 fraud 0.0344
+[  1333s] combo4_330: khối số 351 cột (294 + 57 cờ; log1p 178 cột) + 31 embedding (số mã: tổng 1,182, lớn nhất [(697, 'DeviceInfo'), (95, 'id_31'), (86, 'id_33'), (71, 'id_30'), (62, 'R_emaildomain')]) | prep 21s
+[  1333s] combo4_330 MLP: 422,001 tham số
+[  1346s]   combo4_330 mlp ep   1 loss 0.1196 val PR 0.5333 lr 1.0e-03 (13s)
+[  1358s]   combo4_330 mlp ep   2 loss 0.0863 val PR 0.5539 lr 1.0e-03 (25s)
+[  1371s]   combo4_330 mlp ep   3 loss 0.0800 val PR 0.5571 lr 1.0e-03 (38s)
+[  1381s]   combo4_330 mlp ep   4 loss 0.0752 val PR 0.5606 lr 1.0e-03 (48s)
+[  1389s]   combo4_330 mlp ep   5 loss 0.0721 val PR 0.5691 lr 1.0e-03 (56s)
+[  1395s]   combo4_330 mlp ep   6 loss 0.0691 val PR 0.5749 lr 1.0e-03 (62s)
+[  1402s]   combo4_330 mlp ep   7 loss 0.0661 val PR 0.5783 lr 1.0e-03 (69s)
+[  1409s]   combo4_330 mlp ep   8 loss 0.0637 val PR 0.5782 lr 1.0e-03 (76s)
+[  1416s]   combo4_330 mlp ep   9 loss 0.0617 val PR 0.5759 lr 1.0e-03 (83s)
+[  1424s]   combo4_330 mlp ep  10 loss 0.0590 val PR 0.5765 lr 5.0e-04 (90s)
+[  1431s]   combo4_330 mlp ep  11 loss 0.0541 val PR 0.5720 lr 5.0e-04 (97s)
+[  1437s]   combo4_330 mlp ep  12 loss 0.0523 val PR 0.5902 lr 5.0e-04 (104s)
+[  1445s]   combo4_330 mlp ep  13 loss 0.0509 val PR 0.5843 lr 5.0e-04 (112s)
+[  1452s]   combo4_330 mlp ep  14 loss 0.0497 val PR 0.5772 lr 5.0e-04 (119s)
+[  1459s]   combo4_330 mlp ep  15 loss 0.0485 val PR 0.5801 lr 2.5e-04 (126s)
+[  1466s]   combo4_330 mlp ep  16 loss 0.0456 val PR 0.5904 lr 2.5e-04 (133s)
+[  1473s]   combo4_330 mlp ep  17 loss 0.0442 val PR 0.5837 lr 2.5e-04 (140s)
+[  1480s]   combo4_330 mlp ep  18 loss 0.0434 val PR 0.5839 lr 2.5e-04 (147s)
+[  1487s]   combo4_330 mlp ep  19 loss 0.0428 val PR 0.5675 lr 1.3e-04 (154s)
+[  1495s]   combo4_330 mlp ep  20 loss 0.0416 val PR 0.5837 lr 1.3e-04 (162s)
+[  1502s]   combo4_330 mlp ep  21 loss 0.0403 val PR 0.5798 lr 1.3e-04 (169s)
+[  1509s]   combo4_330 mlp ep  22 loss 0.0402 val PR 0.5839 lr 6.3e-05 (176s)
+[  1516s]   combo4_330 mlp ep  23 loss 0.0392 val PR 0.5840 lr 6.3e-05 (183s)
+[  1523s]   combo4_330 mlp ep  24 loss 0.0385 val PR 0.5836 lr 6.3e-05 (190s)
+[  1530s]   combo4_330 mlp ep  25 loss 0.0389 val PR 0.5814 lr 3.1e-05 (197s)
+[  1537s]   combo4_330 mlp ep  26 loss 0.0381 val PR 0.5817 lr 3.1e-05 (204s)
+[  1538s] == combo4_330 mlp s42: val PR 0.5904 | test PR 0.4615 ROC 0.8500 F1 0.4738 R@FPR1% 0.3937 | train 204s | epoch tốt nhất 16/26; input 351 số + 31 embedding; val PR theo epoch [0.5333, 0.5539, 0.5571, 0.5606, 0.5691, 0.5749, 0.5783, 0.5782, 0.5759, 0.5765, 0.572, 0.5902, 0.5843, 0.5772, 0.5801, 0.5904, 0.5837, 0.5839, 0.5675, 0.5837, 0.5798, 0.5839, 0.584, 0.5836, 0.5814, 0.5817]
+[  1539s] combo4_330 GRU K=10 độ dài chuỗi train: tỉ lệ dài 1 = 0.3983, trung bình 3.46, phân bố {1: 0.3983, 2: 0.1654, 3: 0.0988, 4: 0.0675, 5: 0.0483, 6: 0.0363, 7: 0.0279, 8: 0.022, 9: 0.0177, 10: 0.1179}
+[  1539s] combo4_330 GRU K=10 độ dài chuỗi val: tỉ lệ dài 1 = 0.3012, trung bình 4.48, phân bố {1: 0.3012, 2: 0.1354, 3: 0.0894, 4: 0.0685, 5: 0.0588, 6: 0.0457, 7: 0.0386, 8: 0.0331, 9: 0.0269, 10: 0.2025}
+[  1539s] combo4_330 GRU K=10 độ dài chuỗi test: tỉ lệ dài 1 = 0.2990, trung bình 4.57, phân bố {1: 0.299, 2: 0.1376, 3: 0.0886, 4: 0.0652, 5: 0.0524, 6: 0.0439, 7: 0.0353, 8: 0.0295, 9: 0.0257, 10: 0.2229}
+[  1539s] combo4_330 GRU K=10: 184,817 tham số, bước 353 số + 31 embedding | dựng chuỗi 1s
+[  1567s]   combo4_330 gru K10 ep   1 loss 0.1193 val PR 0.5185 lr 1.0e-03 (28s)
+[  1597s]   combo4_330 gru K10 ep   2 loss 0.0848 val PR 0.5329 lr 1.0e-03 (58s)
+[  1625s]   combo4_330 gru K10 ep   3 loss 0.0766 val PR 0.5593 lr 1.0e-03 (86s)
+[  1665s]   combo4_330 gru K10 ep   4 loss 0.0710 val PR 0.5556 lr 1.0e-03 (126s)
+[  1697s]   combo4_330 gru K10 ep   5 loss 0.0664 val PR 0.5535 lr 1.0e-03 (158s)
+[  1737s]   combo4_330 gru K10 ep   6 loss 0.0622 val PR 0.5481 lr 5.0e-04 (198s)
+[  1777s]   combo4_330 gru K10 ep   7 loss 0.0558 val PR 0.5708 lr 5.0e-04 (238s)
+[  1816s]   combo4_330 gru K10 ep   8 loss 0.0533 val PR 0.5565 lr 5.0e-04 (278s)
+[  1857s]   combo4_330 gru K10 ep   9 loss 0.0510 val PR 0.5631 lr 5.0e-04 (318s)
+[  1896s]   combo4_330 gru K10 ep  10 loss 0.0489 val PR 0.5553 lr 2.5e-04 (357s)
+[  1937s]   combo4_330 gru K10 ep  11 loss 0.0461 val PR 0.5586 lr 2.5e-04 (398s)
+[  1977s]   combo4_330 gru K10 ep  12 loss 0.0444 val PR 0.5576 lr 2.5e-04 (438s)
+[  2016s]   combo4_330 gru K10 ep  13 loss 0.0435 val PR 0.5485 lr 1.3e-04 (478s)
+[  2057s]   combo4_330 gru K10 ep  14 loss 0.0418 val PR 0.5580 lr 1.3e-04 (518s)
+[  2090s]   combo4_330 gru K10 ep  15 loss 0.0412 val PR 0.5596 lr 1.3e-04 (551s)
+[  2118s]   combo4_330 gru K10 ep  16 loss 0.0407 val PR 0.5490 lr 6.3e-05 (580s)
+[  2147s]   combo4_330 gru K10 ep  17 loss 0.0398 val PR 0.5563 lr 6.3e-05 (608s)
+[  2152s] == combo4_330 gru s42: val PR 0.5708 | test PR 0.3784 ROC 0.8182 F1 0.4549 R@FPR1% 0.3686 | train 608s | K=10; epoch tốt nhất 7/17; bước 353 số + 31 embedding; tỉ lệ chuỗi dài 1 train/val/test 0.398/0.301/0.299; val PR theo epoch [0.5185, 0.5329, 0.5593, 0.5556, 0.5535, 0.5481, 0.5708, 0.5565, 0.5631, 0.5553, 0.5586, 0.5576, 0.5485, 0.558, 0.5596, 0.549, 0.5563]
+[  2152s] ### combo4_330 mlp xong; combo4_330 gru xong (K=10)
+[  2152s] 
+feature_set model  n_features  val_pr_auc  test_pr_auc  test_roc_auc  test_f1  test_recall_at_fpr1  train_seconds  predict_seconds
+  kaggle263   mlp         263      0.6281       0.4857        0.8436   0.4963               0.4245          169.1             0.56
+  kaggle263   gru         264      0.6038       0.4614        0.8537   0.4833               0.4067          383.0             3.65
+     raw431   mlp         431      0.5757       0.4609        0.8445   0.4734               0.3949          242.1             0.46
+     raw431   gru         432      0.5514       0.4351        0.8490   0.4553               0.3789          463.6             3.66
+ combo4_330   mlp         325      0.5904       0.4615        0.8500   0.4738               0.3937          204.1             0.31
+ combo4_330   gru         326      0.5708       0.3784        0.8182   0.4549               0.3686          608.2             3.18
+[  2152s] tóm tắt: kaggle263 mlp xong; kaggle263 gru xong (K=10) | raw431 mlp xong; raw431 gru xong (K=10) | combo4_330 mlp xong; combo4_330 gru xong (K=10) | tổng 2152s

@@ -1,0 +1,51 @@
+INFO Built 2336 sequences (3038 skipped, min_seq_len=3). Fraud rate: 0.1494
+INFO Built 3635 sequences (3839 skipped, min_seq_len=3). Fraud rate: 0.1469
+INFO 
+============================================================
+Seed 1/5  (seed=42)
+============================================================
+INFO LR + SMOTE …
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:685: ConvergenceWarning: lbfgs failed to converge after 500 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=500).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+INFO RF + SMOTE …
+INFO XGB + SMOTE …
+/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/xgboost/training.py:200: UserWarning: [19:57:30] WARNING: /Users/runner/work/xgboost/xgboost/src/learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+INFO MLP + SMOTE …
+INFO CTGAN + MLP …
+INFO Built 7850 sequences (5395 skipped, min_seq_len=3). Fraud rate: 0.1871
+INFO Built 7647 sequences (5598 skipped, min_seq_len=3). Fraud rate: 0.1656
+INFO LSTM …
+INFO GRU …
+INFO Vanilla Transformer …
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 537, in <module>
+    main(args.config)
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 493, in main
+    run_vanilla_transformer(train_seq_balanced, val_seq, test_seq, n_features, cfg, device)
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 362, in run_vanilla_transformer
+    _train_seq_model(model, tr, va, device, lr=1e-4, epochs=100)
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/pipeline_run/experiments/evaluate.py", line 280, in _train_seq_model
+    logits = model(feat)
+             ^^^^^^^^^^^
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1788, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/quang/Documents/1. Work/4. MLOps/CTGAN/replication/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1799, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: TimeAwareTransformer.forward() missing 1 required positional argument: 'deltas'
+EXIT=1

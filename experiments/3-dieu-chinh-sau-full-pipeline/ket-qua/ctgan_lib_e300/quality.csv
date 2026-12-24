@@ -1,0 +1,7 @@
+,"bài báo (Bảng 3, CTGAN)",thư viện ctgan,CTGANFraud (02b)
+Phân biệt giả/thật: gradient boosting (acc),0.547,1.0,1.0
+Phân biệt giả/thật: hồi quy logistic (acc),0.547,0.9773013871374527,1.0
+Độ phủ tổ hợp phân loại,0.892,0.09039334341906202,0.0
+Tỷ lệ dòng giả có giá trị âm ở cột không âm,,1.0,1.0
+Số cột tự nó phân biệt được > 90%,,1,53
+Cột dễ lộ nhất (acc 1 ngưỡng),,id_26 (0.908),V1 (0.999)
