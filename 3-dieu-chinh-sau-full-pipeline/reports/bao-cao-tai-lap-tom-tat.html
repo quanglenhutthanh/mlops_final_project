@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo tái thực nghiệm TAT-CTGAN</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.2pt; line-height: 1.36; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2pt 0; }
+  .sub { color: #555; font-size: 8.6pt; margin: 0 0 8pt 0; }
+  h2 { font-size: 10.8pt; margin: 10pt 0 4pt 0; padding-bottom: 2pt; border-bottom: 1px solid #999; }
+  p { margin: 0 0 5pt 0; }
+  ul { margin: 0 0 5pt 0; padding-left: 14pt; }
+  li { margin-bottom: 2.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt 0; font-size: 8.3pt; }
+  table.main td:first-child { white-space: nowrap; }
+  table.main col.c1 { width: 9%; } table.main col.c2 { width: 34%; } table.main col.c3 { width: 30%; }
+  th, td { border: 1px solid #bbb; padding: 2.2pt 4pt; vertical-align: top; }
+  th { background: #eee; text-align: left; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.grp td { background: #f5f5f5; font-weight: 600; }
+  tr.paper td { font-weight: 600; }
+  tr.bad td { background: #fbeeee; }
+  .note { border: 1px solid #c9a227; background: #fdf8e6; padding: 4pt 6pt; margin: 4pt 0 6pt 0; font-size: 8.8pt; }
+  .small { font-size: 8.2pt; color: #444; }
+  .page2 { page-break-before: always; }
+  code { font-family: Menlo, monospace; font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<h1>Báo cáo tái thực nghiệm: TAT-CTGAN trên IEEE-CIS</h1>
+<p class="sub">Bài: <i>Temporal Transformer with Conditional Tabular GAN for Credit Card Fraud Detection</i>, MDPI Mathematics 2026, 14, 1183.
+Code: phụ lục của bài. Máy: Apple M3, 16 GB. Mọi kết quả mô hình là 1 seed (42); bài ghi trung bình 5 seed.</p>
+
+<h2>1. Kết luận</h2>
+<ul>
+  <li><b>Không tái lập được kết quả của bài.</b> Bài ghi AUC-ROC 0,982. Đúng phương pháp của bài, đánh giá đúng như bài mô tả, chỉ đạt <b>0,846–0,850</b>; code phụ lục nguyên trạng đạt 0,658–0,679.</li>
+  <li><b>Trộn mẫu CTGAN làm kết quả kém đi</b> (0,85 so với 0,899 khi không trộn), ngược với kết luận của bài. XGBoost trên cùng chuỗi đạt 0,912.</li>
+  <li><b>Code phụ lục không phải code sinh ra các bảng trong bài</b>: thiếu baseline TCN và Algorithm 1, mô hình 3,32 triệu tham số (bài ghi 5,1 triệu), sinh 13.618 chuỗi (bài ghi 89.432).</li>
+  <li><b>Mức điểm của bài chỉ xuất hiện khi tập test chia sẻ thông tin với tập train.</b> Đánh giá sạch không vượt 0,91; hai cấu hình đánh giá sai có chủ đích cho 0,95–0,99. Không có bằng chứng trực tiếp rằng tác giả đã dùng cấu hình nào.</li>
+</ul>
+
+<h2>2. Bảng kết quả cuối cùng</h2>
+<table class="main"><col class="c1"><col class="c2"><col class="c3">
+  <tr><th>Lượt</th><th>Mô hình</th><th>Cách đánh giá</th><th class="n">AUC-ROC</th><th class="n">AUC-PR</th><th class="n">F1</th><th class="n">FPR@90%</th></tr>
+  <tr class="paper"><td>Bài báo</td><td>TAT-CTGAN (Bảng 1)</td><td>theo bài: chia theo thời gian</td><td class="n">0,982</td><td class="n">0,911</td><td class="n">0,883</td><td class="n">0,038</td></tr>
+  <tr class="grp"><td colspan="7">A. Phương pháp của bài, đánh giá sạch (test thật, chia theo thời gian)</td></tr>
+  <tr><td>03a</td><td>TAT-CTGAN, code tác giả nguyên trạng</td><td>test thật</td><td class="n">0,679</td><td class="n">0,347</td><td class="n">0,425</td><td class="n">0,909</td></tr>
+  <tr><td>pipeline</td><td>TAT-CTGAN, <code>evaluate.py</code> của tác giả</td><td>test thật</td><td class="n">0,658</td><td class="n">0,346</td><td class="n">0,448</td><td class="n">–</td></tr>
+  <tr><td>03c</td><td>TAT-CTGAN, bỏ <code>card_key</code> + chuẩn hoá</td><td>test thật</td><td class="n"><b>0,846</b></td><td class="n">0,579</td><td class="n">0,556</td><td class="n">0,469</td></tr>
+  <tr><td>03h</td><td>Như 03c, CTGAN của thư viện</td><td>test thật</td><td class="n"><b>0,850</b></td><td class="n">0,641</td><td class="n">0,619</td><td class="n">0,508</td></tr>
+  <tr><td>03f</td><td>Như 03c, cắt theo Algorithm 1 (k = 20)</td><td>test cắt theo Algorithm 1</td><td class="n">0,833</td><td class="n">0,543</td><td class="n">0,497</td><td class="n">0,474</td></tr>
+  <tr class="grp"><td colspan="7">B. Đối chứng, đánh giá sạch (không phải phương pháp của bài)</td></tr>
+  <tr><td>03g</td><td>Transformer, không trộn CTGAN</td><td>test thật</td><td class="n">0,899</td><td class="n">0,751</td><td class="n">0,667</td><td class="n">0,360</td></tr>
+  <tr><td>03b</td><td>XGBoost trên chuỗi, không CTGAN</td><td>test thật</td><td class="n"><b>0,912</b></td><td class="n">0,731</td><td class="n">0,659</td><td class="n">0,267</td></tr>
+  <tr><td>T2a-4</td><td>XGBoost, cửa sổ trượt dài 20</td><td>chia theo thời gian, rồi dựng chuỗi</td><td class="n">0,890</td><td class="n">0,611</td><td class="n">0,565</td><td class="n">0,354</td></tr>
+  <tr><td>T2a-3</td><td>Như trên</td><td>chia theo thẻ, không chung thẻ</td><td class="n">0,811</td><td class="n">0,592</td><td class="n">0,544</td><td class="n">0,714</td></tr>
+  <tr class="grp"><td colspan="7">C. Chẩn đoán, đánh giá SAI có chủ đích (không phải kết quả tái lập)</td></tr>
+  <tr class="bad"><td>T2a-1</td><td>XGBoost, cửa sổ trượt dài 20</td><td>chuỗi chồng lấn, chia ngẫu nhiên</td><td class="n">0,954</td><td class="n">0,867</td><td class="n">0,826</td><td class="n">0,144</td></tr>
+  <tr class="bad"><td>T1, 03g</td><td>Transformer không CTGAN</td><td>mẫu CTGAN trong test (40%)</td><td class="n">0,989</td><td class="n">0,950</td><td class="n">0,875</td><td class="n">0,033</td></tr>
+  <tr class="bad"><td>T1, 03h</td><td>TAT-CTGAN, CTGAN thư viện</td><td>như trên</td><td class="n">0,996</td><td class="n">0,979</td><td class="n">0,918</td><td class="n">0,010</td></tr>
+  <tr class="bad"><td>T1, 03c</td><td>TAT-CTGAN, CTGAN tác giả</td><td>như trên</td><td class="n">0,999</td><td class="n">0,997</td><td class="n">0,969</td><td class="n">0,000</td></tr>
+</table>
+<div class="note"><b>Ghi chú.</b> Chỉ nhóm A và B là kết quả tái lập. Nhóm C cố tình để tập test chia sẻ thông tin với tập train, nhằm tìm nguyên nhân chênh lệch. Điểm ở nhóm C không đo khả năng phát hiện gian lận và không được dùng làm kết quả.</div>
+
+<h2>3. Đối chiếu dữ liệu và mẫu tổng hợp</h2>
+<table>
+  <tr><th>Con số</th><th class="n">Bài ghi</th><th class="n">Đo được</th><th>Nhận xét</th></tr>
+  <tr><td>Bảng giao dịch; số gian lận</td><td class="n">590.540 × 394; 20.663</td><td class="n">590.540 × 394; 20.663</td><td>Khớp</td></tr>
+  <tr><td>Số chuỗi; chuỗi có gian lận</td><td class="n">89.432; 8.941 (10%)</td><td class="n">13.618; 2.149 (15,8%)</td><td>Đo theo code tác giả; 2.047 cách dựng khác cũng không khớp</td></tr>
+  <tr><td>Độ dài chuỗi: TB / lớn nhất</td><td class="n">12,4 / 156</td><td class="n">39,7 / 14.112</td><td>89.432 chuỗi × 12,4 cần ≥ 1,1 triệu giao dịch</td></tr>
+  <tr><td>Độ chính xác tách mẫu giả / thật</td><td class="n">0,547</td><td class="n">0,98–1,00</td><td>Mẫu giả rất dễ nhận ra, cả với CTGAN thư viện</td></tr>
+</table>
+
+<div class="page2"></div>
+
+<h2>4. Vì sao CTGAN làm kết quả kém đi trong tái lập</h2>
+<ul>
+  <li>Code gắn mỗi dòng giả vào thẻ của một gian lận thật, lệch tối đa 1 ngày. Với 251.355 dòng giả trên 14.538 gian lận thật ở train, mỗi gian lận kéo theo trung bình 17,3 dòng giả.</li>
+  <li>100% dòng giả có giá trị âm ở các cột mà dữ liệu thật không bao giờ âm. Ở train, chuỗi "gian lận" vì thế gần như đồng nghĩa với "chuỗi có dòng giả".</li>
+  <li>Mô hình học thuộc rất nhanh (tốt nhất ở epoch 1–4, loss train về 0,01) rồi kém đi trên test, nơi chỉ có dòng thật.</li>
+</ul>
+
+<h2>5. Phân tích nguyên nhân chênh lệch với bài</h2>
+<p>Hai phép chẩn đoán dưới đây dựng lại hai chỗ mà phần mô tả của bài để ngỏ. Cả hai đều là cách đánh giá sai.</p>
+
+<p><b>T1: mẫu CTGAN có mặt trong test.</b> Algorithm 1 của bài trộn mẫu giả vào cả tập dữ liệu rồi mới dựng chuỗi, không nhắc bước chia; §4.3.2 thì viết mẫu giả chỉ trộn vào train. Thử nhánh thứ nhất, không huấn luyện lại:</p>
+<table>
+  <tr><th>Tỷ lệ gian lận đích ở test</th><th class="n">0% (test thật)</th><th class="n">10%</th><th class="n">20%</th><th class="n">40%</th></tr>
+  <tr><td>03c: TAT-CTGAN, AUC-ROC</td><td class="n">0,846</td><td class="n">0,959</td><td class="n">0,995</td><td class="n">0,999</td></tr>
+  <tr><td>03g: Transformer không CTGAN, AUC-ROC</td><td class="n">0,899</td><td class="n">0,945</td><td class="n">0,971</td><td class="n">0,989</td></tr>
+</table>
+<ul>
+  <li>Một luật đếm không cần mô hình ("chuỗi có dòng mang giá trị âm") đã đạt 0,956. Bài toán thành "nhận ra dòng giả".</li>
+  <li>Điểm tăng theo lượng mẫu giả, cùng chiều với Hình 2 của bài (0,951 ở 10% lên 0,982 ở 40%).</li>
+</ul>
+
+<p><b>T2a: chuỗi chồng lấn, chia ngẫu nhiên.</b> Con số 89.432 chuỗi chỉ đạt được khi các chuỗi chồng lấn nhau. Cửa sổ trượt dài 20 trên định danh thẻ suy diễn (uid) cho 86.348 chuỗi, 10,4% có gian lận, gần bài nhất. Với cùng dữ liệu và cùng mô hình XGBoost:</p>
+<table>
+  <tr><th>Cách chia train/test</th><th class="n">Chuỗi test chung giao dịch với train</th><th class="n">Dương ở test</th><th class="n">AUC-ROC</th></tr>
+  <tr class="bad"><td>Ngẫu nhiên theo chuỗi</td><td class="n">36,9%</td><td class="n">10,7%</td><td class="n">0,954</td></tr>
+  <tr><td>Chia giao dịch theo thời gian trước, dựng chuỗi sau</td><td class="n">0%</td><td class="n">8,3%</td><td class="n">0,890</td></tr>
+  <tr><td>Chia theo thẻ (không chung thẻ)</td><td class="n">0%</td><td class="n">10,7%</td><td class="n">0,811</td></tr>
+</table>
+<ul>
+  <li>Trong cách chia ngẫu nhiên, nhóm chuỗi test đã có giao dịch nằm trong train đạt 0,996; nhóm còn lại chỉ 0,882.</li>
+  <li>Cách chia ngẫu nhiên cho cỡ test (17.270 chuỗi) và tỷ lệ dương (10,7%) sát con số suy ra từ bài (khoảng 17.886 chuỗi, 10%).</li>
+</ul>
+
+<p><b>Đánh giá.</b> Cả hai cơ chế đều đủ sức đưa điểm lên vùng 0,95–0,99. Chuỗi chồng lấn khớp với bài ở nhiều điểm hơn (số chuỗi, tỷ lệ chuỗi gian lận, cỡ test). Đây là cơ chế có thể, đã kiểm được độ lớn; chưa phải nguyên nhân đã chứng minh.</p>
+
+<h2>6. Điều chưa giải thích được</h2>
+<ul>
+  <li>Bảng 3 của bài (độ chính xác tách mẫu giả 0,547) so với 0,98–1,00 đo được.</li>
+  <li>Bộ số độ dài chuỗi 12,4 / 8,7 / 156, và Hình 3 có nhóm "trên 50 giao dịch" trong khi bài và code đều cắt chuỗi còn 50.</li>
+  <li>Phần phân tích lỗi (§5.9) mô tả loại hàng mua, quan hệ gia đình, ngày phát hành thẻ; dữ liệu IEEE-CIS đã ẩn danh, không có các thông tin này.</li>
+  <li>Bài ghi độ lệch chuẩn ±0,005–0,008 cho LR, RF, XGBoost; trong code, ba mô hình này cố định <code>random_state=42</code> nên 5 seed cho cùng một kết quả.</li>
+</ul>
+
+<h2>7. Giới hạn</h2>
+<ul>
+  <li>Mọi kết quả là 1 seed; chênh lệch cỡ 0,01 giữa các lượt chưa kết luận được. Lượt 5 seed bằng <code>evaluate.py</code> mới xong seed 42.</li>
+  <li>T2a dùng XGBoost, chưa chạy Transformer. Cách dựng chuỗi theo uid và cửa sổ 20 là do dò ra, trái với mô tả "card1–card6" của bài.</li>
+  <li>T1 dùng mẫu giả dễ tách hơn nhiều so với con số bài tự báo, nên chỉ cho biết chiều và độ lớn của hiệu ứng.</li>
+  <li>Không xác định được quy trình thật của tác giả. Cách duy nhất để biết chắc là xin tác giả script dựng chuỗi và chia dữ liệu.</li>
+</ul>
+
+<p class="small">Chi tiết và nguồn số: <code>replication/reports/00-tong-hop-thuc-nghiem.md</code> (mục 12 cho T1, T2a), notebook trong <code>replication/notebooks/</code>, script trong <code>replication/diagnostics/</code>.</p>
+
+</body>
+</html>
