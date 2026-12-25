@@ -20,7 +20,7 @@ pytest -m data_quality             # chỉ một nhóm: data_quality, model_vali
 make lint
 ```
 
-Trạng thái hiện tại: 93/93 test đạt trên Python 3.12.6. **Độ phủ chưa được đo** ở bản này, nên chưa biết có đạt mức 80% hay không.
+Trạng thái hiện tại: **95/95 test đạt, độ phủ 97%** (mức tối thiểu 80%), lint sạch, trên bộ thư viện ghim trong `requirements*.txt`: Python 3.13.18 trên GitHub Actions (độ phủ 97,14%) và Python 3.14.2 trên macOS (97,22%). Chi tiết lần kiểm chứng: `docs/07_verification_log.md`.
 
 Hai tầng kiểm định model, dễ nhầm:
 
@@ -51,9 +51,9 @@ Phần "CD" dừng ở việc phát hành image. Triển khai lên máy chủ ch
 
 ## 3. Giới hạn
 
-- **Workflow mẫu hiện sẽ trượt ở bước `ruff check .`** do lỗi có sẵn trong notebook cũ `fraud_detection_end_to_end.ipynb`. `src`, `tests`, `scripts` và notebook mới đều sạch. Cần loại notebook cũ khỏi lint hoặc sửa nó trước khi bật CI.
-- File `Makefile` và workflow đang nằm trong `_can_kich_hoat/`, chưa được kích hoạt; xem `_can_kich_hoat/README.txt`.
-- Test chưa chạy trên bộ phiên bản thư viện ghim trong `requirements*.txt`.
+- Thư mục `notebooks/` được loại khỏi ruff (`extend-exclude` trong `pyproject.toml`) vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi lint có sẵn; `src`, `tests`, `scripts` đều được lint.
+- Workflow nằm ở gốc repo (`.github/workflows/ci.yml`) và chạy trong thư mục `fraud-detection/`. Cả bốn job đã chạy xanh trên `main`, job `publish` đẩy `ghcr.io/quanglenhutthanh/mlops_final_project/fraud-api` lên GHCR.
+- `scipy` không được ghim trực tiếp (đến qua scikit-learn/LightGBM); bản 1.18 từng làm một test trượt, xem `docs/07_verification_log.md`.
 - CI huấn luyện trên dữ liệu giả vì dữ liệu Kaggle không được phép phân phối lại và quá lớn cho runner. CI chứng minh pipeline chạy được, không chứng minh model tốt.
 - Chưa có test tải (load test) tự động; độ trễ chỉ được đo bằng simulator và histogram Prometheus.
 - Chưa có test cho dashboard Grafana ngoài việc file JSON được sinh từ code.
