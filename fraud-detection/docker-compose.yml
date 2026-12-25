@@ -1,7 +1,7 @@
 # Multi-service deployment.
 #   docker compose up -d --build            -> api, mlflow, prometheus, grafana
-#   docker compose run --rm trainer         -> train + log to MLflow + write artifacts/model
-#   docker compose run --rm simulator       -> replay transactions against the API
+#   docker compose run --build --rm trainer -> train + log to MLflow + write artifacts/model
+#   docker compose run --build --rm simulator -> replay transactions against the API
 name: fraud-detection
 
 services:

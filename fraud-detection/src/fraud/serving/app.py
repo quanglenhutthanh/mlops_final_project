@@ -57,6 +57,7 @@ class State:
         self.drift = DriftMonitor(reference, mc.get("drift_window", 1000), mc.get("drift_min_samples", 200),
                                   mc.get("drift_update_every", 100)) if reference else None
         self.metrics.model_loaded.set(1)
+        self.metrics.model_info.clear()  # one series: the model being served now, not every model ever loaded
         self.metrics.model_info.labels(version=model.version, champion=model.mode).set(1)
 
 
