@@ -40,7 +40,7 @@ down:  ## stop the stack
 	docker compose down
 
 train-docker:  ## train inside the stack (logs to the MLflow service), then hot-reload the API
-	docker compose run --rm trainer
+	docker compose run --build --rm trainer
 	curl -fsS -X POST http://localhost:8000/model/reload
 
 simulate:  ## replay test-window transactions against the API

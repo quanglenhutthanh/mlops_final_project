@@ -159,3 +159,22 @@ def test_openapi_documents_all_endpoints(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert {"/predict", "/predict/batch", "/explain", "/feedback", "/health", "/ready", "/metrics",
             "/model/info", "/model/reload"} <= set(paths)
+
+
+def test_model_info_metric_shows_only_the_served_model(client, model):
+    """After a reload to another version the old version must not stay at 1 (Grafana 'Loaded model' table)."""
+    import dataclasses
+
+    from fraud.serving import app as app_module
+    app_module.state.set_model(dataclasses.replace(model, version="newer-version"))
+    lines = [line for line in client.get("/metrics").text.splitlines() if line.startswith("fraud_model_info{")]
+    assert len(lines) == 1
+    assert 'version="newer-version"' in lines[0]
+
+
+def test_score_histogram_resolves_scores_near_the_review_threshold(client, valid_tx):
+    """LightGBM review thresholds are around 0.001, so the score histogram needs buckets below 0.01."""
+    client.post("/predict", json=valid_tx)
+    text = client.get("/metrics").text
+    for le in ("0.0005", "0.001", "0.002", "0.005"):
+        assert f'fraud_score_bucket{{le="{le}"}}' in text

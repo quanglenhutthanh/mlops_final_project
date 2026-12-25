@@ -18,7 +18,7 @@ docker compose ps                    # mọi dịch vụ ở trạng thái runni
 Lúc này API đã chạy nhưng **chưa có model**: `/health` trả 200, `/ready` trả 503, và cảnh báo `FraudModelNotLoaded` sẽ bật sau 2 phút. Huấn luyện rồi nạp model:
 
 ```bash
-docker compose run --rm trainer                       # ghi artifacts/model và run trên MLflow
+docker compose run --build --rm trainer                       # ghi artifacts/model và run trên MLflow
 curl -X POST http://localhost:8000/model/reload       # thêm -H "X-API-Key: ..." nếu đã đặt API_KEY
 curl http://localhost:8000/ready
 ```
@@ -26,13 +26,13 @@ curl http://localhost:8000/ready
 Lệnh này train đủ năm mô hình, gồm MLP và GRU bằng PyTorch. Trong container không có GPU nên hai mô hình này sẽ chậm hơn; có thể bỏ chúng:
 
 ```bash
-docker compose run --rm trainer python -m fraud.models.train --set 'model.candidates=[lr,random_forest,lightgbm]'
+docker compose run --build --rm trainer python -m fraud.models.train --set 'model.candidates=[lr,random_forest,lightgbm]'
 ```
 
 Thử nhanh trên một phần dữ liệu:
 
 ```bash
-docker compose run --rm trainer python -m fraud.models.train --set data.sample_rows=100000
+docker compose run --build --rm trainer python -m fraud.models.train --set data.sample_rows=100000
 ```
 
 Nên huấn luyện bằng container `trainer` khi phục vụ bằng container `api`: hai image dùng chung phiên bản thư viện nên file `model.joblib` chắc chắn đọc được. Model huấn luyện bằng Python trên máy với phiên bản scikit-learn hoặc LightGBM khác có thể không nạp được trong container.
@@ -53,10 +53,10 @@ Nên huấn luyện bằng container `trainer` khi phục vụ bằng container 
 
 ```bash
 # Lưu lượng bình thường: phát lại 20% dữ liệu cuối (model chưa thấy), kèm nhãn phản hồi
-docker compose run --rm simulator
+docker compose run --build --rm simulator
 
 # Tiêm drift ở nửa sau: số tiền gấp ba, dồn sang sản phẩm C trên mobile, mất trường D1
-docker compose run --rm simulator python scripts/simulate_stream.py \
+docker compose run --build --rm simulator python scripts/simulate_stream.py \
     --url http://api:8000 --rps 20 --limit 3000 --drift
 ```
 
@@ -76,9 +76,9 @@ Trên Grafana sẽ thấy: tỷ lệ gắn cờ tăng, đường PSI của `Tran
 ### Huấn luyện lại và phát hành model
 
 1. Cập nhật dữ liệu trong `data/raw`.
-2. `docker compose run --rm trainer`. Nếu quality gate không đạt, lệnh trả mã lỗi, model nằm ở `artifacts/rejected` và model đang phục vụ không bị ghi đè.
+2. `docker compose run --build --rm trainer`. Nếu quality gate không đạt, lệnh trả mã lỗi, model nằm ở `artifacts/rejected` và model đang phục vụ không bị ghi đè.
 3. So sánh run mới với run cũ trên MLflow (PR-AUC test, recall tại ngưỡng, chi phí).
-4. `docker compose run --rm trainer python -m fraud.responsible.report` và đọc `reports/responsible_ai_report.md`.
+4. `docker compose run --build --rm trainer python -m fraud.responsible.report` và đọc `reports/responsible_ai_report.md`.
 5. `curl -X POST localhost:8000/model/reload`. Panel "Loaded model" trên Grafana hiện phiên bản mới.
 
 ### Quay lui

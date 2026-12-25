@@ -47,18 +47,18 @@ Chi tiết, sơ đồ luồng dữ liệu và phân tích đánh đổi: [docs/0
 # 1. Dữ liệu: tải IEEE-CIS (cần ~/.kaggle/kaggle.json và đã chấp nhận điều khoản cuộc thi)
 make data-download
 #    hoặc dùng dữ liệu giả để thử nhanh:
-#    docker compose run --rm trainer python -m fraud.data.synthetic --rows 30000
+#    docker compose run --build --rm trainer python -m fraud.data.synthetic --rows 30000
 
 # 2. Dựng stack: API, MLflow, Prometheus, Grafana
 docker compose up -d --build
 
 # 3. Huấn luyện trong stack (ghi vào MLflow), rồi nạp model vào API
-docker compose run --rm trainer
+docker compose run --build --rm trainer
 curl -X POST http://localhost:8000/model/reload
 
 # 4. Giả lập luồng giao dịch; thêm --drift để kích hoạt cảnh báo drift
-docker compose run --rm simulator
-docker compose run --rm simulator python scripts/simulate_stream.py --url http://api:8000 --rps 20 --limit 3000 --drift
+docker compose run --build --rm simulator
+docker compose run --build --rm simulator python scripts/simulate_stream.py --url http://api:8000 --rps 20 --limit 3000 --drift
 ```
 
 | Dịch vụ | Địa chỉ |
