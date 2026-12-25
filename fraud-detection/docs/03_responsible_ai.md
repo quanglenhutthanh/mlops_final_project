@@ -1,6 +1,6 @@
 # E. Responsible AI
 
-Phần này mô tả phương pháp, kết quả trên IEEE-CIS (model `20261222-170205-ece4f2`, tập test 118.109 giao dịch) và cách đọc chúng. Bảng đầy đủ nằm trong `reports/responsible_ai_report.md`, sinh lại bằng `python -m fraud.responsible.report`. Với model này lệnh đó **chưa chạy trọn vẹn lần nào**: phần công bằng ghi xong sau khoảng 3 phút, còn phần SHAP trên 5.000 giao dịch chưa xong sau hơn 18 phút nên đã được dừng. Số SHAP dưới đây tính trên 1.000 giao dịch.
+Phần này mô tả phương pháp, kết quả trên IEEE-CIS (model `20261222-170205-ece4f2`, tập test 118.109 giao dịch) và cách đọc chúng. Bảng đầy đủ nằm trong `reports/responsible_ai_report.md`, sinh lại bằng `python -m fraud.responsible.report`. Trên Apple M3 (chạy trực tiếp), phần SHAP trên 5.000 giao dịch chưa xong sau hơn 18 phút nên số SHAP dưới đây được tính trên 1.000 giao dịch. Trong Docker (Apple M5, 10 CPU) lệnh `docker compose run --build --rm trainer python -m fraud.responsible.report` **chạy trọn vẹn trong 141 giây**, SHAP trên đủ 5.000 giao dịch, với model huấn luyện lại `20261225-160017-ece4f2` (xem `docs/07_verification_log.md`).
 
 ## 1. Phân tích công bằng và phát hiện thiên lệch
 
@@ -78,6 +78,8 @@ Hệ thống dùng **TreeSHAP** do LightGBM tính trực tiếp (`pred_contrib=T
 | Cục bộ | `POST /explain`: top-k đặc trưng đóng góp cho một giao dịch | Chuyên viên điều tra: vì sao giao dịch này bị gắn cờ |
 
 Kết quả toàn cục trên IEEE-CIS (trung bình trị tuyệt đối SHAP, mẫu 1.000 giao dịch test): `C13` (0,48), `fe_card1_days_since_first` (0,32), `C1` (0,27), `C14` (0,22), `C5` (0,19), `fe_card1_amt_mean_prev` (0,17), `TransactionAmt` (0,17), `card1` (0,16), `C2` (0,16), `V70` (0,14). Model dựa chủ yếu vào các bộ đếm hành vi (C\*), lịch sử thẻ và số tiền; 19 đặc trưng lịch sử thẻ chiếm 17% tổng |SHAP|.
+
+Chạy lại trên 5.000 giao dịch test với model `20261225-160017-ece4f2` cho cùng thứ tự ở năm vị trí đầu: `C13` (0,44), `fe_card1_days_since_first` (0,26), `C1` (0,24), `C14` (0,20), `C5` (0,18), tiếp theo `TransactionAmt` (0,16), `fe_card1_amt_mean_prev` (0,16), `card1` (0,15), `V70` (0,14), `card6` (0,14); lịch sử thẻ chiếm 16,6% tổng |SHAP|. Kết luận ở trên không đổi khi tăng cỡ mẫu.
 
 Trong các thuộc tính dùng để phân tích công bằng, `card6` đứng thứ 11 và `ProductCD` thứ 29, còn `card4` (90) và `DeviceType` (142) gần như không đóng góp. Dù vậy `card4` lại có tỷ số FPR lớn nhất, nên chênh lệch nhiều khả năng đến gián tiếp qua các đặc trưng tương quan với nhóm. Hệ quả: bỏ các cột đại diện khỏi model chưa chắc giảm được chênh lệch.
 

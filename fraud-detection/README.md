@@ -173,9 +173,9 @@ Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](d
 4. **Chỉ LightGBM được tinh chỉnh**; một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng.
 5. **API chỉ phục vụ LR, Random Forest hoặc LightGBM.** Image API không có PyTorch và GRU cần kho lịch sử giao dịch. Nếu MLP hoặc GRU thắng, lệnh train báo lỗi và lưu model vào `artifacts/rejected`. `/explain` chỉ hoạt động với LightGBM, mô hình khác trả 501.
 6. **Điểm số chưa được hiệu chỉnh xác suất**, không nên đọc điểm 0,3 là "30% khả năng gian lận".
-7. **Chưa kiểm tra trên phiên bản thư viện ghim.** Kết quả chạy bằng Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0 và PyTorch 2.4.1; các file `requirements*.txt` ghim bản mới hơn. Docker image của bản này cũng chưa được build thử.
-8. **Workflow CI mẫu sẽ trượt bước lint**: `ruff check .` báo lỗi có sẵn trong notebook cũ `fraud_detection_end_to_end.ipynb`; `src`, `tests`, `scripts` và notebook mới thì sạch. Độ phủ kiểm thử của bản này chưa được đo.
-9. **`python -m fraud.responsible.report` rất chậm với model hiện tại** (3.331 cây): trên Apple M3, phần SHAP với 5.000 giao dịch chưa xong sau hơn 18 phút. Phần công bằng xong sau khoảng 3 phút.
+7. **Số trong bảng kết quả được đo bằng phiên bản thư viện cũ hơn bản ghim** (Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0, PyTorch 2.4.1). Với bản ghim trong `requirements*.txt`, test đạt 95/95 và Docker image đã build và chạy end-to-end; huấn luyện lại trong Docker cho LightGBM PR-AUC 0,5668 và ROC-AUC 0,9111 (chênh dưới 0,005, xem `docs/07_verification_log.md`).
+8. **Notebook không được lint**: `notebooks/` được loại khỏi ruff vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi có sẵn. CI chạy xanh cả bốn job; độ phủ kiểm thử 97%.
+9. **`python -m fraud.responsible.report` chậm khi chạy trực tiếp trên Apple M3** (model 3.331 cây): phần SHAP với 5.000 giao dịch chưa xong sau hơn 18 phút. Trong Docker trên Apple M5 (10 CPU), cả báo cáo, gồm SHAP trên 5.000 giao dịch, chạy xong trong 141 giây với model huấn luyện lại (2.393 cây); chưa xác định nguyên nhân chênh lệch.
 10. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
 11. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
 12. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
