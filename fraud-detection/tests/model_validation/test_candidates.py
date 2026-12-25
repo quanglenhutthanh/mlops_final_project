@@ -113,12 +113,20 @@ def test_unknown_or_empty_candidate_list_is_rejected(small_config):
 def test_serving_does_not_need_pytorch(model, tmp_path):
     """The API image has no PyTorch: loading and scoring the winner must not import it."""
     train_module.save_artifacts(model, tmp_path)
+    # Block torch with an import hook rather than sys.modules['torch'] = None: scipy's array-API helpers
+    # read sys.modules['torch'] directly and crash on a None entry, which is not what the API image does.
     code = (
-        "import sys; sys.modules['torch'] = None\n"  # any import of torch now raises ImportError
+        "import sys\n"
+        "class BlockTorch:\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name == 'torch' or name.startswith('torch.'):\n"
+        "            raise ImportError('torch is not installed in the API image')\n"
+        "sys.meta_path.insert(0, BlockTorch())\n"
         "import joblib, pandas as pd, fraud.serving.app\n"
         f"m = joblib.load({str(tmp_path / 'model.joblib')!r})\n"
         "p = m.predict_proba(pd.DataFrame([{'TransactionDT': 1000, 'TransactionAmt': 10.0}]))\n"
-        "assert 0 <= p[0] <= 1"
+        "assert 0 <= p[0] <= 1\n"
+        "assert 'torch' not in sys.modules"
     )
     env = {**os.environ, "PYTHONPATH": "src"}
     done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)

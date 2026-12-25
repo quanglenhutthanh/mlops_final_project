@@ -12,6 +12,11 @@ concurrency:
 env:
   PYTHONPATH: src
 
+# The project lives in fraud-detection/ inside the team repo.
+defaults:
+  run:
+    working-directory: fraud-detection
+
 jobs:
   lint-and-test:
     name: Lint + unit / integration / data-quality / model-validation tests
@@ -22,7 +27,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: fraud-detection/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - name: Lint
         run: ruff check .
@@ -31,7 +36,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: coverage.xml
+          path: fraud-detection/coverage.xml
 
   train-smoke:
     name: Pipeline smoke run (synthetic data) + quality gates
@@ -43,7 +48,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: fraud-detection/requirements*.txt
       - run: pip install -r requirements-train.txt
       - name: Generate synthetic data (real data is not available in CI)
         run: python -m fraud.data.synthetic --rows 30000 --out data/raw
@@ -55,8 +60,8 @@ jobs:
         with:
           name: smoke-model
           path: |
-            artifacts/model
-            reports
+            fraud-detection/artifacts/model
+            fraud-detection/reports
 
   docker:
     name: Build images + container smoke test
@@ -67,6 +72,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: smoke-model
+          path: fraud-detection
       - name: Validate monitoring configuration
         run: |
           docker compose config -q
@@ -105,8 +111,8 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/fraud-api" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
-          context: .
-          file: docker/Dockerfile.api
+          context: fraud-detection
+          file: fraud-detection/docker/Dockerfile.api
           push: true
           tags: |
             ${{ env.IMAGE }}:latest
