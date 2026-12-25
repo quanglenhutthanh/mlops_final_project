@@ -72,6 +72,10 @@ def test_matches_brute_force(frame):
     for i in range(0, len(df), 37):
         row = df.iloc[i]
         for key, same in (("uid", uid == uid.iloc[i]), ("card1", df["card1"] == row["card1"])):
+            if key == "uid" and pd.isna(uid.iloc[i]):
+                # no customer key (D1 missing): no history, see test_missing_key_means_no_history
+                assert pd.isna(row["fe_uid_cnt_prev"])
+                continue
             past = df[same & (df["TransactionDT"] < row["TransactionDT"])]
             assert row[f"fe_{key}_cnt_prev"] == len(past)
             assert row[f"fe_{key}_nuniq_prev_P_emaildomain"] == past["P_emaildomain"].nunique()

@@ -46,6 +46,10 @@ README nói LightGBM "cho điểm giống hệt nhau khi train lại trên cùng
 - `docker-compose.yml`: cổng MLflow `"5000:5000"` → `"5001:5000"` (AirPlay Receiver chiếm 5000 trên macOS) và thêm `localhost:5001,127.0.0.1:5001` vào `--allowed-hosts`. MLflow UI: http://localhost:5001.
 - Tạo `.env` từ `.env.example` và `.venv` (Python 3.14.2), cả hai bị gitignore.
 
+- `tests/model_validation/test_candidates.py::test_serving_does_not_need_pytorch` (được người dùng đồng ý): chặn torch bằng một import hook trên `sys.meta_path` ném `ImportError`, thay cho `sys.modules['torch'] = None`, và kiểm tra thêm `'torch' not in sys.modules` sau khi chấm điểm. Ý nghĩa của test giữ nguyên: nạp và chấm điểm model không được import PyTorch.
+- `tests/unit/test_history.py::test_matches_brute_force` (được người dùng đồng ý): với dòng không có `uid` (thiếu `D1`), kiểm tra `fe_uid_cnt_prev` là NaN rồi bỏ qua phép so brute force cho khóa `uid`, khớp với `test_missing_key_means_no_history`.
+- Sau hai sửa đổi: `make test` cục bộ **93 passed**, độ phủ 97,22%; `make lint` đạt.
+
 ## Lỗi chưa xử lý
 
 - **`test_serving_does_not_need_pytorch` trượt** (`tests/model_validation/test_candidates.py:125`). Test chặn PyTorch bằng `sys.modules['torch'] = None`. Khi nạp model, LightGBM → scikit-learn → `scipy.stats` (scipy 1.18.1, không ghim trong `requirements*.txt`) gọi `array_api_compat.is_torch_array`, hàm này lấy `sys.modules['torch']` và gọi `getattr(None, 'Tensor')` → `AttributeError: 'NoneType' object has no attribute 'Tensor'`. Đây là lỗi của cách test chặn torch, không phải của đường phục vụ: image API không cài torch nên `sys.modules` không có khóa `torch`. Đề xuất (chưa làm): chặn torch bằng một meta-path finder ném `ImportError` thay vì gán `None`, hoặc chạy subprocess rồi kiểm tra `'torch' not in sys.modules`; ngoài ra nên ghim `scipy` để môi trường lặp lại được.
