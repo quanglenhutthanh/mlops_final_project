@@ -26,6 +26,7 @@ filterwarnings = ["ignore::UserWarning", "ignore::FutureWarning"]
 line-length = 120
 target-version = "py311"
 src = ["src", "tests"]
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
