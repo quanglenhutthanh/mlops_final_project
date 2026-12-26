@@ -117,51 +117,57 @@ docker/                      Dockerfile.api, Dockerfile.train
 monitoring/                  cấu hình Prometheus, alert rules, dashboard Grafana
 tests/                       unit, integration, data_quality, model_validation
 .github/workflows/ci.yml     lint, test, smoke train, build image, publish
-notebooks/                   fraud_detection_combo4_end_to_end.ipynb (bản hiện tại), notebook bản cũ
+notebooks/                   fraud_detection_team_end_to_end.ipynb (bản hiện tại, gọi thẳng src/fraud),
+                             fraud_detection_combo4_end_to_end.ipynb (model trước), notebook bản cũ
 docs/                        tài liệu thiết kế và vận hành
 ```
 
 ## Kết quả
 
-Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261222-170205-ece4f2`. Chia theo thời gian 70/10/20; tập test là 20% cuối (118.109 giao dịch, 4.064 ca gian lận). Mọi con số nằm trong `artifacts/model/metadata.json` và được trình bày lại trong [notebook end-to-end](notebooks/fraud_detection_combo4_end_to_end.ipynb).
+Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261225-160017-ece4f2` (huấn luyện trong Docker ngày 2026-12-25, LightGBM 2.393 cây). Chia theo thời gian 70/10/20; tập test là 20% cuối (118.109 giao dịch, 4.064 ca gian lận). Chỉ số mô hình, ngưỡng và chi phí validation nằm trong `artifacts/model/metadata.json`; chỉ số vận hành trên test được tính và trình bày lại trong [notebook end-to-end của nhóm](notebooks/fraud_detection_team_end_to_end.ipynb). Quá trình kiểm chứng: [docs/07_verification_log.md](docs/07_verification_log.md). Notebook [combo4](notebooks/fraud_detection_combo4_end_to_end.ipynb) trình bày model trước `20261222-170205-ece4f2`.
 
 | Mô hình (tập test) | PR-AUC | ROC-AUC | Precision | Recall | F1 | Recall @ FPR 1% |
 |---|---|---|---|---|---|---|
 | Ngẫu nhiên (tỷ lệ gian lận) | 0,0344 | 0,5 | | | | 0,01 |
-| Logistic Regression | 0,4448 | 0,8609 | 0,5059 | 0,3898 | 0,4403 | 0,3642 |
-| Random Forest | 0,4639 | 0,8884 | 0,3646 | 0,4550 | 0,4048 | 0,3703 |
-| **LightGBM (được chọn)** | **0,5706** | **0,9095** | **0,6305** | **0,4887** | **0,5506** | **0,4845** |
-| MLP | 0,4687 | 0,8625 | 0,5455 | 0,4205 | 0,4749 | 0,3959 |
-| GRU | 0,4377 | 0,8578 | 0,5121 | 0,4277 | 0,4661 | 0,3772 |
+| Logistic Regression | 0,4456 | 0,8617 | 0,5332 | 0,3772 | 0,4419 | 0,3627 |
+| Random Forest | 0,4615 | 0,8880 | 0,3581 | 0,4596 | 0,4025 | 0,3679 |
+| **LightGBM (được chọn)** | **0,5668** | **0,9111** | **0,6378** | **0,4761** | **0,5452** | **0,4815** |
+| MLP | 0,4696 | 0,8657 | 0,5102 | 0,4427 | 0,4740 | 0,3969 |
+| GRU | 0,4335 | 0,8337 | 0,5900 | 0,4112 | 0,4846 | 0,4085 |
 
 Precision, Recall và F1 tính tại ngưỡng cho F1 cao nhất trên validation, riêng cho từng mô hình. Mô hình được chọn theo PR-AUC trên validation, không theo test.
 
+**Model trước** `20261222-170205-ece4f2` (huấn luyện trực tiếp trên Apple M3, LightGBM 3.331 cây): LightGBM test PR-AUC 0,5706, ROC-AUC 0,9095. Hai lần chạy chênh nhau dưới 0,005 (0,0038 PR-AUC, 0,0016 ROC-AUC) vì chạy trên máy khác: Apple M3 trực tiếp so với container Linux trên Apple M5, kèm phiên bản thư viện khác (mục 7 phần Giới hạn); chưa tách được ảnh hưởng của từng yếu tố.
+
 **So với bản trước** (54 đặc trưng, số lấy từ README bản đó): Stacking đạt PR-AUC 0,483 và LightGBM 0,479, cùng ROC-AUC 0,892. Bản đó còn có hai mô hình không giám sát với PR-AUC 0,036 và 0,030; chúng đã được thay bằng năm mô hình có giám sát.
 
-**Độ lặp lại.** LR, Random Forest và LightGBM cho điểm giống hệt nhau khi train lại trên cùng máy. MLP và GRU thì không. PR-AUC test qua ba lần train:
+**Độ lặp lại.** LR, Random Forest và LightGBM cho điểm giống hệt nhau khi train lại trên cùng máy; sang máy khác thì LightGBM đổi nhẹ (xem đoạn trên). MLP và GRU thì không lặp lại ngay trên cùng máy. PR-AUC test qua bốn lần train:
 
-| Mô hình | Thí nghiệm pilot | Lần train thứ nhất ở repo này | Lần train sạch (bảng trên) |
-|---|---|---|---|
-| MLP | 0,4615 | 0,4625 | 0,4687 |
-| GRU | 0,3784 | 0,3866 | 0,4377 |
+| Mô hình | Thí nghiệm pilot | Lần train thứ nhất ở repo này | Lần train sạch (`20261222-170205`) | Train trong Docker, CPU (bảng trên) |
+|---|---|---|---|---|
+| MLP | 0,4615 | 0,4625 | 0,4687 | 0,4696 |
+| GRU | 0,3784 | 0,3866 | 0,4377 | 0,4335 |
 
-Nguyên nhân nghi ngờ là backend GPU của Apple (MPS) không cho kết quả lặp lại; điều này **chưa được kiểm chứng**. GRU đứng cuối ở cả ba lần nên không ảnh hưởng mô hình được chọn.
+Với ba lần đầu, nguyên nhân nghi ngờ là backend GPU của Apple (MPS) không cho kết quả lặp lại; điều này **chưa được kiểm chứng**. GRU đứng cuối ở cả bốn lần nên không ảnh hưởng mô hình được chọn.
 
 | Chỉ số vận hành của LightGBM (test) | Giá trị |
 |---|---|
-| Ngưỡng REVIEW 0,0006 | precision 18,9%, recall 80,3%, gắn cờ 14,6% giao dịch |
-| Ngưỡng BLOCK 0,3003 | precision 81,2%, recall 37,2%, chặn 1,6% giao dịch |
-| Chi phí kỳ vọng so với không có model | 208.220 USD so với 609.934 USD (giảm 65,9%) |
-| Độ trễ suy luận p50 / p95 (Apple M3, trong tiến trình) | 4,8 ms / 5,1 ms |
+| Ngưỡng REVIEW 0,0011 | precision 17,9%, recall 81,8%, gắn cờ 15,7% giao dịch |
+| Ngưỡng BLOCK 0,3489 | precision 81,9%, recall 36,2%, chặn 1,5% giao dịch |
+| Chi phí kỳ vọng trên **test** so với không có model | 201.225 USD so với 609.934 USD (giảm 67,0%) |
+| Chi phí kỳ vọng trên **validation** so với không có model (`metadata.json`) | 73.319 USD so với 356.582 USD (giảm 79,4%) |
+| Độ trễ suy luận p50 / p95 (Docker trên Apple M5, trong tiến trình) | 3,3 ms / 3,7 ms |
 | Quality gates (PR-AUC ≥ 0,40, ROC-AUC ≥ 0,85, p95 ≤ 100 ms) | Đạt |
+
+Hai ngưỡng được chọn trên validation; các dòng khác của bảng là số trên test, trừ dòng chi phí validation. Hai mức "không có model" khác nhau vì hai tập khác nhau (10% validation và 20% test cuối).
 
 Năm điều các con số này nói lên:
 
 1. **LightGBM dẫn đầu cả sáu metric**, hơn mô hình thứ hai khoảng 0,10 PR-AUC. Tuy vậy chỉ LightGBM được tinh chỉnh siêu tham số, nên bảng này có lợi cho nó. MLP và Random Forest quá sát nhau để kết luận mô hình nào hơn.
-2. **Chất lượng giảm rõ từ validation sang test:** PR-AUC từ 0,7191 xuống 0,5706. Một phần do concept drift, một phần do validation đã dùng cho dừng sớm và chọn mô hình nên lạc quan; chưa tách được hai phần. Precision của BLOCK chọn ở mức 90% trên validation chỉ còn 81,2% trên test, tức 350 giao dịch hợp lệ bị chặn.
-3. **Ngưỡng REVIEW 0,0006 là mốc xếp hạng, không phải xác suất.** Đây là điểm chi phí thấp nhất trên validation (gắn cờ 12,3%), nên giới hạn `decision.max_flag_rate: 0.15` không ràng buộc. Trên test, khoảng 4 trong 5 giao dịch bị gắn cờ là hợp lệ.
-4. **Thiếu lịch sử thẻ làm giảm chất lượng mà API không báo.** Khi không gửi 19 trường lịch sử, PR-AUC test giảm từ 0,5706 xuống 0,5072.
-5. **Độ trễ thấp hơn nhiều mục tiêu 100 ms** trên máy đã đo. Chưa đo lại trên máy 2 CPU của bản trước (87,9 ms), nên hai con số không so sánh trực tiếp được.
+2. **Chất lượng giảm rõ từ validation sang test:** PR-AUC từ 0,7167 xuống 0,5668. Một phần do concept drift, một phần do validation đã dùng cho dừng sớm và chọn mô hình nên lạc quan; chưa tách được hai phần. Precision của BLOCK chọn ở mức 90% trên validation (đạt 90,0%) chỉ còn 81,9% trên test, tức 325 giao dịch hợp lệ bị chặn.
+3. **Ngưỡng REVIEW 0,0011 là mốc xếp hạng, không phải xác suất.** Đây là điểm chi phí thấp nhất trên validation trong giới hạn `decision.max_flag_rate: 0.15`. Tỷ lệ gắn cờ trên validation của model này **chưa kiểm chứng**, nên chưa biết giới hạn đó có ràng buộc hay không; trên test tỷ lệ gắn cờ là 15,7%. Trên test, khoảng 4 trong 5 giao dịch bị gắn cờ là hợp lệ.
+4. **Thiếu lịch sử thẻ làm giảm chất lượng mà API không báo.** Với model trước `20261222-170205`, khi không gửi 19 trường lịch sử, PR-AUC test giảm từ 0,5706 xuống 0,5072. Với model hiện tại, mức giảm **chưa kiểm chứng**.
+5. **Độ trễ thấp hơn nhiều mục tiêu 100 ms** trên máy đã đo. Qua HTTP, script giả lập đo được p50 12,9 ms, p95 14,8 ms (3.000 giao dịch, 20 rps). Chưa đo lại trên máy 2 CPU của bản trước (87,9 ms), nên hai con số không so sánh trực tiếp được.
 
 Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](docs/03_responsible_ai.md).
 
@@ -173,9 +179,9 @@ Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](d
 4. **Chỉ LightGBM được tinh chỉnh**; một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng.
 5. **API chỉ phục vụ LR, Random Forest hoặc LightGBM.** Image API không có PyTorch và GRU cần kho lịch sử giao dịch. Nếu MLP hoặc GRU thắng, lệnh train báo lỗi và lưu model vào `artifacts/rejected`. `/explain` chỉ hoạt động với LightGBM, mô hình khác trả 501.
 6. **Điểm số chưa được hiệu chỉnh xác suất**, không nên đọc điểm 0,3 là "30% khả năng gian lận".
-7. **Số trong bảng kết quả được đo bằng phiên bản thư viện cũ hơn bản ghim** (Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0, PyTorch 2.4.1). Với bản ghim trong `requirements*.txt`, test đạt 95/95 và Docker image đã build và chạy end-to-end; huấn luyện lại trong Docker cho LightGBM PR-AUC 0,5668 và ROC-AUC 0,9111 (chênh dưới 0,005, xem `docs/07_verification_log.md`).
-8. **Notebook không được lint**: `notebooks/` được loại khỏi ruff vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi có sẵn. CI chạy xanh cả bốn job; độ phủ kiểm thử 97%.
-9. **`python -m fraud.responsible.report` chậm khi chạy trực tiếp trên Apple M3** (model 3.331 cây): phần SHAP với 5.000 giao dịch chưa xong sau hơn 18 phút. Trong Docker trên Apple M5 (10 CPU), cả báo cáo, gồm SHAP trên 5.000 giao dịch, chạy xong trong 141 giây với model huấn luyện lại (2.393 cây); chưa xác định nguyên nhân chênh lệch.
+7. **Phiên bản thư viện.** Bảng kết quả dùng model huấn luyện trong Docker với bản ghim trong `requirements*.txt` (image Python 3.13). Model trước `20261222-170205` được đo bằng phiên bản cũ hơn bản ghim (Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0, PyTorch 2.4.1). Với bản ghim, test đạt 95/95 và Docker image đã build và chạy end-to-end (`docs/07_verification_log.md`). `scipy` chưa được ghim: bản 1.18.1 từng làm một test trượt trước khi test được sửa.
+8. **Notebook không được lint**: `notebooks/` được loại khỏi ruff vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi có sẵn, nên notebook mới `fraud_detection_team_end_to_end.ipynb` cũng không được lint. CI chạy xanh cả bốn job; độ phủ kiểm thử 97%.
+9. **Thời gian chạy báo cáo RAI khác nhau nhiều giữa các môi trường.** Trong Docker trên Apple M5 (10 CPU), `python -m fraud.responsible.report` chạy xong trong 141 giây với model hiện tại (2.393 cây), gồm SHAP trên 5.000 giao dịch (`docs/07_verification_log.md`). Chạy trực tiếp trên Apple M3 với model trước (3.331 cây), phần SHAP chưa xong sau hơn 18 phút. Trong notebook của nhóm, SHAP cho 2.000 giao dịch mất 632 giây; môi trường chạy notebook không được ghi lại. Chưa xác định nguyên nhân chênh lệch.
 10. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
 11. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
 12. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
