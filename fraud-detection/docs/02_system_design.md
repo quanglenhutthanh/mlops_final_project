@@ -19,7 +19,8 @@ flowchart TB
 
     GATE -- đạt --> ART[(artifacts/model<br/>model.joblib + metadata.json)]
     GATE -- không đạt --> REJ[(artifacts/rejected)]
-    EVAL --> MLF[MLflow server<br/>tracking + model registry]
+    GATE -- mọi lần train --> TRK[MLflow tracking]
+    GATE -- chỉ khi đạt --> REG[MLflow registry<br/>alias champion]
 
     subgraph Online["Phục vụ (online)"]
         CLI[Hệ thống thanh toán<br/>hoặc simulator] -->|POST /predict| API[FastAPI<br/>app.py]
@@ -45,7 +46,7 @@ flowchart TB
 |---|---|---|---|
 | Ingest | `data/ingest.py` | Đọc 431 cột, nối bảng identity, sắp theo thời gian, thêm lịch sử thẻ, chia theo thời gian, tính fingerprint dữ liệu | Không sửa giá trị dữ liệu |
 | Lịch sử thẻ | `features/history.py` | 19 đặc trưng về các giao dịch trước đó của cùng khách (`uid`) và cùng mã thẻ (`card1`) | Không nhìn giao dịch cùng thời điểm, tương lai hay nhãn |
-| Data validation | `data/validate.py` | Kiểm tra schema, khóa trùng, miền giá trị, tỷ lệ gian lận, tỷ lệ thiếu; lỗi thì dừng pipeline | Không tự sửa dữ liệu xấu |
+| Data validation | `data/validate.py` | Lỗi schema, khóa trùng, miền giá trị hoặc nhãn thì dừng pipeline; tỷ lệ gian lận bất thường hoặc cột thiếu quá nhiều thì chỉ cảnh báo | Không tự sửa dữ liệu xấu |
 | FeatureBuilder | `features/builder.py` | Biến dữ liệu thô thành 325 đặc trưng; trạng thái học từ tập train (cột V giữ lại, mã hóa, tần suất) | Không nhìn nhãn |
 | Mô hình cổ điển | `models/classical.py` | LR, Random Forest, LightGBM | Không chọn ngưỡng |
 | Mô hình nơ-ron | `models/deep.py` | MLP và GRU bằng PyTorch, chỉ nạp khi huấn luyện | Không được API phục vụ |
@@ -77,14 +78,14 @@ flowchart LR
     D --> E3[test 20%]
     E1 --> F[fit FeatureBuilder và năm mô hình]
     E2 --> G[early stopping, chọn model, chọn ngưỡng,<br/>phân phối tham chiếu cho drift]
-    E3 --> I[báo cáo chỉ số cuối, đo độ trễ]
+    E3 --> I[báo cáo chỉ số cuối, đo độ trễ,<br/>quality gates]
     F --> G --> I --> J[metadata.json + MLflow]
 ```
 
 Vì sao chia ba phần theo thời gian:
 
 - Chia ngẫu nhiên làm rò rỉ thông tin tương lai (cùng thẻ, cùng đợt gian lận xuất hiện ở cả train và test) và che mất concept drift. Chia theo thời gian mô phỏng đúng cách model được dùng: học quá khứ, dự đoán tương lai.
-- Một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng, để dành 70% dữ liệu cho huấn luyện. Tập `test` chỉ dùng để báo cáo.
+- Một tập validation dùng chung cho dừng sớm, chọn mô hình và chọn ngưỡng, để dành 70% dữ liệu cho huấn luyện. Tập `test` dùng để báo cáo và kiểm tra quality gate, không dùng để huấn luyện, chọn mô hình hay chọn ngưỡng.
 - Điểm yếu: số trên validation lạc quan. PR-AUC của LightGBM là 0,7191 trên validation và 0,5706 trên test; khoảng cách này gồm cả drift lẫn phần lạc quan, chưa tách được.
 - Lịch sử thẻ được tính trên cả bảng trước khi chia, nhưng mỗi dòng chỉ nhìn các dòng có thời điểm nhỏ hơn hẳn và không dùng nhãn, nên không rò rỉ (`tests/unit/test_history.py`).
 - Các giao dịch trùng thời điểm được sắp bằng thuật toán không ổn định của pandas, để khớp thí nghiệm pilot. Thứ tự trong nhóm trùng có thể khác khi đổi phiên bản thư viện.
