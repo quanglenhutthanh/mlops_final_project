@@ -4,7 +4,7 @@
 
 - Docker Desktop (hoặc Docker Engine) có Compose v2, khoảng 10 GB RAM trống khi huấn luyện trên toàn bộ IEEE-CIS (bộ nhớ đỉnh đo được trên macOS). Chưa đo trong Docker.
 - Để tải dữ liệu: tài khoản Kaggle, file `~/.kaggle/kaggle.json`, đã bấm chấp nhận điều khoản tại trang cuộc thi IEEE-CIS Fraud Detection.
-- Chạy không dùng Docker: Python 3.13 với các phiên bản ghim trong requirements. Kết quả hiện tại của đồ án chạy bằng Python 3.12.6 và thư viện cũ hơn (xem mục Giới hạn trong README); bộ phiên bản ghim **chưa được kiểm tra** với code này.
+- Chạy không dùng Docker: Python 3.13 với các phiên bản ghim trong requirements. Bộ phiên bản ghim đã qua toàn bộ test trên GitHub Actions và đã chạy từ đầu đến cuối trong Docker (xem [07_verification_log.md](07_verification_log.md)).
 
 ## 2. Triển khai lần đầu
 
@@ -47,7 +47,7 @@ Nên huấn luyện bằng container `trainer` khi phục vụ bằng container 
 | Swagger | http://localhost:8000/docs | danh sách endpoint |
 | Prometheus thu được metric | http://localhost:9090/targets | `fraud-api` ở trạng thái UP |
 | Grafana | http://localhost:3000 (admin/admin) | dashboard "Fraud Detection" mở mặc định |
-| MLflow | http://localhost:5000 | experiment `fraud-detection`, model `fraud-detector` có alias `champion` |
+| MLflow | http://localhost:5001 | experiment `fraud-detection`, model `fraud-detector` có alias `champion` |
 
 ## 4. Kịch bản demo
 
@@ -114,7 +114,7 @@ Dữ liệu MLflow, Prometheus và Grafana nằm trong các volume `fraud-detect
 | Kaggle trả 403 khi tải | Chưa chấp nhận điều khoản cuộc thi trên trang Kaggle |
 | Trainer báo `quality gates failed` | Đọc dòng log nêu gate nào trượt. Nếu là "the winner ... cannot be served", MLP hoặc GRU đã thắng: bỏ chúng khỏi `model.candidates`. Trên mẫu dữ liệu nhỏ các chỉ số dao động mạnh; chạy toàn bộ dữ liệu trước khi kết luận |
 | MLflow trả 403 "Invalid Host header" | Gọi MLflow bằng tên máy không nằm trong `--allowed-hosts` ở `docker-compose.yml`; thêm tên đó vào |
-| Cổng 5000 đã bị chiếm trên macOS | AirPlay Receiver dùng cổng 5000; tắt nó trong System Settings hoặc đổi ánh xạ cổng thành `"5001:5000"` |
+| Không mở được MLflow ở cổng 5000 | Docker Compose mở MLflow ở cổng 5001 (`"5001:5000"`), vì AirPlay Receiver trên macOS chiếm cổng 5000. Dùng http://localhost:5001 |
 | Grafana không có dữ liệu | Kiểm tra http://localhost:9090/targets; cần có lưu lượng (chạy simulator) thì các panel theo tốc độ mới có số |
 | `/explain` trả 501 | Mô hình đang phục vụ không phải LightGBM nên không có TreeSHAP |
 | Điểm thấp bất thường dù giao dịch rủi ro | Kiểm tra bên gọi có gửi đủ 19 trường lịch sử thẻ (`fe_uid_*`, `fe_card1_*`) không; API không báo khi thiếu |

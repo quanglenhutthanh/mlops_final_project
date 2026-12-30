@@ -64,7 +64,7 @@ docker compose run --build --rm simulator python scripts/simulate_stream.py --ur
 | Dịch vụ | Địa chỉ |
 |---|---|
 | API + Swagger | http://localhost:8000/docs |
-| MLflow | http://localhost:5000 |
+| MLflow | http://localhost:5001 |
 | Prometheus (xem Alerts) | http://localhost:9090/alerts |
 | Grafana (admin/admin) | http://localhost:3000 |
 

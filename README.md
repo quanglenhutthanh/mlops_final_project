@@ -4,9 +4,11 @@
 
 Repo gồm ba phần:
 
-- **Mô hình final và pipeline MLOps** trong `fraud-detection/`: 325 feature, năm mô hình (Logistic Regression, Random Forest, LightGBM, MLP, GRU), cổng kiểm định, API FastAPI, MLflow, Prometheus và Grafana, Docker. File GitHub Actions CI có sẵn nhưng chưa kích hoạt (`fraud-detection/_can_kich_hoat/`). Xem `fraud-detection/README.md`.
+- **Mô hình final và pipeline MLOps** trong `fraud-detection/`: 325 feature, năm mô hình (Logistic Regression, Random Forest, LightGBM, MLP, GRU), cổng kiểm định, API FastAPI, MLflow, Prometheus và Grafana, Docker, CI/CD bằng GitHub Actions (`.github/workflows/ci.yml`). Cách cài đặt và chạy hệ thống: [fraud-detection/README.md](fraud-detection/README.md).
 - **Thực nghiệm làm nguồn cho số liệu trên slide** trong `experiments/`, kèm báo cáo `experiments/BAO-CAO.md`.
 - **Giai đoạn khám phá ban đầu** ở gốc repo: notebook EDA, baseline và khung so sánh bốn hướng xử lý mất cân bằng lớp (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
+
+Kiến trúc hệ thống: [ARCHITECTURE.md](ARCHITECTURE.md). Thành viên, vai trò và quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Slide thuyết trình là `slide_draft.pdf`, file nguồn ở `slides/`.
 
@@ -52,6 +54,9 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 ├── 04_smote.ipynb           # hướng 4: resampling
 ├── results/results.csv      # bảng kết quả chung của cả nhóm
 ├── requirements.txt
+├── ARCHITECTURE.md          # thiết kế hệ thống
+├── CONTRIBUTING.md          # vai trò thành viên, quy trình đóng góp
+├── .github/workflows/       # CI/CD
 ├── slide_draft.pdf          # slide thuyết trình
 │
 ├── fraud-detection/         # mô hình final và pipeline MLOps (325 feature, năm mô hình)
