@@ -24,9 +24,10 @@ flowchart TB
         SEL --> GATE{Quality gates}
     end
 
-    SEL --> MLF[MLflow<br/>tracking + registry]
     GATE -- đạt --> ART[(artifacts/model)]
     GATE -- không đạt --> REJ[(artifacts/rejected)]
+    GATE -- mọi lần train --> TRK[MLflow tracking]
+    GATE -- chỉ khi đạt --> REG[MLflow registry<br/>alias champion]
 
     subgraph Online["Phục vụ (online)"]
         CLI[Hệ thống thanh toán<br/>hoặc simulator] -->|POST /predict| API[FastAPI]
@@ -50,7 +51,7 @@ flowchart TB
 | Thành phần | Vị trí | Trách nhiệm |
 |---|---|---|
 | Ingest | `src/fraud/data/ingest.py` | Đọc và nối bảng transaction với identity, sắp theo thời gian, chia tập |
-| Kiểm tra dữ liệu | `src/fraud/data/validate.py` | Schema, khóa trùng, miền giá trị, tỷ lệ gian lận và thiếu; lỗi thì dừng pipeline |
+| Kiểm tra dữ liệu | `src/fraud/data/validate.py` | Lỗi schema, khóa trùng, miền giá trị hoặc nhãn thì dừng pipeline; tỷ lệ gian lận bất thường hoặc cột thiếu quá nhiều thì chỉ cảnh báo |
 | Lịch sử thẻ | `src/fraud/features/history.py` | 19 đặc trưng về các giao dịch trước đó của cùng khách hoặc cùng mã thẻ, chỉ nhìn quá khứ |
 | FeatureBuilder | `src/fraud/features/builder.py` | Biến dữ liệu thô thành 325 đặc trưng, dùng chung cho train và serve |
 | Mô hình | `src/fraud/models/classical.py`, `deep.py` | LR, Random Forest, LightGBM; MLP và GRU |
@@ -66,11 +67,12 @@ flowchart TB
 ### 3.1 Huấn luyện
 
 1. Đọc CSV trong `data/raw`, nối bảng, thêm 19 đặc trưng lịch sử thẻ.
-2. Kiểm tra chất lượng dữ liệu. Lỗi thì dừng.
-3. Chia theo thời gian: 70% đầu để train, 10% để dừng sớm, chọn mô hình và chọn ngưỡng, 20% cuối để báo cáo. Không chia ngẫu nhiên vì sẽ rò rỉ thông tin tương lai và che mất concept drift.
+2. Kiểm tra chất lượng dữ liệu. Có lỗi thì dừng; cảnh báo thì ghi log và chạy tiếp.
+3. Chia theo thời gian: 70% đầu để train, 10% để dừng sớm, chọn mô hình và chọn ngưỡng, 20% cuối (test) để báo cáo và kiểm tra quality gate. Tập test không dùng để train, chọn mô hình hay chọn ngưỡng. Không chia ngẫu nhiên vì sẽ rò rỉ thông tin tương lai và che mất concept drift.
 4. Fit `FeatureBuilder` và năm mô hình trên tập train.
 5. Giữ mô hình có PR-AUC validation cao nhất, chọn ngưỡng `REVIEW` và `BLOCK`.
-6. Quality gate: PR-AUC từ 0,40, ROC-AUC từ 0,85, p95 không quá 100 ms. Đạt thì ghi vào `artifacts/model`; không đạt thì ghi vào `artifacts/rejected`, trả mã lỗi và mô hình đang phục vụ không bị ghi đè.
+6. Quality gate: PR-AUC từ 0,40 và ROC-AUC từ 0,85 trên tập test, p95 không quá 100 ms, và mô hình thắng phải phục vụ được (MLP hoặc GRU thắng thì trượt, vì image API không có PyTorch và GRU cần lịch sử giao dịch). Đạt thì ghi vào `artifacts/model`; không đạt thì ghi vào `artifacts/rejected`, trả mã lỗi và mô hình đang phục vụ không bị ghi đè.
+7. Ghi tham số, chỉ số và mô hình vào MLflow ở mọi lần train, kể cả khi trượt gate. Chỉ mô hình đạt gate mới được đăng ký vào registry với alias `champion`.
 
 ### 3.2 Suy luận
 
