@@ -6,7 +6,7 @@ Repo gồm ba phần:
 
 - **Mô hình final và pipeline MLOps** trong `fraud-detection/`: 325 feature, năm mô hình (Logistic Regression, Random Forest, LightGBM, MLP, GRU), cổng kiểm định, API FastAPI, MLflow, Prometheus và Grafana, Docker, CI/CD bằng GitHub Actions (`.github/workflows/ci.yml`). Cách cài đặt và chạy hệ thống: [fraud-detection/README.md](fraud-detection/README.md).
 - **Thực nghiệm làm nguồn cho số liệu trên slide** trong `experiments/`, kèm báo cáo `experiments/BAO-CAO.md`.
-- **Giai đoạn khám phá ban đầu** ở gốc repo: notebook EDA, baseline và khung so sánh bốn hướng xử lý mất cân bằng lớp (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
+- **Giai đoạn khám phá ban đầu** trong `notebooks/`: EDA, baseline và hai hướng xử lý mất cân bằng lớp đã thử là autoencoder và resampling (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
 
 Kiến trúc hệ thống: [ARCHITECTURE.md](ARCHITECTURE.md). Thành viên, vai trò và quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -46,12 +46,11 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 │   ├── data.py              # đọc dữ liệu, chia theo thời gian
 │   ├── preprocess.py        # tiền xử lý cơ bản
 │   └── evaluate.py          # metric, fold thời gian, ghi kết quả
-├── 00_eda.ipynb             # khám phá dữ liệu
-├── 00_baseline.ipynb        # mốc so sánh: LightGBM mặc định
-├── 01_supervised.ipynb      # hướng 1: cost-sensitive
-├── 02_reconstruction.ipynb  # hướng 2: autoencoder
-├── 03_one_class.ipynb       # hướng 3: phát hiện bất thường
-├── 04_smote.ipynb           # hướng 4: resampling
+├── notebooks/               # giai đoạn khám phá ban đầu
+│   ├── 00_eda.ipynb             # khám phá dữ liệu
+│   ├── 00_baseline.ipynb        # mốc so sánh: LightGBM mặc định
+│   ├── 02_reconstruction.ipynb  # autoencoder
+│   └── 04_smote.ipynb           # resampling
 ├── results/results.csv      # bảng kết quả chung của cả nhóm
 ├── requirements.txt
 ├── ARCHITECTURE.md          # thiết kế hệ thống
@@ -114,20 +113,20 @@ ieee-fraud-detection/
 
 **4. Chạy thử**
 
-Mở và chạy hết `00_baseline.ipynb`. Lần đầu mất vài phút vì phải đọc CSV và tạo `cache/train.pkl`; các lần sau đọc từ cache chỉ vài giây.
+Mở và chạy hết `notebooks/00_baseline.ipynb`. Lần đầu mất vài phút vì phải đọc CSV và tạo `cache/train.pkl`; các lần sau đọc từ cache chỉ vài giây.
 
 ## Các notebook
 
-Tên file bắt đầu bằng `00` là phần dùng chung, cả nhóm cùng đọc. `01`–`04` là khung của bốn hướng xử lý mất cân bằng; các notebook này chưa được thực hiện và không có số nào của chúng trên slide. Mô hình final đi theo hướng khác, xem `fraud-detection/`.
+Các notebook nằm trong `notebooks/` và tự thêm thư mục gốc repo vào `sys.path` để gọi `common/`, nên cần chạy với thư mục làm việc là `notebooks/` (mặc định của Jupyter và VS Code). `00_*` là phần dùng chung; `02` và `04` là hai hướng xử lý mất cân bằng đã thử. Số của `02` và `04` không có trên slide. Mô hình final đi theo hướng khác, xem `fraud-detection/`.
 
 | Notebook | Mục đích | Trạng thái |
 |---|---|---|
 | `00_eda.ipynb` | Hiểu dữ liệu trước khi làm thí nghiệm | Đã chạy, có kết luận |
 | `00_baseline.ipynb` | Mốc so sánh cho mọi hướng | Đã chạy |
-| `01_supervised.ipynb` | Hướng 1: phạt nặng lỗi bỏ sót fraud | Khung, chưa thực hiện |
-| `02_reconstruction.ipynb` | Hướng 2: autoencoder | Khung, chưa thực hiện |
-| `03_one_class.ipynb` | Hướng 3: phát hiện bất thường | Khung, chưa thực hiện |
-| `04_smote.ipynb` | Hướng 4: resampling | Khung, chưa thực hiện |
+| `02_reconstruction.ipynb` | Autoencoder và denoising autoencoder | Đã chạy, có nhận xét |
+| `04_smote.ipynb` | Resampling, kèm feature engineering và XGBoost | Đã chạy, có nhận xét |
+
+Hai hướng `01` (cost-sensitive) và `03` (one-class) trong kế hoạch ban đầu không được làm thành notebook riêng. Class weight và `scale_pos_weight` được so sánh trong `fraud-detection/notebooks/combo4_end_to_end_with_CW_SPW.ipynb`.
 
 ### `00_eda.ipynb` — Khám phá dữ liệu
 
@@ -143,8 +142,6 @@ Trả lời các câu hỏi ảnh hưởng tới cách xử lý imbalance. Chạ
 | 6. Dư thừa nhóm V | 339 cột V có trùng lặp không? | Có: bỏ cột tương quan trên 0,9 còn 179 cột |
 | 7. Train so với test | Đầu vào có lệch không? | Test sau train 30 ngày; phân bố đầu vào khá giống |
 | 8. Kết luận | Ý nghĩa cho từng hướng | Bảng tổng hợp và khuyến nghị cho 4 hướng |
-
-Mọi thành viên nên đọc mục 8 trước khi bắt đầu notebook của mình.
 
 ### `00_baseline.ipynb` — Mốc so sánh
 
@@ -165,31 +162,37 @@ Kết quả hiện tại:
 
 Một phương pháp chỉ được coi là tốt hơn baseline khi PR-AUC tăng rõ hơn độ lệch giữa các fold (khoảng 0,02).
 
-### `01`–`04` — Bốn hướng xử lý imbalance
+### `02` và `04` — Hai hướng xử lý mất cân bằng
 
-Bốn notebook có cùng cấu trúc 6 mục, để ghép lại so sánh được:
+Cả hai dùng chung cách chia, metric và 3 fold thời gian trong `common/`, nên so sánh được với baseline.
 
-1. **Tìm hiểu lý thuyết:** trả lời 5 câu hỏi chung (cơ chế, giả định, ưu nhược điểm, có chạy được trên dữ liệu này không, siêu tham số quan trọng).
-2. **Dữ liệu:** đọc và chia qua `common/` (đã viết sẵn).
-3. **Thí nghiệm:** mỗi biến thể một ô; có sẵn một ví dụ khởi đầu và các chỗ `TODO`.
-4. **Độ ổn định:** viết hàm `fit_predict` rồi chạy trên 3 fold thời gian.
-5. **Ghi kết quả:** gọi `log_result(...)`.
-6. **Nhận xét:** phương pháp có hiệu quả không, vì sao, kết hợp được với hướng nào.
+| Notebook | Ý tưởng | Biến thể đã chạy |
+|---|---|---|
+| `02_reconstruction` | Học tái tạo giao dịch, không dùng nhãn; tái tạo càng kém càng nghi là fraud | Autoencoder, denoising autoencoder |
+| `04_smote` | Cân bằng lại tập train trước khi huấn luyện | Random under/over-sampling, SMOTE, Borderline-SMOTE; lặp lại với feature engineering và XGBoost |
 
-Nội dung riêng của từng hướng:
+Kết quả chính:
 
-| Notebook | Ý tưởng | Biến thể gợi ý | Lưu ý từ EDA |
-|---|---|---|---|
-| `01_supervised` | Giữ nguyên dữ liệu, phạt nặng hơn khi mô hình bỏ sót fraud | `scale_pos_weight`, `is_unbalance`, `class_weight`, Focal Loss, chỉnh ngưỡng, Balanced Random Forest, EasyEnsemble | `scale_pos_weight` khởi điểm khoảng 28. Tín hiệu nằm ở tương tác giữa nhiều cột yếu, hợp với mô hình cây |
-| `02_reconstruction` | Chỉ học giao dịch bình thường; tái tạo kém thì nghi là fraud. Điểm số = reconstruction error | Autoencoder, Denoising AE, VAE (PyTorch) | Điền median cho 45% số ô tạo nhiều giá trị giả; nên thêm cột chỉ báo thiếu và giảm chiều nhóm V |
-| `03_one_class` | Học vùng bình thường, điểm nằm ngoài là bất thường | Isolation Forest, One-Class SVM / `SGDOneClassSVM`, LOF, Deep SVDD | Rủi ro cao: fraud phần lớn không "lạ" trên từng cột. One-Class SVM cần subsample |
-| `04_smote` | Cân bằng lại tập train trước khi huấn luyện | Random Over/Under-sampling, SMOTE, SMOTE-NC, Borderline-SMOTE, ADASYN, SMOTE+Tomek, SMOTE+ENN | Không nội suy trên cột mã phân loại (`card1`, `addr1`); chỉ resample trên train |
+| Biến thể | PR-AUC validation |
+|---|---|
+| Baseline LightGBM | 0,516 |
+| Denoising autoencoder | 0,104 |
+| Autoencoder | 0,103 |
+| LightGBM + under-sampling 0,1 | 0,524 |
+| LightGBM + SMOTE 0,1 | 0,515 |
+| Feature engineering + XGBoost | 0,571 |
+| Feature engineering + XGBoost + under-sampling 0,1 | 0,579 |
+| Feature engineering + XGBoost + SMOTE 0,1 | 0,570 |
 
-Notebook `02`, `03`, `04` dùng thêm `DenseTransformer` (điền median và chuẩn hoá) vì các phương pháp này không chịu được NaN.
+- **Autoencoder kém xa baseline:** chỉ dựa vào mức độ "lạ" của giao dịch thì không đủ để tách fraud.
+- **Resampling hầu như không giúp:** các biến thể SMOTE và under-sampling 0,1 chỉ ngang hoặc nhích nhẹ so với không resample, chênh lệch nhỏ hơn độ lệch giữa các fold; tỉ lệ resample cao hơn thì kém đi.
+- **Feature engineering và mô hình có tác dụng rõ hơn resampling.** Mô hình final cũng đi theo hướng feature engineering.
+
+Các số này chia 80/20, còn mô hình final chia 70/10/20, nên không so trực tiếp với nhau.
 
 ## Module dùng chung `common/`
 
-Mọi notebook lấy dữ liệu và đánh giá qua module này. Nhờ vậy kết quả của 4 người so sánh được với nhau.
+Mọi notebook lấy dữ liệu và đánh giá qua module này. Nhờ vậy kết quả của các hướng so sánh được với nhau.
 
 ```python
 from common import (load_data, time_split, time_folds, split_xy,
@@ -235,10 +238,10 @@ Các tham số chung (seed, tỉ lệ validation, số fold) nằm trong `common
 
 ## Quy trình làm việc
 
-1. Cài đặt theo mục [Cài đặt](#cài-đặt) và chạy `00_baseline.ipynb` một lần để tạo cache.
-2. Đọc `00_eda.ipynb`, nhất là mục 8.
-3. Mở notebook của hướng mình, điền `AUTHOR` ở ô đầu tiên.
-4. Làm lần lượt 6 mục. Mỗi biến thể thử nghiệm ghi một dòng bằng `log_result(...)`.
+1. Cài đặt theo mục [Cài đặt](#cài-đặt) và chạy `notebooks/00_baseline.ipynb` một lần để tạo cache.
+2. Đọc `notebooks/00_eda.ipynb`, nhất là mục 8.
+3. Tạo notebook cho hướng mình trong `notebooks/`, điền `AUTHOR` ở ô đầu tiên.
+4. Làm theo cấu trúc của `04_smote.ipynb`: lý thuyết, dữ liệu, thí nghiệm, độ ổn định, ghi kết quả, nhận xét. Mỗi biến thể thử nghiệm ghi một dòng bằng `log_result(...)`.
 5. Commit notebook và `results/results.csv` lên nhánh riêng, rồi tạo pull request vào `main`.
 
 Về git:
@@ -266,7 +269,7 @@ Về git:
 
 | Cột | Ý nghĩa |
 |---|---|
-| `method` | `baseline`, `supervised`, `reconstruction`, `one_class`, `smote` hoặc `combined` |
+| `method` | Hướng thực nghiệm; hiện có `baseline` và `smote`. Kết quả của `02_reconstruction` chạy trên Kaggle nên chỉ nằm trong output của notebook |
 | `variant` | Tên biến thể cụ thể |
 | `pr_auc` | PR-AUC trên validation — **metric chính** |
 | `roc_auc` | ROC-AUC trên validation (metric chấm điểm của Kaggle) |
@@ -286,7 +289,7 @@ Mỗi số trên slide đọc được trong output đã lưu của notebook ho�
 
 | Slide | Notebook hoặc script | File kết quả |
 |---|---|---|
-| Tổng quan dữ liệu, tỉ lệ gian lận | `00_eda.ipynb` | |
+| Tổng quan dữ liệu, tỉ lệ gian lận | `notebooks/00_eda.ipynb` | |
 | Mô hình final: năm mô hình, feature, cách chia, SHAP | Notebook final, mục 3 đến 6 và 9.2 | Output lưu trong notebook |
 | Năm mô hình trên test, sáu metric | Notebook final, mục 7.1 | Output lưu trong notebook |
 | Trước và sau feature engineering, cột 431 cột gốc | `experiments/1-ma-tran-mo-hinh/notebooks/13_matrix_cpu.ipynb` (LR, Random Forest, LightGBM), `13_matrix_dl.ipynb` (MLP, GRU) | `experiments/1-ma-tran-mo-hinh/ket-qua/results_13_cpu.csv`, `results_13_dl.csv`, `results_13_dl_rerun.csv`, dòng `raw431` |

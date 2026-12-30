@@ -8,8 +8,8 @@
 |---|---|---|---|
 | Lê Nhựt Thanh Quang | [@quanglenhutthanh](https://github.com/quanglenhutthanh) | Dữ liệu, mô hình, thực nghiệm | Khởi tạo repo và module `common/`; EDA; bộ 325 đặc trưng và lịch sử thẻ; train và so sánh năm mô hình; các thực nghiệm trong `experiments/`, gồm tái lập TAT-CTGAN; slide |
 | Nguyễn Xuân Trường | [@truong0204](https://github.com/truong0204) | MLOps | Khung `fraud-detection/`: pipeline, API, Docker Compose, Prometheus và Grafana, bộ test ban đầu; kích hoạt CI/CD; kiểm chứng Docker từ đầu đến cuối; cập nhật báo cáo Responsible AI; notebook chung của nhóm |
-| Bùi Đặng Minh Quân | [@quanminhdangbui1](https://github.com/quanminhdangbui1) | Thực nghiệm xử lý mất cân bằng | Hướng resampling trong `04_smote.ipynb`: under-sampling, over-sampling, SMOTE, Borderline-SMOTE, kết hợp feature engineering và XGBoost (nhánh `exp/smote-v2`) |
-| Đỗ Hoàng Tỷ Phú | [@dofu18](https://github.com/dofu18) | Thực nghiệm xử lý mất cân bằng | So sánh class weight và `scale_pos_weight` trong `combo4_end_to_end_with_CW_SPW.ipynb`; autoencoder và denoising autoencoder trong `02_reconstruction.ipynb` (nhánh `rescontruction`) |
+| Bùi Đặng Minh Quân | [@quanminhdangbui1](https://github.com/quanminhdangbui1) | Thực nghiệm xử lý mất cân bằng | Hướng resampling trong `notebooks/04_smote.ipynb`: under-sampling, over-sampling, SMOTE, Borderline-SMOTE, kết hợp feature engineering và XGBoost (nhánh `exp/smote-v2`) |
+| Đỗ Hoàng Tỷ Phú | [@dofu18](https://github.com/dofu18) | Thực nghiệm xử lý mất cân bằng | So sánh class weight và `scale_pos_weight` trong `fraud-detection/notebooks/combo4_end_to_end_with_CW_SPW.ipynb`; autoencoder và denoising autoencoder trong `notebooks/02_reconstruction.ipynb` (nhánh `rescontruction`) |
 
 ## Quy trình làm việc
 
