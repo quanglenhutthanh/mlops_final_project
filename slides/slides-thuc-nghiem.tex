@@ -137,7 +137,7 @@
   \begin{tabular}{rl}
     \textbf{1.} & \textbf{Dữ liệu và mất cân bằng lớp} \\[6pt]
     \textbf{2.} & \textbf{Feature engineering} \\[6pt]
-    \textbf{3.} & \textbf{Thực nghiệm mô hình final} \\[6pt]
+    \textbf{3.} & \textbf{Thực nghiệm mô hình} \\[6pt]
     \textbf{4.} & \textbf{Tái lập TAT-CTGAN} \\[6pt]
     \textbf{5.} & \textbf{Pipeline MLOps} \\[6pt]
     \textbf{6.} & \textbf{Kết luận} \\[6pt]
@@ -326,7 +326,7 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Thực nghiệm mô hình final}{Năm mô hình và cấu hình, cách chia 70/10/20, kết quả trên test, trước và sau feature engineering}
+\muc{Thực nghiệm mô hình}{Năm mô hình và cấu hình, cách chia 70/10/20, kết quả trên test, trước và sau feature engineering}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Năm mô hình có giám sát, chỉ LightGBM được tinh chỉnh}
   \begin{table}
@@ -466,59 +466,8 @@
 % \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\muc{Tái lập TAT-CTGAN}{Kiến trúc TAT-CTGAN, cách chấm theo thẻ, kết quả chạy full pipeline của tác giả}
+\muc{Tái lập TAT-CTGAN}{TAT-CTGAN: Time-Aware Transformer with CTGAN (Conditional Tabular Generative Adversarial Network) [2]\par\vspace{0.2cm}Cách chấm theo thẻ, kiến trúc TAT-CTGAN, kết quả chạy full pipeline của tác giả}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{TAT-CTGAN: CTGAN sinh gian lận giả, Transformer đọc chuỗi giao dịch}
-  \begin{columns}[T]
-    \begin{column}{0.64\textwidth}
-      \begin{figure}
-        \centering
-        \includegraphics[width=\linewidth]{figures/tat-ctgan-figure1.jpg}
-        \caption{Kiến trúc TAT-CTGAN. Nguồn: Hình 1 của bài báo [2], giấy phép CC BY.}
-      \end{figure}
-    \end{column}
-    \begin{column}{0.33\textwidth}
-      \vspace{0.2cm}
-      {\footnotesize\textbf{Stage 1: CTGAN} [5]
-      \begin{itemize}\setlength{\itemsep}{2pt}
-        \item GAN cho dữ liệu bảng, học phân phối giao dịch gian lận.
-        \item Generator, discriminator 256--256; WGAN-GP; 300 epoch.
-        \item Nâng tỉ lệ gian lận trong train từ 3,50\% lên 40\%.
-      \end{itemize}
-      \vspace{4pt}
-      \textbf{Stage 2: Time-Aware Transformer} [6]
-      \begin{itemize}\setlength{\itemsep}{2pt}
-        \item Encoder 4 lớp, 8 head, \code{d_model} 256.
-        \item Embedding khoảng thời gian giữa hai giao dịch.
-        \item Mỗi thẻ một chuỗi; đầu ra là xác suất chuỗi có gian lận.
-      \end{itemize}}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%------------------------------------------------------------------------
-% TẠM ẨN: slide so sánh hai cách chấm. Bỏ dấu % ở đầu các dòng dưới để hiện lại.
-% \begin{frame}{Bài báo chấm theo chuỗi, mô hình final chấm từng giao dịch: hai bài toán khác nhau}
-%   \begin{table}
-%     \caption{Hai cách dựng mẫu và chấm. Cột phải theo code phụ lục của bài báo (\code{data/dataset.py}).}
-%     {\small
-%     \begin{tabular}{p{2.3cm}p{4.6cm}p{5.6cm}}
-%       \toprule
-%        & Chấm từng giao dịch (mô hình final, mục 4 của slide) & Chấm theo chuỗi (code tác giả, mục 5 của slide) \\
-%       \midrule
-%       Một mẫu là & Một giao dịch & Một thẻ: chuỗi tối đa 50 giao dịch cuối của thẻ; thẻ dưới 3 giao dịch bị loại \\
-%       Mẫu dương & Giao dịch gian lận & Thẻ có ít nhất một giao dịch gian lận \\
-%       Mẫu âm & Mọi giao dịch hợp lệ, của mọi thẻ & Thẻ không có giao dịch gian lận nào \\
-%       Tập test & 118.109 giao dịch, 3,44\% dương & 3.635 chuỗi, 534 dương (14,7\%) \\
-%       Giống chạy thật & Có: giao dịch nào đến cũng phải chấm & Không: mỗi thẻ chỉ có một điểm, tính sau khi đã có cả chuỗi \\
-%       \bottomrule
-%     \end{tabular}}
-%   \end{table}
-%   \vspace{0.1cm}
-%   \nhanxet{Ví dụ.}{Thẻ A có 5 giao dịch, cái thứ tư là gian lận. Chấm từng giao dịch: 5 mẫu (4 âm, 1 dương). Chấm theo chuỗi: cả thẻ là 1 mẫu dương; bốn giao dịch hợp lệ của thẻ A không được chấm riêng.}
-% \end{frame}
-
-%------------------------------------------------------------------------
 \begin{frame}{Bài báo chấm theo thẻ: mỗi thẻ là một chuỗi, một nhãn}
   \begin{figure}
     \centering
@@ -572,6 +521,57 @@
   \end{columns}
   \ghichu{Bài báo ghi 89.432 chuỗi, 10\% dương; code phụ lục sinh 13.618 chuỗi, và 2.047 cấu hình đã thử đều không khớp.}
 \end{frame}
+
+%------------------------------------------------------------------------
+\begin{frame}{TAT-CTGAN: CTGAN sinh gian lận giả, Transformer đọc chuỗi giao dịch}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=\linewidth]{figures/tat-ctgan-figure1.jpg}
+        \caption{Kiến trúc TAT-CTGAN. Nguồn: Hình 1 của bài báo [2], giấy phép CC BY.}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \vspace{0.2cm}
+      {\footnotesize\textbf{Stage 1: CTGAN} [5]
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item GAN cho dữ liệu bảng, học phân phối giao dịch gian lận.
+        \item Generator, discriminator 256--256; WGAN-GP; 300 epoch.
+        \item Nâng tỉ lệ gian lận trong train từ 3,50\% lên 40\%.
+      \end{itemize}
+      \vspace{4pt}
+      \textbf{Stage 2: Time-Aware Transformer} [6]
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Encoder 4 lớp, 8 head, \code{d_model} 256.
+        \item Embedding khoảng thời gian giữa hai giao dịch.
+        \item Mỗi thẻ một chuỗi; đầu ra là xác suất chuỗi có gian lận.
+      \end{itemize}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------
+% TẠM ẨN: slide so sánh hai cách chấm. Bỏ dấu % ở đầu các dòng dưới để hiện lại.
+% \begin{frame}{Bài báo chấm theo chuỗi, mô hình final chấm từng giao dịch: hai bài toán khác nhau}
+%   \begin{table}
+%     \caption{Hai cách dựng mẫu và chấm. Cột phải theo code phụ lục của bài báo (\code{data/dataset.py}).}
+%     {\small
+%     \begin{tabular}{p{2.3cm}p{4.6cm}p{5.6cm}}
+%       \toprule
+%        & Chấm từng giao dịch (mô hình final, mục 4 của slide) & Chấm theo chuỗi (code tác giả, mục 5 của slide) \\
+%       \midrule
+%       Một mẫu là & Một giao dịch & Một thẻ: chuỗi tối đa 50 giao dịch cuối của thẻ; thẻ dưới 3 giao dịch bị loại \\
+%       Mẫu dương & Giao dịch gian lận & Thẻ có ít nhất một giao dịch gian lận \\
+%       Mẫu âm & Mọi giao dịch hợp lệ, của mọi thẻ & Thẻ không có giao dịch gian lận nào \\
+%       Tập test & 118.109 giao dịch, 3,44\% dương & 3.635 chuỗi, 534 dương (14,7\%) \\
+%       Giống chạy thật & Có: giao dịch nào đến cũng phải chấm & Không: mỗi thẻ chỉ có một điểm, tính sau khi đã có cả chuỗi \\
+%       \bottomrule
+%     \end{tabular}}
+%   \end{table}
+%   \vspace{0.1cm}
+%   \nhanxet{Ví dụ.}{Thẻ A có 5 giao dịch, cái thứ tư là gian lận. Chấm từng giao dịch: 5 mẫu (4 âm, 1 dương). Chấm theo chuỗi: cả thẻ là 1 mẫu dương; bốn giao dịch hợp lệ của thẻ A không được chấm riêng.}
+% \end{frame}
 
 %------------------------------------------------------------------------
 \begin{frame}{Chạy full pipeline của tác giả: TAT-CTGAN 0,658, thấp nhất trong 9 mô hình}
