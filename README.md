@@ -10,7 +10,7 @@ Repo gồm ba phần:
 
 Kiến trúc hệ thống: [ARCHITECTURE.md](ARCHITECTURE.md). Thành viên, vai trò và quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Slide thuyết trình là `slide_draft.pdf`, file nguồn ở `slides/`.
+Slide thuyết trình: [slides/main.pdf](slides/main.pdf), file nguồn cùng thư mục.
 
 ## Mục lục
 
@@ -56,7 +56,6 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 ├── ARCHITECTURE.md          # thiết kế hệ thống
 ├── CONTRIBUTING.md          # vai trò thành viên, quy trình đóng góp
 ├── .github/workflows/       # CI/CD
-├── slide_draft.pdf          # slide thuyết trình
 │
 ├── fraud-detection/         # mô hình final và pipeline MLOps (325 feature, năm mô hình)
 ├── experiments/             # thực nghiệm làm nguồn cho số liệu trên slide
