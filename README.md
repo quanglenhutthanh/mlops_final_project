@@ -284,7 +284,7 @@ Tiêu chí chọn phương pháp cuối: PR-AUC cao nhất, với điều kiện
 
 Mỗi số trên slide đọc được trong output đã lưu của notebook hoặc file kết quả dưới đây. Mọi lượt chạy dùng seed 42. File nguồn của slide là `slides/slides-thuc-nghiem.tex`.
 
-"Notebook final" là `fraud-detection/notebooks/fraud_detection_combo4_end_to_end.ipynb`. Các notebook `01`–`03h` nằm trong `experiments/3-dieu-chinh-sau-full-pipeline/notebooks/`.
+"Notebook final" là `fraud-detection/notebooks/fraud_detection_end_to_end.ipynb`. Các notebook `01`–`03h` nằm trong `experiments/3-dieu-chinh-sau-full-pipeline/notebooks/`.
 
 | Slide | Notebook hoặc script | File kết quả |
 |---|---|---|
@@ -316,4 +316,3 @@ Ghi chú:
 - Số mô hình final đến từ một lần train, phiên bản `20261222-170205-ece4f2`, seed 42. `fraud-detection/artifacts/` và `reports/` không nằm trong repo (theo `.gitignore` của thư mục đó); notebook đã lưu sẵn output, còn metadata và log train được chép sang `experiments/4-mo-hinh-final/`.
 - MLP và GRU train trên MPS nên không lặp lại từng bit. Slide so sánh feature ghi khoảng giữa các lần train: hai lần với 431 cột gốc, bốn lần với 325 feature.
 - Các notebook và script trong mục 1 đến 4 của `experiments/` được chạy ở thư mục làm việc khác (`pilot/` và `CTGAN/replication/`), nên đọc được output đã lưu nhưng không chạy lại được tại chỗ.
-- `fraud-detection/notebooks/fraud_detection_end_to_end.ipynb` là notebook của bản 54 feature cũ, giữ để tham khảo, không chạy lại được với code hiện tại.

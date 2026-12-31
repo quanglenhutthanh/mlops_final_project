@@ -42,7 +42,7 @@ README nói LightGBM "cho điểm giống hệt nhau khi train lại trên cùng
 ## Thay đổi đã làm ngoài kế hoạch
 
 - `_can_kich_hoat/Makefile.txt` → `fraud-detection/Makefile`; `_can_kich_hoat/github-actions-ci.yml.txt` → **`.github/workflows/ci.yml` ở gốc repo** (GitHub chỉ đọc workflow ở gốc). Chỉnh cho thư mục con: `defaults.run.working-directory: fraud-detection`; `cache-dependency-path`, đường dẫn `upload-artifact` thêm tiền tố `fraud-detection/`; `download-artifact` thêm `path: fraud-detection`; `build-push-action` dùng `context: fraud-detection`, `file: fraud-detection/docker/Dockerfile.api`.
-- `pyproject.toml`: thêm `extend-exclude = ["notebooks"]` vào `[tool.ruff]` (đã được đồng ý), vì `notebooks/fraud_detection_end_to_end.ipynb` có 24 lỗi ruff có sẵn.
+- `pyproject.toml`: thêm `extend-exclude = ["notebooks"]` vào `[tool.ruff]` (đã được đồng ý), vì notebook bản 54 feature lúc đó có 24 lỗi ruff có sẵn (notebook này sau đã bỏ khỏi repo).
 - `docker-compose.yml`: cổng MLflow `"5000:5000"` → `"5001:5000"` (AirPlay Receiver chiếm 5000 trên macOS) và thêm `localhost:5001,127.0.0.1:5001` vào `--allowed-hosts`. MLflow UI: http://localhost:5001.
 - Tạo `.env` từ `.env.example` và `.venv` (Python 3.14.2), cả hai bị gitignore.
 

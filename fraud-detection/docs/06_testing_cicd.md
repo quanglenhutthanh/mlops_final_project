@@ -51,7 +51,7 @@ Phần "CD" dừng ở việc phát hành image. Triển khai lên máy chủ ch
 
 ## 3. Giới hạn
 
-- Thư mục `notebooks/` được loại khỏi ruff (`extend-exclude` trong `pyproject.toml`) vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi lint có sẵn; `src`, `tests`, `scripts` đều được lint.
+- Thư mục `notebooks/` được loại khỏi ruff (`extend-exclude` trong `pyproject.toml`) từ khi còn notebook bản 54 feature có lỗi lint (notebook đó đã bỏ); `src`, `tests`, `scripts` đều được lint.
 - Workflow nằm ở gốc repo (`.github/workflows/ci.yml`) và chạy trong thư mục `fraud-detection/`. Cả bốn job đã chạy xanh trên `main`, job `publish` đẩy `ghcr.io/quanglenhutthanh/mlops_final_project/fraud-api` lên GHCR.
 - `scipy` không được ghim trực tiếp (đến qua scikit-learn/LightGBM); bản 1.18 từng làm một test trượt, xem `docs/07_verification_log.md`.
 - CI huấn luyện trên dữ liệu giả vì dữ liệu Kaggle không được phép phân phối lại và quá lớn cho runner. CI chứng minh pipeline chạy được, không chứng minh model tốt.

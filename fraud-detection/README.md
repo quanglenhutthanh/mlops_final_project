@@ -118,7 +118,8 @@ monitoring/                  cấu hình Prometheus, alert rules, dashboard Graf
 tests/                       unit, integration, data_quality, model_validation
 .github/workflows/ci.yml     lint, test, smoke train, build image, publish
 notebooks/                   fraud_detection_team_end_to_end.ipynb (bản hiện tại, gọi thẳng src/fraud),
-                             fraud_detection_combo4_end_to_end.ipynb (model trước), notebook bản cũ
+                             fraud_detection_end_to_end.ipynb (model trước),
+                             combo4_end_to_end_with_CW_SPW.ipynb (so sánh class weight)
 docs/                        tài liệu thiết kế và vận hành
 ```
 
@@ -180,10 +181,9 @@ Phân tích công bằng trên dữ liệu thật: [docs/03_responsible_ai.md](d
 5. **API chỉ phục vụ LR, Random Forest hoặc LightGBM.** Image API không có PyTorch và GRU cần kho lịch sử giao dịch. Nếu MLP hoặc GRU thắng, lệnh train báo lỗi và lưu model vào `artifacts/rejected`. `/explain` chỉ hoạt động với LightGBM, mô hình khác trả 501.
 6. **Điểm số chưa được hiệu chỉnh xác suất**, không nên đọc điểm 0,3 là "30% khả năng gian lận".
 7. **Phiên bản thư viện.** Bảng kết quả dùng model huấn luyện trong Docker với bản ghim trong `requirements*.txt` (image Python 3.13). Model trước `20261222-170205` được đo bằng phiên bản cũ hơn bản ghim (Python 3.12.6, pandas 2.2.3, numpy 2.0.2, scikit-learn 1.5.2, LightGBM 4.7.0, PyTorch 2.4.1). Với bản ghim, test đạt 95/95 và Docker image đã build và chạy end-to-end (`docs/07_verification_log.md`). `scipy` chưa được ghim: bản 1.18.1 từng làm một test trượt trước khi test được sửa.
-8. **Notebook không được lint**: `notebooks/` được loại khỏi ruff vì notebook cũ `fraud_detection_end_to_end.ipynb` có lỗi có sẵn, nên notebook mới `fraud_detection_team_end_to_end.ipynb` cũng không được lint. CI chạy xanh cả bốn job; độ phủ kiểm thử 97%.
+8. **Notebook không được lint**: `notebooks/` được loại khỏi ruff từ khi còn notebook bản 54 feature có lỗi lint; notebook đó đã bỏ nhưng cấu hình giữ nguyên, nên các notebook hiện có cũng không được lint. CI chạy xanh cả bốn job; độ phủ kiểm thử 97%.
 9. **Thời gian chạy báo cáo RAI khác nhau nhiều giữa các môi trường.** Trong Docker trên Apple M5 (10 CPU), `python -m fraud.responsible.report` chạy xong trong 141 giây với model hiện tại (2.393 cây), gồm SHAP trên 5.000 giao dịch (`docs/07_verification_log.md`). Chạy trực tiếp trên Apple M3 với model trước (3.331 cây), phần SHAP chưa xong sau hơn 18 phút. Trong notebook của nhóm, SHAP cho 2.000 giao dịch mất 632 giây; môi trường chạy notebook không được ghi lại. Chưa xác định nguyên nhân chênh lệch.
-10. **Notebook cũ `fraud_detection_end_to_end.ipynb` không chạy lại được với code hiện tại**; giữ lại để tham khảo.
-11. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
-12. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
-13. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
-14. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.
+10. **"Real-time" ở đây là REST đồng bộ cộng script phát lại giao dịch**, không phải streaming (Kafka/Flink).
+11. **API chạy một worker**: cửa sổ drift, bộ đệm feedback và counter Prometheus nằm trong bộ nhớ tiến trình. Mở rộng ngang cần chuyển trạng thái ra Redis hoặc tính drift ngoài luồng.
+12. **Nhãn feedback trong demo đến ngay lập tức**; thực tế chargeback đến sau nhiều ngày đến nhiều tuần.
+13. Chưa có versioning dữ liệu bằng DVC và chưa có retraining tự động; hiện chỉ ghi fingerprint dữ liệu vào từng run MLflow.
