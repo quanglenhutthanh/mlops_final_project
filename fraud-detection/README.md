@@ -125,7 +125,7 @@ docs/                        tài liệu thiết kế và vận hành
 
 ## Kết quả
 
-Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261225-160017-ece4f2` (huấn luyện trong Docker ngày 2026-12-25, LightGBM 2.393 cây). Chia theo thời gian 70/10/20; tập test là 20% cuối (118.109 giao dịch, 4.064 ca gian lận). Chỉ số mô hình, ngưỡng và chi phí validation nằm trong `artifacts/model/metadata.json`; chỉ số vận hành trên test được tính và trình bày lại trong [notebook end-to-end của nhóm](notebooks/fraud_detection_team_end_to_end.ipynb). Quá trình kiểm chứng: [docs/07_verification_log.md](docs/07_verification_log.md). Notebook [combo4](notebooks/fraud_detection_combo4_end_to_end.ipynb) trình bày model trước `20261222-170205-ece4f2`.
+Kết quả trên IEEE-CIS (590.540 giao dịch, 3,50% gian lận), model `20261225-160017-ece4f2` (huấn luyện trong Docker ngày 2026-12-25, LightGBM 2.393 cây). Chia theo thời gian 70/10/20; tập test là 20% cuối (118.109 giao dịch, 4.064 ca gian lận). Chỉ số mô hình, ngưỡng và chi phí validation nằm trong `artifacts/model/metadata.json`; chỉ số vận hành trên test được tính và trình bày lại trong [notebook end-to-end của nhóm](notebooks/fraud_detection_team_end_to_end.ipynb). Quá trình kiểm chứng: [docs/07_verification_log.md](docs/07_verification_log.md). Notebook [combo4](notebooks/fraud_detection_end_to_end.ipynb) trình bày model trước `20261222-170205-ece4f2`.
 
 | Mô hình (tập test) | PR-AUC | ROC-AUC | Precision | Recall | F1 | Recall @ FPR 1% |
 |---|---|---|---|---|---|---|
