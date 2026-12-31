@@ -1,8 +1,10 @@
 """Cấu hình dùng chung cho cả nhóm. Muốn sửa file này phải báo cả nhóm."""
 from pathlib import Path
 
-# Thư mục gốc của project (thư mục chứa `common/`)
-ROOT = Path(__file__).resolve().parent.parent
+# Thư mục gốc của project. Trong repo, `common/` nằm ở `experiments/common/` nên phải lùi thêm một cấp.
+# Nơi khác (ví dụ Kaggle, notebook 02 chép `common/` vào thư mục làm việc) thì là thư mục chứa `common/`.
+_PARENT = Path(__file__).resolve().parent.parent
+ROOT = _PARENT.parent if _PARENT.name == "experiments" else _PARENT
 
 DATA_DIR = ROOT / "ieee-fraud-detection"   # dữ liệu gốc từ Kaggle
 CACHE_DIR = ROOT / "cache"                 # bản đã nối + giảm bộ nhớ, đọc nhanh hơn CSV

@@ -364,7 +364,7 @@ Giới hạn: mọi lượt 1 seed. Lượt `03c` đổi hai thứ cùng lúc n�
 
 > Thực nghiệm giai đoạn đầu, chia 80/20 (hoặc cách dựng chuỗi của nhóm ở phụ lục C). Kết quả chính của phần chấm từng giao dịch nay là ma trận ở mục 1. Notebook và kết quả của phụ lục này nằm trong `archive/`.
 
-Notebook chính: `archive/1-lightgbm/notebooks/07_tuned_plus_features.ipynb`. Mốc ban đầu: `00_baseline.ipynb`. Code feature: `1-ma-tran-mo-hinh/code/dung-feature/features.py`.
+Notebook chính: `archive/1-lightgbm/notebooks/07_tuned_plus_features.ipynb`. Mốc ban đầu: `0-kham-pha/00_baseline.ipynb`. Code feature: `1-ma-tran-mo-hinh/code/dung-feature/features.py`.
 
 ## A.1 Thuật toán
 

@@ -5,8 +5,8 @@
 Repo gồm ba phần:
 
 - **Mô hình final và pipeline MLOps** trong `fraud-detection/`: 325 feature, năm mô hình (Logistic Regression, Random Forest, LightGBM, MLP, GRU), cổng kiểm định, API FastAPI, MLflow, Prometheus và Grafana, Docker, CI/CD bằng GitHub Actions (`.github/workflows/ci.yml`). Cách cài đặt và chạy hệ thống: [fraud-detection/README.md](fraud-detection/README.md).
-- **Thực nghiệm làm nguồn cho số liệu trên slide** trong `experiments/`, kèm báo cáo `experiments/BAO-CAO.md`.
-- **Giai đoạn khám phá ban đầu** trong `notebooks/`: EDA, baseline và hai hướng xử lý mất cân bằng lớp đã thử là autoencoder và resampling (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
+- **Thực nghiệm làm nguồn cho số liệu trên slide** trong `experiments/` (mục 1 đến 4), kèm báo cáo `experiments/BAO-CAO.md`.
+- **Giai đoạn khám phá ban đầu** trong `experiments/0-kham-pha/`: EDA, baseline và hai hướng xử lý mất cân bằng lớp đã thử là autoencoder và resampling (fraud chỉ chiếm 3,5% số giao dịch, tỉ lệ 1:28). Phần lớn README này mô tả giai đoạn đó.
 
 Kiến trúc hệ thống: [ARCHITECTURE.md](ARCHITECTURE.md). Thành viên, vai trò và quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -41,16 +41,6 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 
 ```
 .
-├── common/                  # code DÙNG CHUNG, sửa phải báo cả nhóm
-│   ├── config.py            # đường dẫn, SEED, tỉ lệ validation, số fold
-│   ├── data.py              # đọc dữ liệu, chia theo thời gian
-│   ├── preprocess.py        # tiền xử lý cơ bản
-│   └── evaluate.py          # metric, fold thời gian, ghi kết quả
-├── notebooks/               # giai đoạn khám phá ban đầu
-│   ├── 00_eda.ipynb             # khám phá dữ liệu
-│   ├── 00_baseline.ipynb        # mốc so sánh: LightGBM mặc định
-│   ├── 02_reconstruction.ipynb  # autoencoder
-│   └── 04_smote.ipynb           # resampling
 ├── results/results.csv      # bảng kết quả chung của cả nhóm
 ├── requirements.txt
 ├── ARCHITECTURE.md          # thiết kế hệ thống
@@ -58,7 +48,17 @@ Dữ liệu **không nằm trong repo** (file lớn, và luật cuộc thi khôn
 ├── .github/workflows/       # CI/CD
 │
 ├── fraud-detection/         # mô hình final và pipeline MLOps (325 feature, năm mô hình)
-├── experiments/             # thực nghiệm làm nguồn cho số liệu trên slide
+├── experiments/             # toàn bộ phần thực nghiệm
+│   ├── common/                          # code DÙNG CHUNG, sửa phải báo cả nhóm
+│   │   ├── config.py                    # đường dẫn, SEED, tỉ lệ validation, số fold
+│   │   ├── data.py                      # đọc dữ liệu, chia theo thời gian
+│   │   ├── preprocess.py                # tiền xử lý cơ bản
+│   │   └── evaluate.py                  # metric, fold thời gian, ghi kết quả
+│   ├── 0-kham-pha/                      # giai đoạn khám phá ban đầu
+│   │   ├── 00_eda.ipynb                 # khám phá dữ liệu
+│   │   ├── 00_baseline.ipynb            # mốc so sánh: LightGBM mặc định
+│   │   ├── 02_reconstruction.ipynb      # autoencoder
+│   │   └── 04_smote.ipynb               # resampling
 │   ├── 1-ma-tran-mo-hinh/               # ma trận ba bộ feature × năm mô hình
 │   ├── 2-full-pipeline/                 # chạy full pipeline của tác giả TAT-CTGAN
 │   ├── 3-dieu-chinh-sau-full-pipeline/  # các điều chỉnh sau full pipeline, hai phép chẩn đoán
@@ -112,11 +112,11 @@ ieee-fraud-detection/
 
 **4. Chạy thử**
 
-Mở và chạy hết `notebooks/00_baseline.ipynb`. Lần đầu mất vài phút vì phải đọc CSV và tạo `cache/train.pkl`; các lần sau đọc từ cache chỉ vài giây.
+Mở và chạy hết `experiments/0-kham-pha/00_baseline.ipynb`. Lần đầu mất vài phút vì phải đọc CSV và tạo `cache/train.pkl`; các lần sau đọc từ cache chỉ vài giây.
 
 ## Các notebook
 
-Các notebook nằm trong `notebooks/` và tự thêm thư mục gốc repo vào `sys.path` để gọi `common/`, nên cần chạy với thư mục làm việc là `notebooks/` (mặc định của Jupyter và VS Code). `00_*` là phần dùng chung; `02` và `04` là hai hướng xử lý mất cân bằng đã thử. Số của `02` và `04` không có trên slide. Mô hình final đi theo hướng khác, xem `fraud-detection/`.
+Các notebook nằm trong `experiments/0-kham-pha/` và tự thêm thư mục `experiments/` vào `sys.path` để gọi `common/`, nên cần chạy với thư mục làm việc là `experiments/0-kham-pha/` (mặc định của Jupyter và VS Code). `00_*` là phần dùng chung; `02` và `04` là hai hướng xử lý mất cân bằng đã thử. Số của `02` và `04` không có trên slide. Mô hình final đi theo hướng khác, xem `fraud-detection/`.
 
 | Notebook | Mục đích | Trạng thái |
 |---|---|---|
@@ -163,7 +163,7 @@ Một phương pháp chỉ được coi là tốt hơn baseline khi PR-AUC tăng
 
 ### `02` và `04` — Hai hướng xử lý mất cân bằng
 
-Cả hai dùng chung cách chia, metric và 3 fold thời gian trong `common/`, nên so sánh được với baseline.
+Cả hai dùng chung cách chia, metric và 3 fold thời gian trong `experiments/common/`, nên so sánh được với baseline.
 
 | Notebook | Ý tưởng | Biến thể đã chạy |
 |---|---|---|
@@ -233,13 +233,13 @@ log_result("supervised", "lgbm_scale_pos_weight=28", metrics,
            train_seconds=t["seconds"], author="Tên bạn")
 ```
 
-Các tham số chung (seed, tỉ lệ validation, số fold) nằm trong `common/config.py`.
+Các tham số chung (seed, tỉ lệ validation, số fold) nằm trong `experiments/common/config.py`.
 
 ## Quy trình làm việc
 
-1. Cài đặt theo mục [Cài đặt](#cài-đặt) và chạy `notebooks/00_baseline.ipynb` một lần để tạo cache.
-2. Đọc `notebooks/00_eda.ipynb`, nhất là mục 8.
-3. Tạo notebook cho hướng mình trong `notebooks/`, điền `AUTHOR` ở ô đầu tiên.
+1. Cài đặt theo mục [Cài đặt](#cài-đặt) và chạy `experiments/0-kham-pha/00_baseline.ipynb` một lần để tạo cache.
+2. Đọc `experiments/0-kham-pha/00_eda.ipynb`, nhất là mục 8.
+3. Tạo notebook cho hướng mình trong `experiments/0-kham-pha/`, điền `AUTHOR` ở ô đầu tiên.
 4. Làm theo cấu trúc của `04_smote.ipynb`: lý thuyết, dữ liệu, thí nghiệm, độ ổn định, ghi kết quả, nhận xét. Mỗi biến thể thử nghiệm ghi một dòng bằng `log_result(...)`.
 5. Commit notebook và `results/results.csv` lên nhánh riêng, rồi tạo pull request vào `main`.
 
@@ -260,7 +260,7 @@ Về git:
   - Autoencoder: reconstruction error
 - **Metric chính là PR-AUC.** Không dùng Accuracy: đoán toàn bộ là "không fraud" cũng đạt 96,5%.
 - **`SEED = 42`** cho mọi thí nghiệm.
-- **Không sửa `common/` một mình.** Code riêng của một hướng viết trong notebook đó. Nếu cần sửa `common/`, báo cả nhóm vì thay đổi ảnh hưởng tới kết quả của mọi người.
+- **Không sửa `experiments/common/` một mình.** Code riêng của một hướng viết trong notebook đó. Nếu cần sửa `experiments/common/`, báo cả nhóm vì thay đổi ảnh hưởng tới kết quả của mọi người.
 
 ## Bảng kết quả
 
@@ -288,7 +288,7 @@ Mỗi số trên slide đọc được trong output đã lưu của notebook ho�
 
 | Slide | Notebook hoặc script | File kết quả |
 |---|---|---|
-| Tổng quan dữ liệu, tỉ lệ gian lận | `notebooks/00_eda.ipynb` | |
+| Tổng quan dữ liệu, tỉ lệ gian lận | `experiments/0-kham-pha/00_eda.ipynb` | |
 | Mô hình final: năm mô hình, feature, cách chia, SHAP | Notebook final, mục 3 đến 6 và 9.2 | Output lưu trong notebook |
 | Năm mô hình trên test, sáu metric | Notebook final, mục 7.1 | Output lưu trong notebook |
 | Trước và sau feature engineering, cột 431 cột gốc | `experiments/1-ma-tran-mo-hinh/notebooks/13_matrix_cpu.ipynb` (LR, Random Forest, LightGBM), `13_matrix_dl.ipynb` (MLP, GRU) | `experiments/1-ma-tran-mo-hinh/ket-qua/results_13_cpu.csv`, `results_13_dl.csv`, `results_13_dl_rerun.csv`, dòng `raw431` |
@@ -315,5 +315,5 @@ Ghi chú:
 
 - Số mô hình final đến từ một lần train, phiên bản `20261222-170205-ece4f2`, seed 42. `fraud-detection/artifacts/` và `reports/` không nằm trong repo (theo `.gitignore` của thư mục đó); notebook đã lưu sẵn output, còn metadata và log train được chép sang `experiments/4-mo-hinh-final/`.
 - MLP và GRU train trên MPS nên không lặp lại từng bit. Slide so sánh feature ghi khoảng giữa các lần train: hai lần với 431 cột gốc, bốn lần với 325 feature.
-- Các notebook trong `experiments/` được chạy ở thư mục làm việc khác (`pilot/` và `CTGAN/replication/`), nên đọc được output đã lưu nhưng không chạy lại được tại chỗ.
+- Các notebook và script trong mục 1 đến 4 của `experiments/` được chạy ở thư mục làm việc khác (`pilot/` và `CTGAN/replication/`), nên đọc được output đã lưu nhưng không chạy lại được tại chỗ.
 - `fraud-detection/notebooks/fraud_detection_end_to_end.ipynb` là notebook của bản 54 feature cũ, giữ để tham khảo, không chạy lại được với code hiện tại.
